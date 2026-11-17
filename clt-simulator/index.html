@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Central Limit Theorem Simulator</title>
+<style>
+  :root{
+    --ink:#1b1f24; --muted:#59636e; --line:#d0d7de; --bg:#ffffff; --panel:#f6f8fa;
+    --pop:#2f6f9f; --mean:#1f7a5c; --tail:#d9822b; --curve:#b3261e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);font-size:18px;line-height:1.4}
+  header{padding:14px 24px 6px}
+  h1{margin:0;font-size:28px}
+  header p{margin:2px 0 0;color:var(--muted);font-size:17px}
+  .controls{display:flex;flex-wrap:wrap;gap:18px 32px;padding:10px 24px;align-items:flex-end}
+  .group label{display:block;font-size:14px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
+  .btns{display:flex;flex-wrap:wrap;gap:6px}
+  button{font:inherit;font-weight:600;padding:8px 16px;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:8px;cursor:pointer;min-width:48px}
+  button:hover{border-color:#8c959f}
+  button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.go{background:var(--mean);color:#fff;border-color:var(--mean)}
+  button.go:hover{filter:brightness(1.1)}
+  input[type=number]{font:inherit;font-weight:600;width:80px;padding:7px 8px;border:2px solid var(--line);border-radius:8px}
+  .main{display:grid;grid-template-columns:minmax(260px,1fr) 2.2fr;gap:18px;padding:6px 24px 24px}
+  @media (max-width:900px){.main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .card h2{margin:0 0 6px;font-size:18px}
+  .card h2 span{font-weight:400;color:var(--muted);font-size:15px}
+  canvas{width:100%;display:block;background:#fff;border-radius:8px;border:1px solid var(--line)}
+  #popCanvas{height:210px}
+  #meanCanvas{height:420px}
+  table{width:100%;border-collapse:collapse;font-size:18px;margin-top:6px}
+  td{padding:6px 4px;border-bottom:1px solid var(--line)}
+  td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  td small{display:block;color:var(--muted);font-weight:400;font-size:14px}
+  .verdict{margin-top:10px;padding:10px 12px;border-radius:8px;background:#fff;border:2px solid var(--line);font-size:17px}
+  .verdict.bad{border-color:var(--curve)}
+  .verdict.good{border-color:var(--mean)}
+  .sample{font-size:15px;color:var(--muted);margin-top:8px;word-break:break-word}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+  label.chk{font-size:15px;color:var(--muted);display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>What happens to the average of n values?</h1>
+  <p>Pick a population, pick n, then draw many samples and watch the histogram of sample means.</p>
+</header>
+
+<div class="controls">
+  <div class="group">
+    <label>Population</label>
+    <div class="btns" id="popBtns">
+      <button data-pop="exp" class="on">Exponential (skewed)</button>
+      <button data-pop="geo">Pets (discrete, skewed)</button>
+      <button data-pop="uni">Uniform (flat)</button>
+    </div>
+  </div>
+  <div class="group">
+    <label>Sample size n</label>
+    <div class="btns" id="nBtns">
+      <button data-n="1">1</button>
+      <button data-n="2">2</button>
+      <button data-n="5">5</button>
+      <button data-n="10" class="on">10</button>
+      <button data-n="30">30</button>
+      <button data-n="100">100</button>
+    </div>
+  </div>
+  <div class="group">
+    <label>Draw samples</label>
+    <div class="btns">
+      <button class="go" data-add="1">+1</button>
+      <button class="go" data-add="10">+10</button>
+      <button class="go" data-add="100">+100</button>
+      <button class="go" data-add="1000">+1000</button>
+      <button id="clearBtn">Clear</button>
+    </div>
+  </div>
+  <div class="group">
+    <label for="thr">Tail cutoff: P(x̄ ≥ …)</label>
+    <input type="number" id="thr" value="3" step="0.25" min="0" max="5">
+  </div>
+</div>
+
+<div class="main">
+  <div>
+    <div class="card">
+      <h2>Population <span>(one person at a time, mean 1.5)</span></h2>
+      <canvas id="popCanvas"></canvas>
+      <div class="sample" id="sampleLine">No samples yet.</div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Scoreboard <span id="nLabel"></span></h2>
+      <table>
+        <tr><td>Samples drawn</td><td id="sCount">0</td></tr>
+        <tr><td>Mean of the x̄ values<small>theory: μ = 1.5</small></td><td id="sMean">–</td></tr>
+        <tr><td>SD of the x̄ values<small>theory: σ/√n = <span id="thSD"></span></small></td><td id="sSD">–</td></tr>
+        <tr><td>P(x̄ ≥ cutoff), simulated</td><td id="pSim">–</td></tr>
+        <tr><td>P(x̄ ≥ cutoff), normal / CLT</td><td id="pNorm">–</td></tr>
+        <tr><td>P(x̄ ≥ cutoff), exact<small>exponential only</small></td><td id="pExact">–</td></tr>
+      </table>
+      <div class="verdict" id="verdict">Draw some samples to compare.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Sample means <span>(each dot of data below is the average of n values)</span></h2>
+    <canvas id="meanCanvas"></canvas>
+    <div class="legend">
+      <span><i style="background:var(--mean)"></i>sample means</span>
+      <span><i style="background:var(--tail)"></i>means at or above the cutoff</span>
+      <span><i style="background:var(--curve)"></i>normal curve, mean μ and SD σ/√n</span>
+      <label class="chk"><input type="checkbox" id="showNormal" checked> show normal curve</label>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var MU = 1.5, XMAX = 5, BINS = 50, BW = XMAX / BINS;
+  var st = { pop:'exp', n:10, means:[], thr:3, showNormal:true, last:null };
+
+  // ---------- population ----------
+  function popSD(){
+    if (st.pop === 'exp') return MU;
+    if (st.pop === 'geo') return Math.sqrt(MU * (1 + MU));
+    return 2 * MU / Math.sqrt(12);
+  }
+  function draw1(){
+    var u = Math.random();
+    if (st.pop === 'exp') return -MU * Math.log(1 - u);
+    if (st.pop === 'geo'){ var p = 1 / (1 + MU); return Math.floor(Math.log(1 - u) / Math.log(1 - p)); }
+    return u * 2 * MU;
+  }
+
+  // ---------- math helpers ----------
+  function erfcc(x){ // Numerical Recipes, fractional error < 1.2e-7
+    var z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    var r = t * Math.exp(-z*z - 1.26551223 + t*(1.00002368 + t*(0.37409196 + t*(0.09678418 + t*(-0.18628806 + t*(0.27886807 + t*(-1.13520398 + t*(1.48851587 + t*(-0.82215223 + t*0.17087277)))))))));
+    return x >= 0 ? r : 2 - r;
+  }
+  function normTail(t, mu, s){ return 0.5 * erfcc((t - mu) / (s * Math.SQRT2)); }
+  function exactTailExp(t, n){ // sum of n exponentials >= n t  <=>  Poisson(n t / mu) <= n-1
+    var lam = n * t / MU, term = Math.exp(-lam), sum = term;
+    for (var k = 1; k <= n - 1; k++){ term *= lam / k; sum += term; }
+    return Math.min(1, sum);
+  }
+  function fmtP(p){
+    if (p === 0) return '0';
+    if (p < 0.0001) return p.toExponential(1);
+    return p.toFixed(4);
+  }
+
+  // ---------- canvas setup ----------
+  function setup(c){
+    var dpr = window.devicePixelRatio || 1, r = c.getBoundingClientRect();
+    c.width = Math.max(10, Math.round(r.width * dpr));
+    c.height = Math.max(10, Math.round(r.height * dpr));
+    var g = c.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+    return { g:g, w:r.width, h:r.height };
+  }
+  var css = getComputedStyle(document.documentElement);
+  function col(n){ return css.getPropertyValue(n).trim(); }
+
+  function axes(g, w, h, L, R, T, B){
+    g.strokeStyle = '#8c959f'; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(L, h - B); g.lineTo(w - R, h - B); g.stroke();
+    g.fillStyle = '#59636e'; g.font = '15px system-ui,sans-serif'; g.textAlign = 'center';
+    for (var v = 0; v <= XMAX; v++){
+      var x = L + (w - L - R) * v / XMAX;
+      g.beginPath(); g.moveTo(x, h - B); g.lineTo(x, h - B + 5); g.stroke();
+      g.fillText(v + (v === XMAX ? '+' : ''), x, h - B + 21);
+    }
+  }
+
+  // ---------- draw population ----------
+  function drawPop(){
+    var c = document.getElementById('popCanvas'), s = setup(c), g = s.g, w = s.w, h = s.h;
+    var L = 12, R = 12, T = 10, B = 28, pw = w - L - R, ph = h - T - B;
+    function X(v){ return L + pw * v / XMAX; }
+    var ymax;
+    if (st.pop === 'exp') ymax = 1 / MU; else if (st.pop === 'geo') ymax = 1 / (1 + MU); else ymax = 1 / (2 * MU);
+    ymax *= 1.12;
+    function Y(d){ return T + ph * (1 - d / ymax); }
+    g.fillStyle = col('--pop'); g.strokeStyle = col('--pop');
+    if (st.pop === 'exp'){
+      g.globalAlpha = .85; g.beginPath(); g.moveTo(X(0), Y(0));
+      for (var v = 0; v <= XMAX + 1e-9; v += 0.05) g.lineTo(X(v), Y(Math.exp(-v / MU) / MU));
+      g.lineTo(X(XMAX), Y(0)); g.closePath(); g.fill(); g.globalAlpha = 1;
+    } else if (st.pop === 'geo'){
+      var p = 1 / (1 + MU);
+      for (var k = 0; k <= 5; k++){
+        var d = p * Math.pow(1 - p, k), bw = pw / XMAX * 0.7;
+        g.globalAlpha = .85; g.fillRect(X(k) - bw/2, Y(d), bw, Y(0) - Y(d)); g.globalAlpha = 1;
+      }
+    } else {
+      g.globalAlpha = .85; g.fillRect(X(0), Y(1/(2*MU)), X(2*MU) - X(0), Y(0) - Y(1/(2*MU))); g.globalAlpha = 1;
+    }
+    axes(g, w, h, L, R, T, B);
+    g.strokeStyle = '#1b1f24'; g.setLineDash([5,4]); g.lineWidth = 2;
+    g.beginPath(); g.moveTo(X(MU), T); g.lineTo(X(MU), h - B); g.stroke(); g.setLineDash([]);
+    g.fillStyle = '#1b1f24'; g.font = 'bold 15px system-ui,sans-serif'; g.textAlign = 'left';
+    g.fillText('μ = 1.5', X(MU) + 6, T + 14);
+  }
+
+  // ---------- draw sample means ----------
+  function drawMeans(){
+    var c = document.getElementById('meanCanvas'), s = setup(c), g = s.g, w = s.w, h = s.h;
+    var L = 16, R = 16, T = 16, B = 30, pw = w - L - R, ph = h - T - B;
+    function X(v){ return L + pw * v / XMAX; }
+    var N = st.means.length, n = st.n, sd = popSD() / Math.sqrt(n);
+    var counts = new Array(BINS).fill(0);
+    for (var i = 0; i < N; i++){ var b = Math.min(BINS - 1, Math.floor(st.means[i] / BW)); counts[b]++; }
+    var normPeak = (N > 0 ? N : 1000) * BW / (sd * Math.sqrt(2 * Math.PI));
+    var cmax = Math.max.apply(null, counts);
+    var ymax = Math.max(cmax, st.showNormal ? normPeak : 0, 5) * 1.1;
+    function Y(v){ return T + ph * (1 - v / ymax); }
+
+    var bwpx = pw / BINS;
+    for (var j = 0; j < BINS; j++){
+      if (!counts[j]) continue;
+      var lo = j * BW;
+      g.fillStyle = lo >= st.thr - 1e-9 ? col('--tail') : col('--mean');
+      g.fillRect(L + j * bwpx + 0.5, Y(counts[j]), bwpx - 1, Y(0) - Y(counts[j]));
+    }
+    if (st.showNormal){
+      g.strokeStyle = col('--curve'); g.lineWidth = 3; g.beginPath();
+      var first = true;
+      for (var px = 0; px <= pw; px += 2){
+        var v = XMAX * px / pw;
+        var d = (N > 0 ? N : 1000) * BW * Math.exp(-0.5 * Math.pow((v - MU) / sd, 2)) / (sd * Math.sqrt(2 * Math.PI));
+        if (first){ g.moveTo(L + px, Y(d)); first = false; } else g.lineTo(L + px, Y(d));
+      }
+      g.stroke();
+    }
+    axes(g, w, h, L, R, T, B);
+    // cutoff line
+    g.strokeStyle = col('--tail'); g.lineWidth = 2; g.setLineDash([6,4]);
+    g.beginPath(); g.moveTo(X(st.thr), T); g.lineTo(X(st.thr), h - B); g.stroke(); g.setLineDash([]);
+    g.fillStyle = col('--tail'); g.font = 'bold 15px system-ui,sans-serif'; g.textAlign = 'left';
+    g.fillText('cutoff ' + st.thr, X(st.thr) + 6, T + 14);
+    // mu line
+    g.strokeStyle = '#1b1f24'; g.lineWidth = 1.5; g.setLineDash([3,4]);
+    g.beginPath(); g.moveTo(X(MU), T + 20); g.lineTo(X(MU), h - B); g.stroke(); g.setLineDash([]);
+    if (N === 0){
+      g.fillStyle = '#59636e'; g.font = '20px system-ui,sans-serif'; g.textAlign = 'center';
+      g.fillText('Press +10, +100, or +1000 to draw samples of size ' + n, w / 2, h / 2);
+    }
+  }
+
+  // ---------- stats ----------
+  function updateStats(){
+    var N = st.means.length, n = st.n, sd = popSD() / Math.sqrt(n);
+    document.getElementById('nLabel').textContent = '(n = ' + n + ')';
+    document.getElementById('thSD').textContent = sd.toFixed(3);
+    document.getElementById('sCount').textContent = N.toLocaleString();
+    var pN = normTail(st.thr, MU, sd);
+    document.getElementById('pNorm').textContent = fmtP(pN);
+    var pE = null;
+    if (st.pop === 'exp'){ pE = exactTailExp(st.thr, n); document.getElementById('pExact').textContent = fmtP(pE); }
+    else document.getElementById('pExact').textContent = 'n/a';
+    var v = document.getElementById('verdict');
+    if (N === 0){
+      ['sMean','sSD','pSim'].forEach(function(id){ document.getElementById(id).textContent = '–'; });
+      v.className = 'verdict'; v.textContent = 'Draw some samples to compare.';
+      return;
+    }
+    var sum = 0, i; for (i = 0; i < N; i++) sum += st.means[i];
+    var m = sum / N, ss = 0, cnt = 0;
+    for (i = 0; i < N; i++){ ss += (st.means[i] - m) * (st.means[i] - m); if (st.means[i] >= st.thr) cnt++; }
+    var sdv = N > 1 ? Math.sqrt(ss / (N - 1)) : 0, pS = cnt / N;
+    document.getElementById('sMean').textContent = m.toFixed(3);
+    document.getElementById('sSD').textContent = sdv.toFixed(3);
+    document.getElementById('pSim').textContent = fmtP(pS) + '  (' + cnt + ' of ' + N.toLocaleString() + ')';
+    var ref = pE !== null ? pE : pS;
+    if (ref > 0 && pN > 0){
+      var ratio = ref / pN, off = Math.max(ratio, 1 / ratio);
+      var which = pE !== null ? 'exact' : 'simulated';
+      if (off < 1.25){ v.className = 'verdict good'; v.textContent = 'The normal curve and the ' + which + ' answer agree closely at n = ' + n + '. The CLT is doing its job here.'; }
+      else { v.className = 'verdict bad'; v.textContent = 'The normal curve is off by about ' + off.toFixed(1) + '× in this tail at n = ' + n + (ratio > 1 ? ' (it underestimates).' : ' (it overestimates).') + ' Try a bigger n.'; }
+    } else if (N > 0 && ref === 0 && pN > 0){
+      v.className = 'verdict'; v.textContent = 'No simulated means reached the cutoff yet. Draw more samples.';
+    } else { v.className = 'verdict'; v.textContent = 'Tail is too small to compare at this cutoff. Try a lower cutoff.'; }
+  }
+
+  // ---------- actions ----------
+  function addSamples(k){
+    for (var s = 0; s < k; s++){
+      var t = 0, vals = [];
+      for (var i = 0; i < st.n; i++){ var x = draw1(); t += x; if (s === k - 1 && i < 30) vals.push(x); }
+      st.means.push(t / st.n);
+      if (s === k - 1) st.last = { vals: vals, mean: t / st.n };
+    }
+    refresh();
+  }
+  function sampleLine(){
+    var el = document.getElementById('sampleLine');
+    if (!st.last){ el.textContent = 'No samples yet.'; return; }
+    var txt = st.last.vals.map(function(v){ return st.pop === 'geo' ? v : v.toFixed(1); }).join(', ');
+    if (st.n > 30) txt += ', … (' + st.n + ' values)';
+    el.textContent = 'Latest sample: ' + txt + '  →  x̄ = ' + st.last.mean.toFixed(2);
+  }
+  function clearAll(){ st.means = []; st.last = null; refresh(); }
+  function refresh(){ drawPop(); drawMeans(); updateStats(); sampleLine(); }
+
+  document.getElementById('popBtns').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    st.pop = b.dataset.pop;
+    [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+    clearAll();
+  });
+  document.getElementById('nBtns').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b) return;
+    st.n = +b.dataset.n;
+    [].forEach.call(this.children, function(x){ x.classList.toggle('on', x === b); });
+    clearAll();
+  });
+  [].forEach.call(document.querySelectorAll('[data-add]'), function(b){
+    b.addEventListener('click', function(){ addSamples(+b.dataset.add); });
+  });
+  document.getElementById('clearBtn').addEventListener('click', clearAll);
+  document.getElementById('thr').addEventListener('input', function(){
+    var v = parseFloat(this.value); if (isFinite(v) && v >= 0 && v <= XMAX){ st.thr = v; refresh(); }
+  });
+  document.getElementById('showNormal').addEventListener('change', function(){ st.showNormal = this.checked; refresh(); });
+  window.addEventListener('resize', refresh);
+  refresh();
+})();
+</script>
+</body>
+</html>
