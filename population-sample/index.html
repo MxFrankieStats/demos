@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Population and Sample: Parameters and Statistics</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --text: #1f2933;
+    --muted: #5f6b76;
+    --panel: #f3f5f7;
+    --border: #cfd6dd;
+    --dot: #aab4bd;
+    --dot-yes: #7d8893;
+    --accent: #1b6ec2;
+    --accent-yes: #c2570c;
+    --param: #2a8a4a;
+    --hist: #7a5ea8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14181c;
+      --text: #e6eaee;
+      --muted: #9aa5b0;
+      --panel: #1e242a;
+      --border: #38424b;
+      --dot: #56626d;
+      --dot-yes: #7d8893;
+      --accent: #5aa9f0;
+      --accent-yes: #f0924f;
+      --param: #55c27a;
+      --hist: #b49be0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.45;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  .lede { margin: 0 0 14px; color: var(--muted); }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center;
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 10px 12px; margin-bottom: 12px;
+  }
+  fieldset { border: 0; margin: 0; padding: 0; display: flex; gap: 14px; align-items: center; }
+  legend { float: left; margin-right: 10px; padding: 0; font-weight: 600; }
+  label { cursor: pointer; }
+  input[type="range"] { vertical-align: middle; width: 140px; }
+  button {
+    font: inherit; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .panel-title { font-weight: 600; margin: 10px 0 4px; }
+  canvas { display: block; width: 100%; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; }
+  .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  @media (max-width: 620px) { .readout { grid-template-columns: 1fr; } }
+  .card { border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+  .card h2 { font-size: 1rem; margin: 0 0 4px; }
+  .card.param { border-left: 6px solid var(--param); }
+  .card.stat { border-left: 6px solid var(--accent); }
+  .big { font-size: 1.35rem; font-weight: 700; }
+  .note { margin-top: 10px; padding: 10px 12px; border-radius: 8px; border: 1px dashed var(--border); }
+  .small { color: var(--muted); font-size: 0.9rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Population and sample</h1>
+  <p class="lede">Every dot is one person in a made-up population of 400. We usually can't measure everyone, so we take a sample. Draw samples and watch what changes and what doesn't.</p>
+
+  <div class="controls">
+    <fieldset>
+      <legend>What are we measuring?</legend>
+      <label><input type="radio" name="mode" value="num" checked> Hours of sleep (numbers)</label>
+      <label><input type="radio" name="mode" value="yn"> High math anxiety? (yes / no)</label>
+    </fieldset>
+    <label>Sample size
+      <input type="range" id="n" min="5" max="60" value="20" aria-describedby="nOut">
+      <output id="nOut" for="n">20</output>
+    </label>
+    <button type="button" class="primary" id="draw">Draw a sample</button>
+    <button type="button" id="draw10">Draw 10 more samples</button>
+    <button type="button" id="fresh">New population</button>
+    <label><input type="checkbox" id="peek" checked> Show the parameter (in real life we can't)</label>
+  </div>
+
+  <div class="panel-title" id="popTitle">The population</div>
+  <canvas id="pop" role="img" aria-label="Population of 400 dots with the current sample highlighted"></canvas>
+
+  <div class="panel-title">The sample, on the same scale as the population</div>
+  <canvas id="axis" role="img" aria-label="Number line showing the parameter, the current sample, and statistics from earlier samples"></canvas>
+
+  <div class="readout" aria-live="polite">
+    <div class="card param">
+      <h2>Parameter (the population)</h2>
+      <div class="big" id="paramVal"></div>
+      <div class="small" id="paramDesc"></div>
+    </div>
+    <div class="card stat">
+      <h2>Statistic (this sample)</h2>
+      <div class="big" id="statVal"></div>
+      <div class="small" id="statDesc"></div>
+    </div>
+  </div>
+
+  <div class="note" id="note" aria-live="polite"></div>
+  <p class="small" id="legend"></p>
+  <p class="small">The population is made up for this demonstration. It is not real data.</p>
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var POP_SIZE = 400, COLS = 25, ROWS = 16;
+  var state = { mode: 'num', values: [], pos: [], sample: [], inSample: [], param: 0, stat: null, history: [] };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var popCanvas = $('pop'), axisCanvas = $('axis');
+
+  function css(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  }
+
+  function randNormal(mean, sd) {
+    var u = 0, v = 0;
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+    return mean + sd * Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+  }
+
+  function mean(arr) {
+    var s = 0;
+    for (var i = 0; i < arr.length; i++) s += arr[i];
+    return s / arr.length;
+  }
+
+  function buildPopulation() {
+    state.values = [];
+    state.pos = [];
+    for (var r = 0; r < ROWS; r++) {
+      for (var c = 0; c < COLS; c++) {
+        state.pos.push({
+          x: (c + 0.5 + (Math.random() - 0.5) * 0.5) / COLS,
+          y: (r + 0.5 + (Math.random() - 0.5) * 0.5) / ROWS
+        });
+        if (state.mode === 'num') {
+          var h = Math.round(Math.min(10, Math.max(4, randNormal(6.8, 1.1))) * 2) / 2;
+          state.values.push(h);
+        } else {
+          state.values.push(Math.random() < 0.7 ? 1 : 0);
+        }
+      }
+    }
+    state.param = mean(state.values);
+    state.sample = [];
+    state.inSample = [];
+    state.stat = null;
+    state.history = [];
+  }
+
+  function takeSample(record) {
+    var n = parseInt($('n').value, 10);
+    var idx = [];
+    for (var i = 0; i < POP_SIZE; i++) idx.push(i);
+    for (var j = 0; j < n; j++) {
+      var k = j + Math.floor(Math.random() * (POP_SIZE - j));
+      var t = idx[j]; idx[j] = idx[k]; idx[k] = t;
+    }
+    state.sample = idx.slice(0, n);
+    state.inSample = [];
+    for (var m = 0; m < state.sample.length; m++) state.inSample[state.sample[m]] = true;
+    var vals = state.sample.map(function (ix) { return state.values[ix]; });
+    var prev = state.stat;
+    if (record && prev !== null) state.history.push(prev);
+    state.stat = mean(vals);
+    if (state.history.length > 60) state.history.shift();
+  }
+
+  function fmt(x) {
+    return state.mode === 'num' ? x.toFixed(2) + ' hours' : (x * 100).toFixed(1) + '%';
+  }
+
+  function sizeCanvas(canvas, cssHeight) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth;
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(cssHeight * dpr);
+    canvas.style.height = cssHeight + 'px';
+    var ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { ctx: ctx, w: w, h: cssHeight };
+  }
+
+  function drawPopulation() {
+    var w = popCanvas.clientWidth;
+    var s = sizeCanvas(popCanvas, Math.max(220, Math.round(w * 0.5)));
+    var ctx = s.ctx, pad = 14;
+    var cw = s.w - pad * 2, ch = s.h - pad * 2;
+    var dot = css('--dot'), dotYes = css('--dot-yes');
+    var acc = css('--accent'), accYes = css('--accent-yes'), text = css('--text');
+    var base = Math.max(3, Math.min(cw / COLS, ch / ROWS) * 0.22);
+    ctx.clearRect(0, 0, s.w, s.h);
+    var i, p, x, y, v, sel;
+    for (i = 0; i < POP_SIZE; i++) {
+      if (state.inSample[i]) continue;
+      p = state.pos[i]; x = pad + p.x * cw; y = pad + p.y * ch; v = state.values[i];
+      drawDot(ctx, x, y, base, state.mode === 'yn' && v === 1, false, dot, dotYes, acc, accYes, text);
+    }
+    for (i = 0; i < POP_SIZE; i++) {
+      if (!state.inSample[i]) continue;
+      p = state.pos[i]; x = pad + p.x * cw; y = pad + p.y * ch; v = state.values[i];
+      drawDot(ctx, x, y, base * 1.7, state.mode === 'yn' && v === 1, true, dot, dotYes, acc, accYes, text);
+    }
+  }
+
+  function drawDot(ctx, x, y, r, isYes, selected, dot, dotYes, acc, accYes, text) {
+    ctx.beginPath();
+    if (isYes) ctx.rect(x - r, y - r, r * 2, r * 2); else ctx.arc(x, y, r, 0, Math.PI * 2);
+    if (selected) {
+      ctx.fillStyle = isYes ? accYes : acc;
+      ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = text; ctx.stroke();
+    } else {
+      ctx.fillStyle = isYes ? dotYes : dot;
+      ctx.fill();
+    }
+  }
+
+  function drawAxis() {
+    var s = sizeCanvas(axisCanvas, 240);
+    var ctx = s.ctx, W = s.w, H = s.h;
+    var left = 28, right = 28;
+    var lo = state.mode === 'num' ? 4 : 0, hi = state.mode === 'num' ? 10 : 100;
+    var axisY = H - 56;
+    var text = css('--text'), muted = css('--muted');
+    var acc = css('--accent'), accYes = css('--accent-yes'), param = css('--param'), hist = css('--hist'), panel = css('--panel');
+    function haloText(str, x, y) {
+      ctx.lineJoin = 'round'; ctx.lineWidth = 5; ctx.strokeStyle = panel;
+      ctx.strokeText(str, x, y);
+      ctx.fillText(str, x, y);
+    }
+    function X(v) { return left + (v - lo) / (hi - lo) * (W - left - right); }
+    function scaled(v) { return state.mode === 'num' ? v : v * 100; }
+    ctx.clearRect(0, 0, W, H);
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.textBaseline = 'alphabetic';
+
+    // axis and ticks
+    ctx.strokeStyle = muted; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(left, axisY); ctx.lineTo(W - right, axisY); ctx.stroke();
+    ctx.fillStyle = muted; ctx.textAlign = 'center';
+    var step = state.mode === 'num' ? 1 : 20, v;
+    for (v = lo; v <= hi; v += step) {
+      ctx.beginPath(); ctx.moveTo(X(v), axisY); ctx.lineTo(X(v), axisY + 5); ctx.stroke();
+      ctx.fillText(state.mode === 'num' ? String(v) : v + '%', X(v), axisY + 34);
+    }
+    ctx.fillStyle = text;
+    ctx.fillText(state.mode === 'num' ? 'hours of sleep' : 'percent with high math anxiety', W / 2, H - 6);
+
+    // earlier statistics (history)
+    ctx.textAlign = 'left'; ctx.fillStyle = hist;
+    ctx.fillText('Statistics from your earlier samples', left, 16);
+    ctx.strokeStyle = hist; ctx.lineWidth = 2;
+    for (var h = 0; h < state.history.length; h++) {
+      var hx = X(scaled(state.history[h]));
+      ctx.globalAlpha = 0.6;
+      ctx.beginPath(); ctx.moveTo(hx, 24); ctx.lineTo(hx, 44); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // current sample values, stacked (numbers only)
+    if (state.mode === 'num' && state.sample.length) {
+      var counts = {};
+      ctx.fillStyle = acc;
+      for (var i = 0; i < state.sample.length; i++) {
+        var val = state.values[state.sample[i]];
+        counts[val] = (counts[val] || 0) + 1;
+        ctx.beginPath();
+        ctx.arc(X(val), axisY - 7 - (counts[val] - 1) * 9, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    if (state.mode === 'yn' && state.sample.length) {
+      var yes = 0;
+      for (var q = 0; q < state.sample.length; q++) yes += state.values[state.sample[q]];
+      ctx.fillStyle = text; ctx.textAlign = 'left';
+      haloText('In this sample: ' + yes + ' yes out of ' + state.sample.length, left, axisY - 14);
+    }
+
+    // parameter line
+    if ($('peek').checked) {
+      var px = X(scaled(state.param));
+      ctx.strokeStyle = param; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(px, 50); ctx.lineTo(px, axisY); ctx.stroke();
+      ctx.fillStyle = param;
+      if (px > W - 100) { ctx.textAlign = 'right'; haloText('parameter', px - 8, 66); }
+      else { ctx.textAlign = 'left'; haloText('parameter', px + 8, 66); }
+    }
+
+    // statistic marker
+    if (state.stat !== null) {
+      var sx = X(scaled(state.stat));
+      ctx.fillStyle = state.mode === 'num' ? acc : accYes;
+      ctx.beginPath();
+      ctx.moveTo(sx, axisY + 2); ctx.lineTo(sx - 8, axisY + 18); ctx.lineTo(sx + 8, axisY + 18); ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = text; ctx.lineWidth = 1.5; ctx.stroke();
+    }
+  }
+
+  function updateText() {
+    var num = state.mode === 'num';
+    var measure = num ? 'mean' : 'proportion';
+    $('popTitle').textContent = 'The population: 400 people' + (num
+      ? ' (each dot is one person\'s hours of sleep)'
+      : ' (square = yes, circle = no)');
+    $('paramVal').textContent = $('peek').checked ? fmt(state.param) : 'hidden';
+    $('paramDesc').textContent = $('peek').checked
+      ? 'The ' + measure + ' for all 400 people. One fixed number.'
+      : 'In real life we usually can\'t see this. Tick the box to peek.';
+    if (state.stat === null) {
+      $('statVal').textContent = 'no sample yet';
+      $('statDesc').textContent = 'Press "Draw a sample".';
+    } else {
+      $('statVal').textContent = fmt(state.stat);
+      $('statDesc').textContent = 'The ' + measure + ' for the ' + state.sample.length + ' highlighted people.';
+    }
+    $('legend').textContent = num
+      ? 'Both numbers are the same measure, the mean. The parameter describes the whole population. The statistic describes only the sample.'
+      : 'The data are categorical (yes or no), but the parameter and the statistic are both numbers: percentages. They are the same measure, the proportion.';
+
+    var all = state.history.slice();
+    if (state.stat !== null) all.push(state.stat);
+    var note = '';
+    if (all.length === 0) {
+      note = 'Draw a sample to see which people land in it.';
+    } else if (all.length === 1) {
+      note = 'One sample gives one statistic. Draw again and see what happens to it.';
+    } else {
+      var lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+      note = 'After ' + all.length + ' samples, the statistic has ranged from ' + fmt(lo) + ' to ' + fmt(hi) + '. It changes with every sample.';
+      note += $('peek').checked ? ' The parameter stayed at ' + fmt(state.param) + '.' : ' Tick the box to see whether the parameter moved.';
+    }
+    $('note').textContent = note;
+  }
+
+  function render() {
+    drawPopulation();
+    drawAxis();
+    updateText();
+  }
+
+  function newPopulation() {
+    buildPopulation();
+    render();
+  }
+
+  // events
+  $('draw').addEventListener('click', function () { takeSample(true); render(); });
+  $('draw10').addEventListener('click', function () {
+    for (var i = 0; i < 10; i++) takeSample(true);
+    render();
+  });
+  $('fresh').addEventListener('click', newPopulation);
+  $('peek').addEventListener('change', render);
+  $('n').addEventListener('input', function () { $('nOut').textContent = $('n').value; });
+  var radios = document.querySelectorAll('input[name="mode"]');
+  for (var r = 0; r < radios.length; r++) {
+    radios[r].addEventListener('change', function (e) {
+      state.mode = e.target.value;
+      newPopulation();
+    });
+  }
+  window.addEventListener('resize', render);
+
+  newPopulation();
+})();
+</script>
+</body>
+</html>
