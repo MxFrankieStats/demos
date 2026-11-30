@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter 5 Review · MTH070</title>
+<style>
+:root{
+  --bg:#f5f3ee; --card:#fff; --ink:#1f2328; --muted:#5f6770; --line:#e2ddd2;
+  --accent:#1f6f6b; --accent-soft:#e2efed; --good:#2c7a4b; --good-soft:#e4f2e9;
+  --bad:#a63d2c; --bad-soft:#f8e8e4;
+  --math:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+#app{max-width:560px;margin:0 auto;padding:12px 12px 48px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:2px 2px 10px;font-size:13px;color:var(--muted)}
+.top b{color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+h1{font-size:24px;margin:2px 0 4px}
+h2{font-size:18px;margin:0 0 8px}
+p{margin:6px 0}
+.prompt{font-size:17px;font-weight:600;line-height:1.5}
+.prompt .ex,.work{font-family:var(--math);font-size:23px;font-weight:400;color:var(--ink)}
+.work{line-height:1.5}
+.slot{display:inline-block;min-width:2.2em;min-height:1.3em;padding:0 6px;border:1.5px dashed #b9b09e;border-radius:8px;background:#fbfaf6;text-align:center;vertical-align:middle;line-height:1.3}
+.slot.good{border:1.5px solid var(--good);background:var(--good-soft)}
+.slot.bad{border:1.5px solid var(--bad);background:var(--bad-soft)}
+.fr .slot{min-width:3em}
+.work>div{padding:3px 0;white-space:nowrap;overflow-x:auto}
+.ask{font-weight:600;margin:0 0 10px;line-height:1.5}
+.ask .fr{font-weight:400}
+.ex{display:block;white-space:nowrap;overflow-x:auto;font-family:var(--math);font-weight:400;font-size:22px;margin:4px 0 2px;padding-bottom:2px}
+.ask .ex{font-size:21px}
+.nw{white-space:nowrap}
+.work .wr{display:inline-block;white-space:normal;font-size:20px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;min-height:46px;touch-action:manipulation}
+button:disabled{cursor:default}
+.math,button.tile{font-family:var(--math);font-size:20px}
+button.sel{background:var(--accent-soft);border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;width:100%}
+button.primary:disabled{opacity:.4}
+button.link{background:none;border:none;color:var(--accent);padding:6px 0;min-height:0;text-decoration:underline}
+.row{display:flex;gap:8px;margin-top:12px}
+.row>button{flex:1}
+.tray{min-height:54px;border:1.5px dashed #cfc8ba;border-radius:10px;padding:8px 12px;margin:12px 0 4px;font-family:var(--math);font-size:22px;display:flex;align-items:center;flex-wrap:wrap}
+.tray .ph{color:var(--muted);font:14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.traybtns{display:flex;gap:8px;justify-content:flex-end}
+.traybtns button{min-height:36px;padding:4px 12px;font-size:14px}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px}
+.fb.good{background:var(--good-soft);color:var(--good);font-weight:600}
+.fb.bad{background:var(--bad-soft);color:#4f1d14}
+.fb .ans{font-family:var(--math);font-size:20px;margin:4px 0}
+.note{background:#f1eee6;border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}
+.fr>span{padding:0 4px}
+.fr>span:first-child{border-bottom:1.5px solid currentColor}
+.sec{margin-top:16px;font-size:13px;font-weight:600;color:var(--muted)}
+.sk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;margin-top:6px}
+.st{font-size:13px;color:var(--muted);white-space:nowrap}
+.st.done{color:var(--good);font-weight:700}
+.st.almost{color:var(--accent);font-weight:600}
+.score{font-size:42px;font-weight:700;line-height:1.1}
+input[type=text]{font:inherit;width:100%;padding:12px;border-radius:10px;border:1px solid #cfc8ba;margin:6px 0 12px}
+.code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;word-break:break-all;background:#f1eee6;border-radius:8px;padding:10px;user-select:all;-webkit-user-select:all}
+.small{font-size:13px;color:var(--muted)}
+ul{padding-left:20px;margin:6px 0}
+li{margin:3px 0}
+.dots{letter-spacing:2px;color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script id="engine">
+/* =====================================================================
+   MTH070 Chapter 5 Review — engine (math + problem generators)
+   ===================================================================== */
+
+// ---------- CONFIG ----------
+// Paste the Google Apps Script web app URL between the quotes.
+// Leave it empty to use submission codes only.
+const SHEET_URL = '';
+const SALT = 'MTH070-ch5-review';     // must match the Apps Script
+const STORE = 'mth070-ch5-review-v2';
+const NO_GCF = 'No GCF';
+const NF = 'Not factorable';
+const MAX_BREAKDOWNS = 3;
+
+const SKILLS = [
+  [1,'5.1','Missing factor'],
+  [2,'5.1','GCF, one variable'],
+  [3,'5.1','GCF, two variables'],
+  [4,'5.1','Negative GCF'],
+  [5,'5.1','Binomial as the GCF'],
+  [6,'5.2','Product-sum pairs'],
+  [7,'5.2','Trinomial: all positive'],
+  [8,'5.2','Trinomial: negative constant'],
+  [9,'5.2','Trinomial: negative middle, positive constant'],
+  [10,'5.2','Factorable or not factorable?'],
+  [11,'5.2','Number GCF first'],
+  [12,'5.2','Variable or negative GCF first'],
+  [13,'5.3','Spotting squares'],
+  [14,'5.3','Difference of squares'],
+  [15,'5.3','Difference of squares: higher powers, two variables'],
+  [16,'5.3','Sum of squares'],
+  [17,'5.3','Factor twice'],
+  [18,'5.3','Perfect square trinomial'],
+  [19,'5.3','Perfect square trinomial, two variables'],
+  [20,'5.3','GCF first, then a special case'],
+  [21,'5.4','Factors vs. terms'],
+  [22,'5.4','Acceptable values'],
+  [23,'5.4','Monomial over a polynomial'],
+  [24,'5.4','Two trinomials'],
+  [25,'5.4','With special cases'],
+  [26,'5.4','Original vs. simplified acceptable values'],
+].map(([id,sec,name])=>({id,sec,name}));
+const SKILL = Object.fromEntries(SKILLS.map(s=>[s.id,s]));
+const SECTIONS = [['5.1','Greatest common factor'],['5.2','Trinomials x² + bx + c'],['5.3','Special cases'],['5.4','Rational expressions']];
+const GUESSABLE = [10,16,21];
+// "one level down" partner for each skill (null = already a base skill)
+const DOWN = {1:null,2:null,3:2,4:2,5:2,6:null,7:6,8:6,9:6,10:6,11:2,12:4,13:null,14:13,15:13,16:14,17:14,18:13,19:18,20:2,21:null,22:8,23:2,24:21,25:21,26:22};
+
+// ---------- small helpers ----------
+const SUP='⁰¹²³⁴⁵⁶⁷⁸⁹';
+const sup=n=>String(n).split('').map(d=>SUP[+d]).join('');
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const nz=(a,b)=>{let x;do{x=ri(a,b);}while(x===0);return x;};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a;};
+const gcdAll=arr=>arr.reduce((g,x)=>gcd(g,x),0);
+function spf(n){n=Math.abs(n);for(let p=2;p*p<=n;p++)if(n%p===0)return p;return n;}
+const uniq=a=>[...new Set(a)];
+const sgn=n=>n<0?'−'+(-n):String(n);
+
+// ---------- polynomials: arrays of terms {c, e:{var:exp}} ----------
+function T(c,e){const o={};if(e)for(const k in e)if(e[k])o[k]=e[k];return {c,e:o};}
+const mk=e=>Object.keys(e).sort().map(v=>v+e[v]).join('');
+const deg=t=>Object.values(t.e).reduce((s,x)=>s+x,0);
+function cmpT(a,b){const d=deg(b)-deg(a);if(d)return d;const vs=uniq([...Object.keys(a.e),...Object.keys(b.e)]).sort();for(const v of vs){const x=(b.e[v]||0)-(a.e[v]||0);if(x)return x;}return 0;}
+function norm(p){const m=new Map();for(const t of p){const k=mk(t.e);if(m.has(k))m.get(k).c+=t.c;else m.set(k,{c:t.c,e:{...t.e}});}return [...m.values()].filter(t=>t.c!==0).sort(cmpT);}
+const key=p=>norm(p).map(t=>t.c+mk(t.e)).join('|');
+function mul(p,q){const r=[];for(const a of p)for(const b of q){const e={...a.e};for(const v in b.e)e[v]=(e[v]||0)+b.e[v];r.push(T(a.c*b.c,e));}return norm(r);}
+const mulAll=list=>list.reduce((a,b)=>mul(a,b),[T(1)]);
+const varStr=e=>Object.keys(e).sort().map(v=>v+(e[v]>1?sup(e[v]):'')).join('');
+function absTerm(t){const vs=varStr(t.e),a=Math.abs(t.c);if(!vs)return String(a);return (a===1?'':String(a))+vs;}
+const fmt=p=>p.map((t,i)=>i===0?(t.c<0?'−':'')+absTerm(t):(t.c<0?' − ':' + ')+absTerm(t)).join('');
+const fmtSigned=t=>(t.c<0?'−':'+')+absTerm(t);
+const par=p=>p.length>1?'('+fmt(p)+')':fmt(p);
+const hasVar=p=>p.some(t=>Object.keys(t.e).length>0);
+const firstVar=ts=>{for(const t of ts)for(const v in t.e)return v;return 'x';};
+const negT=t=>T(-t.c,t.e);
+function sqT(t){const e={};for(const k in t.e)e[k]=2*t.e[k];return T(t.c*t.c,e);}
+const scaleT=(t,k)=>T(t.c*k,t.e);
+function incT(t,v){const e={...t.e};e[v]=(e[v]||0)+1;return T(t.c,e);}
+const lin=(a,v,b)=>b===0?[T(a,{[v]:1})]:[T(a,{[v]:1}),T(b)];
+const flipB=p=>[p[0],negT(p[1])];
+const ex=s=>`<span class="ex">${s}</span>`;
+const nw=s=>`<span class="nw">${s}</span>`;
+const wr=s=>`<span class="wr">${s}</span>`;
+const frac=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
+function leadStr(g){if(!g)return '';const t=norm(g);if(t.length===1&&!hasVar(t)&&Math.abs(t[0].c)===1)return t[0].c<0?'−':'';return fmt(g);}
+function fmtProduct(lead,factors){
+  const groups=[];
+  for(const f of factors){const k=key(f);const g=groups.find(x=>x.k===k);if(g)g.n++;else groups.push({k,f,n:1});}
+  groups.sort((a,b)=>(a.f.length>1)-(b.f.length>1));
+  let s=leadStr(lead);
+  for(const g of groups){const mono=g.f.length===1;let piece=mono?fmt(g.f):'('+fmt(g.f)+')';if(g.n>1)piece='('+fmt(g.f)+')'+sup(g.n);s+=piece;}
+  return s||'1';
+}
+function factorPair(b,c){ // integers m,n with m+n=b and mn=c
+  if(c===0)return null;
+  for(let m=-Math.abs(c);m<=Math.abs(c);m++){if(m===0||c%m)continue;const n=c/m;if(m+n===b)return [m,n];}
+  return null;
+}
+const trinomial=(v,m,n)=>mul(lin(1,v,m),lin(1,v,n));
+const removeOne=(list,f)=>{const k=key(f);const i=list.findIndex(g=>key(g)===k);return i<0?list.slice():[...list.slice(0,i),...list.slice(i+1)];};
+
+const VARS1=['x','x','y','a','b','m','n','t'];
+const V=()=>pick(VARS1);
+const otherVar=v=>pick(['x','y','a','b','m','n'].filter(w=>w!==v));
+
+// ---------- tiles ----------
+const factorLabel=p=>p.length>1?'('+fmt(p)+')':fmt(p);
+const termLabel=p=>fmtSigned(p[0]);
+// tiles are listed by decreasing degree; binomials with the same lead go in increasing order: (x − 3) before (x + 1)
+function factorCmp(p,q){
+  const a=norm(p),b=norm(q),ma=a.length===1,mb=b.length===1;
+  if(ma!==mb)return ma?-1:1;
+  const d=deg(b[0])-deg(a[0]);if(d)return d;
+  if(a[0].c!==b[0].c)return a[0].c-b[0].c;
+  return a[a.length-1].c-b[b.length-1].c;
+}
+const termCmp=(p,q)=>cmpT(p[0],q[0])||p[0].c-q[0].c;
+const uniqPolys=list=>{const s=new Set(),o=[];for(const p of list){if(!p||!p.length)continue;const k=key(p);if(!s.has(k)){s.add(k);o.push(p);}}return o;};
+function makeTiles(correct,decoys,total,label,cmp){
+  const out=[],seen=new Set();
+  const add=p=>{if(!p||!p.length||p.some(t=>t.c===0))return;const k=key(p);if(seen.has(k))return;seen.add(k);out.push({label:label(p),key:k,poly:p});};
+  correct.forEach(add);const nc=out.length;
+  for(const d of decoys){if(out.length>=Math.max(total,nc))break;add(d);}
+  return out.sort((x,y)=>cmp(x.poly,y.poly));
+}
+
+// ---------- step builders ----------
+// "live" is the line shown in the work area while the student answers; {T} marks where their answer appears.
+function sChoice(prompt,options,answer,skills,explain,result,live){
+  return {type:'choice',prompt,options,answer,skills,correct:options[answer],explain:explain||'',result:result||'',live:live||''};
+}
+function sGCFLabels(correct,decoys,skills,explain){
+  const ds=[];for(const d of decoys){if(d!==correct&&d!==NO_GCF&&!ds.includes(d))ds.push(d);}
+  const opts=correct===NO_GCF?shuffle(ds.slice(0,3)):shuffle([correct,...ds.slice(0,2)]);
+  opts.push(NO_GCF);
+  return sChoice('What is the GCF?',opts,opts.indexOf(correct),skills,explain,'','GCF = {T}');
+}
+function monoDecoys(g,v){
+  const t=g[0],c=t.c,e=t.e,vs=Object.keys(e),out=[];
+  if(c<0)out.push([T(-c,e)]);
+  const pool=[];
+  if(Math.abs(c)>1)pool.push([T(c/spf(c),e)]);
+  for(const w of vs){const e2={...e};e2[w]--;pool.push([T(c,e2)]);}
+  for(const w of vs){const e2={...e};e2[w]++;pool.push([T(c,e2)]);}
+  pool.push([T(c*2,e)]);
+  if(!vs.length&&v)pool.push([T(c,{[v]:1})]);
+  out.push(...shuffle(pool));
+  return out.filter(p=>!( !hasVar(p) && Math.abs(p[0].c)===1));
+}
+const noneDecoys=v=>shuffle([[T(1,{[v]:1})],[T(2)],[T(3)],[T(1,{[v]:2})]]);
+function sGCF(g,skills,v){
+  const polys=g?[g,...uniqPolys(monoDecoys(g,v)).filter(p=>key(p)!==key(g)).slice(0,2)]:uniqPolys(noneDecoys(v)).slice(0,3);
+  polys.sort(factorCmp);
+  const opts=polys.map(fmt);opts.push(NO_GCF);
+  const correct=g?fmt(g):NO_GCF;
+  const explain=g?`The GCF is ${fmt(g)}: the largest number and the highest power of each variable that go into every term.`+(g[0].c<0?' The first term is negative, so factor out the negative too.':'')
+    :'The terms share no number or variable, so there is no GCF to pull out (other than 1).';
+  return sChoice('What is the GCF?',opts,opts.indexOf(correct),skills,explain,'','GCF = {T}');
+}
+function sTerms(prompt,inner,skills,o={}){
+  const v=firstVar(inner);
+  const correct=inner.map(t=>[t]),d=[];
+  for(const t of inner){
+    d.push([negT(t)]);
+    const vs=Object.keys(t.e);
+    if(vs.length){d.push([incT(t,vs[0])]);if(t.e[vs[0]]>1){const e={...t.e};e[vs[0]]--;d.push([T(t.c,e)]);}}
+    else{d.push([T(t.c,{[v]:1})]);d.push([T(2*t.c)]);}
+  }
+  return {type:'terms',prompt,skills,tiles:makeTiles(correct,shuffle(d),inner.length+3,termLabel,termCmp),
+    answer:correct.map(key),live:o.live||'',correct:fmt(inner),explain:'',result:''};
+}
+function sBuild(prompt,factors,decoys,skills,o={}){
+  return {type:'build',prompt,skills,tiles:makeTiles(factors,decoys,o.total||6,factorLabel,factorCmp),
+    nfTile:o.nfTile!==false,answerNF:!!o.nf,answers:o.answers||[{keys:factors.map(key)}],lead:o.lead||null,
+    correct:o.nf?NF:fmtProduct(o.lead||null,factors),explain:o.explain||'',result:o.result||'',live:o.live||'',nfLine:o.nfLine||''};
+}
+function sDone(isDone,skills,whyNot,whyDone){
+  return sChoice('Is it fully factored?',['Yes, fully factored','No, keep factoring'],isDone?0:1,skills,
+    isDone?(whyDone||'Every factor is as far as it goes, so you can stop here.'):whyNot);
+}
+function sSpot(root,sq,skills,live){
+  const t=root[0];let cands;
+  if(hasVar(root))cands=[[T(t.c*t.c,t.e)],[T(t.c,sqT(T(1,t.e)).e)],[T(2*t.c,t.e)],[incT(t,Object.keys(t.e)[0])],[T(t.c+1,t.e)]];
+  else cands=[t.c-1,t.c+1,2*t.c,t.c+2,t.c+3].filter(x=>x>=1).map(x=>[T(x)]);
+  const polys=[root,...uniqPolys(cands).filter(p=>key(p)!==key(root)&&p[0].c>0)].slice(0,4).sort(factorCmp);
+  const opts=polys.map(fmt);
+  return sChoice(`Write it as a square:${ex(`${fmt(sq)} = ( ? )²`)}`,opts,opts.indexOf(fmt(root)),skills,
+    `(${fmt(root)})(${fmt(root)}) = ${fmt(sq)}.`+(hasVar(root)?' Take the square root of the number and halve each exponent.':''),'',live||`${fmt(sq)} = ({T})²`);
+}
+function sPairs(m,n,skills){
+  const p=m*n,s=m+n,ord=(a,b)=>a>=b?[a,b]:[b,a],same=(x,y)=>x[0]===y[0]&&x[1]===y[1];
+  const cor=ord(m,n),list=[cor],has=x=>list.some(y=>same(x,y));
+  const fl=ord(-m,-n);if(!has(fl))list.push(fl);
+  const extra=[];
+  for(let d=1;d<=Math.abs(p);d++){if(Math.abs(p)%d)continue;for(const P of [d,-d]){const Q=p/P;if(P+Q!==s){const x=ord(P,Q);if(!extra.some(y=>same(x,y)))extra.push(x);}}}
+  for(const x of shuffle(extra)){if(list.length>=4)break;if(!has(x))list.push(x);}
+  list.sort((x,y)=>x[0]-y[0]||x[1]-y[1]);
+  const lbl=([a,b])=>`${sgn(a)} and ${sgn(b)}`,opts=list.map(lbl);
+  return sChoice(`Find two numbers that multiply to ${nw(sgn(p))} and add to ${nw(sgn(s))}.`,opts,opts.indexOf(lbl(cor)),skills,
+    `(${sgn(m)})(${sgn(n)}) = ${sgn(p)} and ${sgn(m)} + ${n<0?'('+sgn(n)+')':n} = ${sgn(s)}.`);
+}
+function sValues(prompt,roots,cands,skills,explain,label,live){
+  roots=uniq(roots);
+  const set=[...roots];for(const c of cands){if(set.length>=6)break;if(!set.includes(c))set.push(c);}
+  for(const c of [0,1,-1,2,-2,3]){if(set.length>=4)break;if(!set.includes(c))set.push(c);}
+  const nums=set.sort((a,b)=>a-b);
+  const opts=nums.map(sgn);opts.push('None');
+  const ans=roots.length?roots.map(r=>nums.indexOf(r)).sort((a,b)=>a-b):[opts.length-1];
+  const corr=roots.length?'All real numbers except '+nw(roots.slice().sort((a,b)=>a-b).map(sgn).join(' and ')):'All real numbers (none excluded)';
+  const low=corr.charAt(0).toLowerCase()+corr.slice(1);
+  return {type:'values',prompt,options:opts,answer:ans,skills,correct:corr,explain,
+    result:wr(label?`${label}: ${low}`:corr),live:wr(live||(label?`${label}: all real numbers except {T}`:'All real numbers except {T}'))};
+}
+
+// ---------- squares shown the way it's done on the board ----------
+function rootOfSq(t){const e={};for(const k in t.e)e[k]=t.e[k]/2;return [T(Math.round(Math.sqrt(Math.abs(t.c))),e)];}
+function sqLine(inner,roots,slot,L){
+  const parts=inner.map((t,i)=>{
+    const sign=i===0?(t.c<0?'−':''):(t.c<0?' − ':' + ');
+    const body=i===slot?'({T})²':(roots[i]!==undefined?`(${roots[i]})²`:absTerm(t));
+    return sign+body;
+  }).join('');
+  return '= '+(L?`${L}[${parts}]`:parts);
+}
+function spotSteps(inner,L,skills){
+  const idx=[0,inner.length-1],roots={},steps=[];
+  idx.forEach((i,j)=>{
+    const t=inner[i],r=rootOfSq(t);
+    const st=sSpot(r,[T(Math.abs(t.c),t.e)],skills,sqLine(inner,roots,i,L));
+    roots[i]=fmt(r);
+    st.result=j===idx.length-1?sqLine(inner,roots,-1,L):'';
+    steps.push(st);
+  });
+  return steps;
+}
+
+// ---------- problem builders ----------
+function factorProblem(o){
+  const expr=o.g?mul(o.g,o.inner):o.inner;
+  // show terms in the same order as the inner expression, so the positive square leads: 5m⁴ − 405b⁴, not −405b⁴ + 5m⁴
+  const shown=o.g?o.inner.map(t=>mul(o.g,[t])[0]):o.inner;
+  const exprText=o.exprText||fmt(shown);
+  const L=leadStr(o.g),innerTxt=fmt(o.inner),steps=[];
+  steps.push(sGCF(o.g,o.gS,o.v));
+  const divide=skills=>{
+    const st=sTerms(`Divide each term by the GCF. What's left inside the parentheses?`,o.inner,skills,{live:`= ${L}({T})`});
+    st.explain=`${fmt(expr)} ÷ ${fmt(o.g)} = ${innerTxt}, one term at a time.`;
+    st.result=`= ${L}(${innerTxt})`;return st;
+  };
+  let final,factors;
+  if(o.kind==='terms'){
+    final=`${L}(${innerTxt})`;factors=[o.inner];
+    steps.push(divide(o.bS),sDone(true,o.dS));
+  }else{
+    if(o.g)steps.push(divide(o.gS));
+    if(o.special)steps.push(...spotSteps(o.inner,L,[13]));
+    if(o.pairs)steps.push(sPairs(o.pairs.m,o.pairs.n,o.pairs.skills));
+    if(o.kind==='build'){
+      factors=o.nf?[o.inner]:o.factors;
+      final=o.nf?(o.g?`${L}(${innerTxt})`:NF):fmtProduct(o.g,o.factors);
+      const nfLine=o.g?`= ${L}(${innerTxt})<br>${wr(`and ${innerTxt} is not factorable`)}`:wr(`${exprText} is not factorable`);
+      const st=sBuild(`Factor:${ex(innerTxt)}`,o.nf?[]:o.factors,o.decoys,o.bS,{nf:o.nf,total:o.total||6,lead:o.g,explain:o.explain,live:`= ${L}{T}`,nfLine});
+      if(o.nf&&o.g)st.correct=`${NF}, so the answer is ${final}`;
+      st.result=o.nf?nfLine:`= ${final}`;
+      steps.push(st);
+      if(!o.nf)steps.push(sDone(true,o.dS));
+    }else{ // factor twice
+      const {A,Bm,P1,M1}=o.tw;
+      factors=[A,P1,M1];final=fmtProduct(o.g,factors);
+      const b1=sBuild(`Factor:${ex(innerTxt)}`,[A,Bm],[P1,M1,...o.decoys],o.bS,{total:6,lead:o.g,live:`= ${L}{T}`,
+        answers:[{keys:[A,Bm].map(key)},{keys:[A,P1,M1].map(key),skip:2,result:`= ${final}`}],
+        explain:`${innerTxt} is (${fmt([sqT(o.tw.r1)])})² − (${fmt([sqT(o.tw.r2)])})², a difference of squares.`});
+      b1.result=`= ${fmtProduct(o.g,[A,Bm])}`;
+      const d1=sDone(false,o.dS,`${fmt(Bm)} is still a difference of squares, so keep going.`);
+      const b2=sBuild(`Factor:${ex(fmt(Bm))}`,[P1,M1],o.decoys2,o.b2S||o.bS,{total:5,live:`= ${fmtProduct(o.g,[A])}{T}`,
+        explain:`${fmt(Bm)} = (${fmt([o.tw.r1])})² − (${fmt([o.tw.r2])})².`});
+      b2.result=`= ${final}`;
+      const d2=sDone(true,o.dS,null,`${fmt(A)} is a sum of squares, so it's not factorable. You're done.`);
+      steps.push(b1,d1,b2,d2);
+    }
+  }
+  return {prompt:`Factor completely:${ex(exprText)}`,steps,final,meta:{type:'factor',expr,shown,g:o.g,factors,nf:!!o.nf,inner:o.inner}};
+}
+
+function missingProblem(g,inner,skills){
+  const prod=mul(g,inner),gp=g[0].c<0?`(${fmt(g)})`:fmt(g);
+  const st=sTerms('Build the missing factor.',inner,skills,{live:`= ${gp}({T})`});
+  st.explain=`${fmt(prod)} ÷ ${fmt(g)} = ${fmt(inner)}, one term at a time.`;
+  st.result=`= ${gp}(${fmt(inner)})`;
+  return {prompt:`Find the missing factor:${ex(fmt(prod))}`,steps:[st],meta:{type:'missing',prod,g,inner}};
+}
+
+function binomialCore(B,L,Rt,G,rem,decoys,skills){
+  const BL='('+fmt(B)+')';
+  const Glabel=G?fmt(G)+BL:BL;
+  const coefR=absTerm(Rt)==='1'?'':absTerm(Rt);
+  const exprText=`${fmt([L])}${BL} ${Rt.c<0?'−':'+'} ${coefR}${BL}`;
+  const final=`${Glabel}(${fmt(rem)})`;
+  const g0=sGCFLabels(Glabel,decoys,skills,`${Glabel} is in both terms${G?', along with the GCF of the monomials,':''} so it comes out as one piece.`);
+  const st=sTerms(`What's left inside the parentheses?`,rem,skills,{live:`= ${Glabel}({T})`});
+  st.explain=`Take ${Glabel} out of each term. What's left is ${fmt(rem)}.`;
+  st.result=`= ${final}`;
+  return {prompt:`Factor completely:${ex(exprText)}`,steps:[g0,st,sDone(true,skills)],final,meta:{type:'binomial',L,Rt,B,G,rem}};
+}
+function binomialProblem(withMono,forceSub){
+  const v=pick(['x','y','a','p']);let B;
+  for(;;){const a=ri(1,5),b=nz(-9,9);if(gcd(a,b)===1){B=lin(a,v,b);break;}}
+  const BL='('+fmt(B)+')';
+  if(!withMono){
+    const w=Math.random()<.5?v:pick(['a','b','c','m','n'].filter(z=>z!==v));
+    let c1,c2;do{c1=ri(1,9);c2=nz(-9,9);}while(gcd(c1,c2)!==1||(forceSub&&c2>0));
+    const L=T(c1,{[w]:1}),Rt=T(c2);
+    return binomialCore(B,L,Rt,null,[T(c1,{[w]:1}),T(c2)],['('+fmt(flipB(B))+')',fmt([L]),fmt([T(c1===1?2:c1)])+BL],[5]);
+  }
+  const n=pick(['n','m','q'].filter(z=>z!==v)),k=ri(2,8),e2=ri(1,3),e1=e2+ri(1,3);
+  let a1,a2;do{a1=ri(1,5);a2=nz(-5,5);}while(gcd(a1,a2)!==1);
+  const L=T(k*a1,{[n]:e1}),Rt=T(k*a2,{[n]:e2}),G=[T(k,{[n]:e2})];
+  return binomialCore(B,L,Rt,G,[T(a1,{[n]:e1-e2}),T(a2)],[BL,fmt([T(k/spf(k),{[n]:e2})])+BL,fmt([T(k,{[n]:e1})])+BL],[5]);
+}
+
+function innerPoly(v,nTerms,maxExp,o={}){
+  for(;;){
+    let exps;
+    if(nTerms===2)exps=[ri(1,maxExp),0];else{const a=ri(2,maxExp),b=ri(1,a-1);exps=[a,b,0];}
+    const cs=exps.map((e,i)=>i===0?ri(1,9):nz(-9,9));
+    if(o.lastOne)cs[cs.length-1]=pick([1,-1]);
+    if(gcdAll(cs)!==1)continue;
+    return exps.map((e,i)=>T(cs[i],e?{[v]:e}:{}));
+  }
+}
+function twoVarProb(nTerms,gS,bS,dS){
+  const [x,y]=pick([['x','y'],['a','b'],['m','n']]);
+  const g=[T(ri(2,9),{[x]:ri(1,3),[y]:ri(1,2)})];
+  let inner;
+  for(;;){
+    if(nTerms===2)inner=[T(ri(1,9),{[x]:ri(1,2)}),T(nz(-9,9),{[y]:ri(1,2)})];
+    else inner=[T(ri(1,9),{[x]:2}),T(nz(-9,9),{[x]:1,[y]:1}),T(nz(-9,9),pick([{},{[y]:2}]))];
+    if(gcdAll(inner.map(t=>t.c))===1)break;
+  }
+  return factorProblem({v:x,g,inner,kind:'terms',gS,bS,dS});
+}
+
+function pickRoots(kind){
+  for(;;){
+    let m,n;
+    if(kind==='pos'){m=ri(1,9);n=ri(1,9);}
+    else if(kind==='negc'){m=ri(1,10);n=-ri(1,10);if(Math.random()<.5)[m,n]=[n,m];}
+    else{m=-ri(1,9);n=-ri(1,9);}
+    if(m===n||m+n===0||Math.abs(m*n)>72)continue;
+    return [m,n];
+  }
+}
+const anyKind=()=>pick(['pos','negc','negb']);
+function trinDecoys(v,m,n){
+  const c=m*n,b=m+n,flips=[lin(1,v,-m),lin(1,v,-n)],others=[];
+  for(let p=1;p<=Math.abs(c);p++){if(Math.abs(c)%p)continue;for(const P of [p,-p]){const Q=c/P;if(P+Q!==b)others.push(lin(1,v,P),lin(1,v,Q));}}
+  return [...shuffle(flips),...shuffle(others)];
+}
+function gcfFor(v,kind){
+  const k=kind==='any'?pick(['num','var','neg']):kind;
+  if(k==='num')return [T(ri(2,6))];
+  if(k==='var')return [T(ri(1,5),{[v]:ri(1,2)})];
+  return Math.random()<.65?[T(-ri(1,5),{[v]:ri(1,2)})]:[T(-ri(2,5))];
+}
+function triProb(v,m,n,g,sk,pairsSk){
+  return factorProblem({v,g,inner:trinomial(v,m,n),kind:'build',factors:[lin(1,v,m),lin(1,v,n)],decoys:trinDecoys(v,m,n),
+    gS:sk.g,bS:sk.b,dS:sk.d,pairs:pairsSk?{m,n,skills:pairsSk}:null,
+    explain:`Two numbers that multiply to ${sgn(m*n)} and add to ${sgn(m+n)}: ${sgn(m)} and ${sgn(n)}.`});
+}
+function nfTrinomial(){for(;;){const b=nz(-12,12),c=nz(-36,36);if(Math.abs(c)>=4&&!factorPair(b,c))return {b,c};}}
+function nfTriProb(v,b,c,g,sk){
+  const inner=[T(1,{[v]:2}),T(b,{[v]:1}),T(c)],d=[];
+  for(let p=1;p<=Math.abs(c);p++){if(Math.abs(c)%p)continue;for(const P of [p,-p])d.push(lin(1,v,P));}
+  return factorProblem({v,g,inner,kind:'build',nf:true,factors:[],decoys:shuffle(d),gS:sk.g,bS:sk.b,dS:sk.b,
+    explain:`No pair of numbers multiplies to ${sgn(c)} and adds to ${sgn(b)}, so ${fmt(inner)} is not factorable.`});
+}
+function dosProb(r1,r2,g,sk){
+  const inner=[sqT(r1),negT(sqT(r2))],P=[r1,r2],M=[r1,negT(r2)];
+  const d=[[scaleT(r1,2),r2],[sqT(r1),negT(r2)],[r1,negT(sqT(r2))],[r1,scaleT(negT(r2),2)],[sqT(r1),r2]];
+  return factorProblem({v:firstVar([r1,r2]),g,inner,kind:'build',factors:[P,M],decoys:shuffle(d),total:5,special:true,
+    gS:sk.g,bS:sk.b,dS:sk.d,
+    explain:`Both terms are squares with a minus between them: (${fmt([r1])})² − (${fmt([r2])})² = (${fmt(P)})(${fmt(M)}).`});
+}
+function sosProb(r1,r2,g,sk){
+  const inner=[sqT(r1),sqT(r2)],P=[r1,r2],M=[r1,negT(r2)];
+  return factorProblem({v:firstVar([r1]),g,inner,kind:'build',nf:true,factors:[],decoys:shuffle([P,M,[scaleT(r1,2),r2],[sqT(r1),r2]]),total:5,special:true,
+    gS:sk.g,bS:sk.b,dS:sk.b,
+    explain:`${fmt(inner)} is a sum of squares. (${fmt(P)})(${fmt(M)}) gives a minus, and (${fmt(P)})² adds a middle term, so a sum of squares is not factorable.`});
+}
+function pstProb(r1,r2,g,sk){
+  const F=[r1,r2],inner=mul(F,F);
+  const d=[[r1,negT(r2)],[r1,sqT(r2)],[sqT(r1),r2],[r1,scaleT(r2,2)],[scaleT(r1,2),r2]];
+  return factorProblem({v:firstVar([r1]),g,inner,kind:'build',factors:[F,F],decoys:shuffle(d),total:5,special:true,gS:sk.g,bS:sk.b,dS:sk.d,
+    explain:`The first and last terms are squares, and the middle term is 2(${fmt([r1])})(${fmt([r2])}), so it's a perfect square: (${fmt(F)})².`});
+}
+function twiceCore(r1,r2,g,sk){
+  const A=[sqT(r1),sqT(r2)],Bm=[sqT(r1),negT(sqT(r2))],P1=[r1,r2],M1=[r1,negT(r2)];
+  const inner=[sqT(sqT(r1)),negT(sqT(sqT(r2)))];
+  return factorProblem({v:firstVar([r1]),g,inner,kind:'twice',special:true,tw:{A,Bm,P1,M1,r1,r2},
+    decoys:shuffle([[sqT(r1),scaleT(sqT(r2),2)],[sqT(r1),negT(r2)],[sqT(r1),r2]]),
+    decoys2:shuffle([[sqT(r1),negT(r2)],[r1,negT(sqT(r2))],[scaleT(r1,2),negT(r2)],A]),
+    gS:sk.g,bS:sk.b,b2S:sk.b2,dS:sk.d});
+}
+function twiceProb(g,sk){
+  const v=V();let a,c;
+  do{a=pick([1,1,2,3]);c=pick([1,2,3]);}while(gcd(a,c)!==1||(a===1&&c===1));
+  const r1=T(a,{[v]:1}),r2=Math.random()<.2?T(c,{[otherVar(v)]:1}):T(c);
+  return twiceCore(r1,r2,g,sk);
+}
+function hpPair(){
+  const form=pick(['pow','xy','pow2']);
+  if(form==='pow'){const [a,b]=pick([['a','b'],['x','y'],['m','n']]);return [T(1,{[a]:ri(2,4)}),T(ri(1,9),{[b]:1})];}
+  if(form==='xy'){let c1,c2;do{c1=pick([1,1,2,3]);c2=ri(1,9);}while(gcd(c1,c2)!==1||(c1===1&&c2===1));const k=pick([1,2]);return [T(c1,{x:k,y:k}),T(c2)];}
+  let c1,c2;do{c1=ri(1,5);c2=ri(1,7);}while(gcd(c1,c2)!==1);
+  return [T(c1,{x:ri(1,3)}),T(c2,{y:ri(1,3)})];
+}
+
+// --- rational expressions ---
+function rootsOf(fs){const r=[];for(const f of fs){if(f.length===1){if(hasVar(f))r.push(0);}else r.push(-f[1].c/f[0].c);}return uniq(r);}
+function candsFor(roots,numF){const c=[];for(const r of roots)c.push(-r);c.push(0);for(const r of rootsOf(numF.filter(hasVar)))c.push(r);return c;}
+function defaultDecoys(fs,v){
+  const d=[];
+  const k=fs.find(f=>f.length===1&&!hasVar(f));
+  if(k)d.push([T(k[0].c*2)]);
+  for(const f of fs)if(f.length===1&&hasVar(f))d.push(...monoDecoys(f,v).slice(0,2));
+  const lins=fs.filter(f=>f.length===2&&f[0].c===1);
+  if(lins.length===2)d.push(...trinDecoys(v,lins[0][1].c,lins[1][1].c));
+  else for(const f of fs)if(f.length===2)d.push(flipB(f));
+  if(k)d.push([T(k[0].c+1)]);
+  return d;
+}
+function ratProblem(o){
+  const v=o.v,numE=mulAll(o.numF),denE=mulAll(o.denF),steps=[];
+  const check=fs=>`Check: ${fmtProduct(null,fs)} multiplies back to ${fmt(mulAll(fs))}.`;
+  const numBuilt=o.numF.length>=2;
+  const numShown=numBuilt?fmtProduct(null,o.numF):fmt(numE);
+  if(numBuilt){
+    const st=sBuild(`Factor the top:${ex(fmt(numE))}`,o.numF,o.numDecoys||defaultDecoys(o.numF,v),o.sk,
+      {nfTile:false,total:o.numF.length+3,explain:check(o.numF),live:`= ${frac('{T}',fmt(denE))}`});
+    st.result=`= ${frac(numShown,fmt(denE))}`;steps.push(st);
+  }
+  const sd=sBuild(`Factor the bottom:${ex(fmt(denE))}`,o.denF,o.denDecoys||defaultDecoys(o.denF,v),o.sk,
+    {nfTile:false,total:o.denF.length+3,explain:check(o.denF),live:`= ${frac(numShown,'{T}')}`});
+  sd.result=`= ${frac(numShown,fmtProduct(null,o.denF))}`;steps.push(sd);
+  let remDen=o.denF;
+  if(o.cancel){
+    const common=o.numF.find(f=>hasVar(f)&&o.denF.some(g=>key(g)===key(f)));
+    const opts=uniqPolys([...o.numF,...o.denF].filter(hasVar)).sort(factorCmp).map(par);
+    opts.push('Nothing cancels');
+    const numR=common?removeOne(o.numF,common):o.numF;remDen=common?removeOne(o.denF,common):o.denF;
+    const simp=remDen.length?frac(fmtProduct(null,numR),fmtProduct(null,remDen)):fmtProduct(null,numR);
+    const ci=common?opts.indexOf(par(common)):opts.length-1;
+    steps.push(sChoice('Which factor cancels?',opts,ci,o.sk,
+      `${par(common)} is a factor of both the top and the bottom, and ${par(common)} ÷ ${par(common)} = 1.`,`= ${simp}`));
+  }
+  if(o.values){
+    const r0=rootsOf(o.denF);
+    steps.push(sValues(`Acceptable values${o.cancel?' for the <b>original</b> expression':''}: tap every number that is NOT allowed.`,
+      r0,candsFor(r0,o.numF),o.values.orig,`The ${o.cancel?'original ':''}bottom is 0 when one of its factors is 0: ${fmtProduct(null,o.denF)}.`,o.cancel?'Original':''));
+    if(o.values.simp){
+      const r1=rootsOf(remDen);
+      steps.push(sValues('Acceptable values for the <b>simplified</b> expression: tap every number that is NOT allowed.',
+        r1,candsFor(r0,o.numF),o.values.simp,`Only the factors left in the simplified bottom matter: ${remDen.length?fmtProduct(null,remDen):'none'}.`,'Simplified'));
+    }
+  }
+  const prompt=o.prompt||`Simplify:${ex(frac(fmt(numE),fmt(denE)))}`;
+  return {prompt,steps,meta:{type:'rat',numF:o.numF,denF:o.denF,cancel:!!o.cancel}};
+}
+function monoCore(v,G,Lp,r,withValues){
+  const numE=mul(r,G),denF=[G,Lp],denE=mul(G,Lp);
+  const correct=frac(fmt(r),fmt(Lp));
+  const ds=[frac(fmt(mul(r,[T(1,{[v]:1})])),fmt(Lp)),frac(fmt(r),fmt(flipB(Lp))),frac(fmt(numE),fmt(Lp)),frac(fmt(r),fmt([Lp[0]]))];
+  const opts=shuffle([correct,...uniq(ds).filter(x=>x!==correct).slice(0,3)]);
+  const sd=sBuild(`Factor the bottom:${ex(fmt(denE))}`,denF,[...monoDecoys(G,v).slice(0,2),flipB(Lp),[Lp[0],T(Lp[1].c*2)]],[23],
+    {nfTile:false,total:5,live:`= ${frac(fmt(numE),'{T}')}`,explain:`The GCF of the bottom is ${fmt(G)}: ${fmt(denE)} = ${fmtProduct(null,denF)}.`});
+  sd.result=`= ${frac(fmt(numE),fmtProduct(null,denF))}`;
+  const steps=[sd,sChoice('Simplify.',opts,opts.indexOf(correct),[23],
+    key(r)===key([T(1)])
+      ?`The top is ${fmt(G)}, which is also a factor of the bottom. It cancels and leaves 1 on top.`
+      :`The top is ${fmt(r)} · ${fmt(G)}, and ${fmt(G)} is also a factor of the bottom, so it cancels and leaves ${fmt(r)} on top.`,`= ${correct}`,'= {T}')];
+  if(withValues){const r0=rootsOf(denF);steps.push(sValues('Acceptable values for the <b>original</b> expression: tap every number that is NOT allowed.',r0,candsFor(r0,[]),[23],`The bottom is 0 when ${fmt(G)} = 0 or ${fmt(Lp)} = 0.`,'Original'));}
+  return {prompt:`Simplify:${ex(frac(fmt(numE),fmt(denE)))}`,steps,meta:{type:'mono',r,G,Lp}};
+}
+function monoOverPoly(withValues){
+  const v=V(),G=[T(ri(2,9),{[v]:ri(1,5)})];let p,q;
+  do{p=withValues?1:ri(1,5);q=nz(-13,13);}while(gcd(p,q)!==1);
+  const r=pick([[T(1)],[T(1)],[T(-1)],[T(1,{[v]:1})],[T(2)],[T(3)]]);
+  return monoCore(v,G,lin(p,v,q),r,withValues);
+}
+function twoTri(values){
+  const v=V();let a,b,c;
+  for(;;){a=nz(-9,9);b=nz(-9,9);c=nz(-9,9);if(new Set([a,b,c]).size<3||a+b===0||b+c===0||a+c===0)continue;if(Math.abs(a*b)>63||Math.abs(b*c)>63)continue;break;}
+  return ratProblem({v,numF:[lin(1,v,a),lin(1,v,b)],denF:[lin(1,v,b),lin(1,v,c)],sk:[24],cancel:true,
+    values:values?{orig:[24],simp:values==='both'?[26]:null}:null});
+}
+function specialRat(values){
+  const v=V(),b=ri(1,9);let c;do{c=nz(-9,9);}while(Math.abs(c)===b);
+  const P=lin(1,v,b),M=lin(1,v,-b),C=lin(1,v,c);let numF,denF;
+  switch(values==='both'?pick([1,2,3]):pick([0,1,2,3])){
+    case 0:numF=[P,M];denF=[P,P];break;
+    case 1:numF=[M,M];denF=[P,M];break;
+    case 2:numF=[P,M];denF=[P,C];break;
+    default:numF=[C,P];denF=[P,M];
+  }
+  return ratProblem({v,numF,denF,sk:[25],cancel:true,values:values?{orig:[25],simp:values==='both'?[26]:null}:null});
+}
+// special-case rational expression with a number GCF on the top and on the bottom
+function gcfRat(values,sk){
+  const v=V(),b=ri(1,9);let c;do{c=nz(-9,9);}while(Math.abs(c)===b);
+  let k1,k2;do{k1=ri(2,6);k2=ri(2,6);}while(gcd(k1,k2)!==1);
+  const P=lin(1,v,b),M=lin(1,v,-b),C=lin(1,v,c);let numF,denF;
+  if(Math.random()<.5){numF=[M,P];denF=[P,C];}else{numF=[C,P];denF=[P,M];}  // simplified bottom keeps a factor, so original and simplified values differ
+  return ratProblem({v,numF:[[T(k1)],...numF],denF:[[T(k2)],...denF],sk,cancel:true,values});
+}
+function ftOptions(){
+  const k=ri(2,9),j=ri(2,9),q=ri(2,5);
+  const yes=[frac(`${k}x`,`${k*q}y`),frac(`${k}x(n + ${j})`,`${k*q}(n + ${j})`),frac(`(x + ${k})(x − ${j})`,`(x + ${k})`),frac(`x(x − ${k})`,`${j}(x − ${k})`)];
+  const no=[frac(`x + ${k}`,`y − ${j}`),frac(`x + ${k}`,`x + ${k+j}`),frac(`x² + ${k*k}`,`x + ${k}`),frac(`x + ${k}`,`${k}y`)];
+  const ys=shuffle(yes).slice(0,2),ns=shuffle(no).slice(0,2),opts=shuffle([...ys,...ns]);
+  return {opts,ans:ys.map(y=>opts.indexOf(y)).sort((a,b)=>a-b)};
+}
+const FT_EXPLAIN='You can cancel only factors (things being multiplied). When the top or bottom is a sum, its pieces are terms, and terms don’t cancel.';
+function ftProblem(opts,ans){
+  const corr=ans.map(i=>opts[i]).join('&nbsp;&nbsp;');
+  return {prompt:'Which of these can be simplified?',steps:[{type:'multi',prompt:'Tap every one that can be simplified.',options:opts,answer:ans,skills:[21],correct:corr,explain:FT_EXPLAIN,result:'',live:''}],meta:{type:'ft'}};
+}
+function acceptProblem(){
+  const v=V(),form=pick(['tri','mono','dos']);let denF,denD;
+  if(form==='tri'){const [m,n]=pickRoots(anyKind());denF=[lin(1,v,m),lin(1,v,n)];denD=trinDecoys(v,m,n);}
+  else if(form==='mono'){const k=ri(2,11),m=nz(-9,9);denF=[[T(k,{[v]:1})],lin(1,v,m)];denD=[[T(k,{[v]:2})],lin(1,v,-m),lin(k,v,m),[T(k)]];}
+  else{const c=ri(2,11);denF=[lin(1,v,c),lin(1,v,-c)];denD=[lin(1,v,c*c),lin(1,v,-c*c),[T(1,{[v]:2}),T(-c)],lin(2,v,-c)];}
+  const roots=rootsOf(denF);let numF;
+  if(Math.random()<.5)numF=[[T(nz(-12,12))]];else{let q;do{q=nz(-9,9);}while(roots.includes(-q));numF=[lin(1,v,q)];}
+  const numE=mulAll(numF),denE=mulAll(denF);
+  return ratProblem({v,numF,denF,sk:[22],denDecoys:denD,cancel:false,values:{orig:[22]},
+    prompt:`Find the acceptable values for ${v}:${ex(frac(fmt(numE),fmt(denE)))}`});
+}
+
+// ---------- generators: GEN = single-skill practice, COMBO = combined problem ----------
+const GEN={},COMBO={};
+GEN[1]=()=>{const v=V();const g=[T(pick([1,-1])*ri(2,9),Math.random()<.2?{}:{[v]:ri(1,3)})];return missingProblem(g,innerPoly(v,pick([2,3]),3),[1]);};
+COMBO[1]=()=>{const v=V();return missingProblem([T(-ri(2,6),{[v]:ri(1,3)})],innerPoly(v,3,3),[1,4]);};
+GEN[2]=()=>{const v=V();return factorProblem({v,g:[T(ri(2,8),{[v]:ri(1,2)})],inner:innerPoly(v,pick([2,3,3]),3,{lastOne:Math.random()<.4}),kind:'terms',gS:[2],bS:[2],dS:[2]});};
+COMBO[2]=()=>twoVarProb(3,[3],[2],[2]);
+GEN[3]=()=>twoVarProb(pick([2,2,3]),[3],[3],[3]);
+COMBO[3]=()=>twoVarProb(3,[3],[2],[2]);
+GEN[4]=()=>{const v=V();return factorProblem({v,g:[T(-ri(1,6),{[v]:ri(1,3)})],inner:innerPoly(v,pick([2,3]),3),kind:'terms',gS:[4],bS:[4],dS:[4]});};
+COMBO[4]=COMBO[1];
+GEN[5]=()=>binomialProblem(Math.random()<.35);
+COMBO[5]=()=>binomialProblem(true);
+GEN[6]=()=>{let m,n;do{m=nz(-9,9);n=nz(-9,9);}while(m+n===0||m===n);const st=sPairs(m,n,[6]);const pr=st.prompt;st.prompt='Pick the pair.';return {prompt:pr,steps:[st],meta:{type:'pairs',m,n}};};
+COMBO[6]=()=>{const v=V(),[m,n]=pickRoots(anyKind());return triProb(v,m,n,null,{g:[6],b:[6],d:[6]},[6]);};
+GEN[7]=()=>{const v=V(),[m,n]=pickRoots('pos');return triProb(v,m,n,null,{g:[7],b:[7],d:[7]});};
+COMBO[7]=()=>{const v=V(),[m,n]=pickRoots('pos');return triProb(v,m,n,gcfFor(v,'any'),{g:[7],b:[7],d:[7]});};
+GEN[8]=()=>{const v=V(),[m,n]=pickRoots('negc');return triProb(v,m,n,null,{g:[8],b:[8],d:[8]});};
+COMBO[8]=()=>{const v=V(),[m,n]=pickRoots('negc');return triProb(v,m,n,gcfFor(v,'any'),{g:[8],b:[8],d:[8]});};
+GEN[9]=()=>{const v=V(),[m,n]=pickRoots('negb');return triProb(v,m,n,null,{g:[9],b:[9],d:[9]});};
+COMBO[9]=()=>{const v=V(),[m,n]=pickRoots('negb');return triProb(v,m,n,gcfFor(v,'num'),{g:[9],b:[9],d:[9]});};
+GEN[10]=()=>{const v=V();if(Math.random()<.55){const {b,c}=nfTrinomial();return nfTriProb(v,b,c,null,{g:[10],b:[10]});}const [m,n]=pickRoots(anyKind());return triProb(v,m,n,null,{g:[10],b:[10],d:[10]});};
+COMBO[10]=()=>{const v=V(),g=gcfFor(v,'num');if(Math.random()<.6){const {b,c}=nfTrinomial();return nfTriProb(v,b,c,g,{g:[10],b:[10]});}const [m,n]=pickRoots(anyKind());return triProb(v,m,n,g,{g:[10],b:[10],d:[10]});};
+GEN[11]=()=>{const v=V(),[m,n]=pickRoots(anyKind());return triProb(v,m,n,gcfFor(v,'num'),{g:[11],b:[11],d:[11]});};
+COMBO[11]=GEN[11];
+GEN[12]=()=>{const v=V(),[m,n]=pickRoots(anyKind());return triProb(v,m,n,gcfFor(v,pick(['var','neg'])),{g:[12],b:[12],d:[12]});};
+COMBO[12]=GEN[12];
+GEN[13]=()=>{
+  const vs=pick([['x'],['y'],['x','y'],['a','b'],['m'],[]]);const e={};for(const v of vs)e[v]=ri(1,3);
+  const root=[T(ri(2,9),e)],sq=[sqT(root[0])];const st=sSpot(root,sq,[13]);st.prompt='Pick the square root.';
+  return {prompt:`Write it as a square:${ex(fmt(sq))}`,steps:[st],meta:{type:'spot',root}};
+};
+const dosCoef=(minA)=>{let a,b;do{a=ri(minA,9);b=ri(1,12);}while(gcd(a,b)!==1||(a===1&&b===1));return [a,b];};
+GEN[14]=()=>{const v=V(),[a,b]=dosCoef(1);const rv=T(a,{[v]:1}),rc=T(b);return Math.random()<.25?dosProb(rc,rv,null,{g:[14],b:[14],d:[14]}):dosProb(rv,rc,null,{g:[14],b:[14],d:[14]});};
+COMBO[14]=()=>{const v=V(),[a,b]=dosCoef(2);return dosProb(T(a,{[v]:1}),T(b),null,{g:[14],b:[14],d:[14]});};
+COMBO[13]=COMBO[14];
+GEN[15]=()=>{const [r1,r2]=hpPair();return dosProb(r1,r2,null,{g:[15],b:[15],d:[15]});};
+COMBO[15]=()=>{const [r1,r2]=hpPair();return dosProb(r1,r2,[T(ri(2,5))],{g:[15],b:[15],d:[15]});};
+GEN[16]=()=>{const v=V(),[a,b]=dosCoef(1);const r1=T(a,{[v]:1}),r2=T(b);return Math.random()<.4?dosProb(r1,r2,null,{g:[16],b:[16],d:[16]}):sosProb(r1,r2,null,{g:[16],b:[16]});};
+COMBO[16]=()=>{const v=V(),[a,b]=dosCoef(1);const r1=T(a,{[v]:1}),r2=T(b),g=[T(ri(2,5))];return Math.random()<.35?dosProb(r1,r2,g,{g:[16],b:[16],d:[16]}):sosProb(r1,r2,g,{g:[16],b:[16]});};
+GEN[17]=()=>twiceProb(null,{g:[17],b:[17],b2:[17],d:[17]});
+COMBO[17]=()=>twiceProb([T(ri(2,5))],{g:[17],b:[17],b2:[17],d:[17]});
+const pstCoef=()=>{let a,b;do{a=pick([1,1,2,3,4]);b=ri(1,9);}while(gcd(a,b)!==1);return [a,b*pick([1,-1])];};
+GEN[18]=()=>{const v=V(),[a,b]=pstCoef();return pstProb(T(a,{[v]:1}),T(b),null,{g:[18],b:[18],d:[18]});};
+COMBO[18]=()=>{const v=V(),[a,b]=pstCoef();return pstProb(T(a,{[v]:1}),T(b),[T(ri(2,5))],{g:[18],b:[18],d:[18]});};
+const pst2=()=>{let a,b;do{a=ri(1,3);b=ri(1,7);}while(gcd(a,b)!==1);const [x,y]=pick([['x','y'],['a','b'],['m','n']]);return [T(a,{[x]:1}),T(b*pick([1,-1]),{[y]:1}),x];};
+GEN[19]=()=>{const [r1,r2]=pst2();return pstProb(r1,r2,null,{g:[19],b:[19],d:[19]});};
+COMBO[19]=()=>{const [r1,r2,x]=pst2();return pstProb(r1,r2,[T(ri(1,4),{[x]:1})],{g:[19],b:[19],d:[19]});};
+GEN[20]=()=>{
+  const v=V(),w=otherVar(v);
+  const g=pick([[T(ri(2,6))],[T(ri(1,5),{[v]:ri(1,2)})],[T(ri(1,4),{[v]:1,[w]:1})],[T(-ri(2,5),{[w]:1})]]);
+  const sk={g:[20],b:[20],d:[20]};
+  if(Math.random()<.55){const [a,b]=dosCoef(1);return dosProb(T(a,{[v]:1}),T(b),g,sk);}
+  const [a,b]=pstCoef();return pstProb(T(a,{[v]:1}),T(b),g,sk);
+};
+COMBO[20]=GEN[20];
+GEN[21]=()=>{const {opts,ans}=ftOptions();return ftProblem(opts,ans);};
+COMBO[21]=()=>twoTri(false);
+GEN[22]=acceptProblem;
+const origSimp=()=>pick([()=>twoTri('both'),()=>specialRat('both'),()=>gcfRat({orig:[26],simp:[26]},[26])])();
+COMBO[22]=origSimp;
+GEN[23]=()=>monoOverPoly(false);
+COMBO[23]=()=>monoOverPoly(true);
+GEN[24]=()=>twoTri(false);
+COMBO[24]=()=>twoTri('orig');
+GEN[25]=()=>specialRat(false);
+COMBO[25]=()=>specialRat('orig');
+GEN[26]=origSimp;
+COMBO[26]=origSimp;
+
+// ---------- the starting set: same 18 problem types for everyone, fresh numbers each time ----------
+const START=[
+  ()=>COMBO[1](),                                                                                   // A missing factor, negative
+  ()=>twoVarProb(3,[3],[2],[2]),                                                                    // B two-variable GCF, three terms
+  ()=>binomialProblem(false,true),                                                                  // C binomial GCF with subtraction
+  ()=>{const v=V(),[m,n]=pickRoots('pos');return triProb(v,m,n,null,{g:[7],b:[7],d:[7]},[6]);},    // D pairs + all positive
+  ()=>{const v=V(),[m,n]=pickRoots('negc');return triProb(v,m,n,null,{g:[8],b:[8],d:[8]},[6]);},   // E pairs + negative constant
+  ()=>{const v=V(),[m,n]=pickRoots('negb');return triProb(v,m,n,[T(ri(2,6))],{g:[11],b:[9],d:[9]});}, // F number GCF + negative middle
+  ()=>{const v=V(),{b,c}=nfTrinomial();return nfTriProb(v,b,c,null,{g:[10],b:[10]});},              // G not factorable
+  ()=>{const v=V(),[m,n]=pickRoots('pos');return triProb(v,m,n,[T(-ri(2,5),{[v]:1})],{g:[12],b:[7],d:[7]});}, // H negative variable GCF
+  ()=>{const v=V(),[a,b]=dosCoef(2);return dosProb(T(a,{[v]:1}),T(b),null,{g:[14],b:[14],d:[14]});}, // I difference of squares
+  ()=>{const [r1,r2]=hpPair();return dosProb(r1,r2,null,{g:[15],b:[15],d:[15]});},                 // J higher powers / two variables
+  ()=>{const v=V(),[a,b]=dosCoef(2);return sosProb(T(a,{[v]:1}),T(b),null,{g:[16],b:[16]});},      // K sum of squares
+  ()=>twiceProb(null,{g:[17],b:[17],b2:[14],d:[17]}),                                              // L factor twice
+  ()=>{const v=V();let a,b;do{a=ri(2,4);b=ri(1,7);}while(gcd(a,b)!==1);return pstProb(T(a,{[v]:1}),T(b*pick([1,-1])),[T(ri(2,5))],{g:[20],b:[18],d:[18]});}, // M GCF + perfect square
+  ()=>{const [r1,r2]=pst2();return pstProb(r1,r2,null,{g:[19],b:[19],d:[19]});},                   // N two-variable perfect square
+  ()=>GEN[21](),                                                                                     // O factors vs. terms
+  ()=>monoOverPoly(false),                                                                           // P monomial over polynomial
+  ()=>twoTri(false),                                                                                 // Q two trinomials
+  ()=>gcfRat({orig:[22],simp:[26]},[25]),                                                            // R GCFs + special case + acceptable values
+];
+
+// ---------- submission code ----------
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193);}return (h>>>0).toString(36);}
+const maskOf=ids=>ids.reduce((m,id)=>m+Math.pow(2,id-1),0).toString(36);
+const maskToList=s=>{let n=parseInt(s,36)||0;const out=[];for(let i=1;i<=26;i++){if(n%2)out.push(i);n=Math.floor(n/2);}return out;};
+function b64urlEncode(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64urlDecode(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)));}
+function makeCode(name,cleared,startCorrect,when){
+  const body=['C5',name.replace(/\|/g,' ').trim(),cleared.length,maskOf(cleared),maskOf(startCorrect),Math.floor(when/1000).toString(36)].join('|');
+  return b64urlEncode(body+'|'+fnv(SALT+body));
+}
+function decodeCode(code){
+  try{const parts=b64urlDecode(code.trim()).split('|');if(parts.length!==7||parts[0]!=='C5')return null;const sig=parts.pop();
+    if(fnv(SALT+parts.join('|'))!==sig)return null;
+    return {name:parts[1],count:+parts[2],cleared:maskToList(parts[3]),startCorrect:maskToList(parts[4]),time:new Date(parseInt(parts[5],36)*1000)};}
+  catch(e){return null;}
+}
+</script>
+
+<script id="ui">
+/* =====================================================================
+   UI
+   ===================================================================== */
+const $app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function fresh(){return {name:'',mode:'welcome',startIdx:0,startRes:{},detours:0,review:[],reviewPos:0,cleared:{},needOne:{},streak:{},practice:null,startDone:false,justCleared:null};}
+function load(){try{const s=JSON.parse(localStorage.getItem(STORE));return s&&s.mode?Object.assign(fresh(),s):null;}catch(e){return null;}}
+function save(){try{localStorage.setItem(STORE,JSON.stringify(S));}catch(e){}}
+let S=load()||fresh();
+// always open on the welcome screen; Continue picks up where the student left off
+if(S.mode!=='welcome'){S.resumeMode=S.mode;S.mode='welcome';}
+const RT={prob:null,step:0,work:[],sel:[],phase:'ask',ctx:null,stack:[],queue:[],depth:0,anyWrong:false,alt:null,msg:'',code:'',send:'idle'};
+
+const clearedIds=()=>SKILLS.map(s=>s.id).filter(id=>S.cleared[id]);
+const startCorrectIds=()=>SKILLS.map(s=>s.id).filter(id=>S.startRes[id]===true);
+const reviewItems=()=>{const out=[];for(const s of S.review){if(DOWN[s])out.push(DOWN[s]);out.push(s);}return out;};
+function genSingle(s){const p=GEN[s]();p.skill=s;return p;}
+function genCombo(s){const p=(COMBO[s]||GEN[s])();p.skill=s;p.combo=true;return p;}
+function genPractice(s){return (!S.needOne[s]&&(S.streak[s]||0)>=2)?genCombo(s):genSingle(s);}
+
+// ---------- flow ----------
+function play(prob,ctx){Object.assign(RT,{prob,step:0,work:[],sel:[],phase:'ask',ctx,anyWrong:false,alt:null});render();window.scrollTo(0,0);}
+function go(mode){S.mode=mode;save();resume();}
+function resume(){
+  RT.stack=[];RT.queue=[];RT.prob=null;
+  if(S.mode==='start'){play(START[S.startIdx](),{kind:'start'});return;}
+  if(S.mode==='review'){const items=reviewItems();if(S.reviewPos<items.length){play(genSingle(items[S.reviewPos]),{kind:'review'});return;}S.mode='hub';save();}
+  if(S.mode==='practice'&&S.practice){play(genPractice(S.practice),{kind:'practice'});return;}
+  render();
+}
+function record(skills,ok){
+  if(RT.ctx.kind!=='start')return;
+  for(const s of skills)S.startRes[s]=(S.startRes[s]===undefined?true:S.startRes[s])&&ok;
+  save();
+}
+function grade(st){
+  const sel=RT.sel;RT.alt=null;
+  if(st.type==='choice')return sel.length===1&&sel[0]===st.answer;
+  if(st.type==='multi'||st.type==='values'){const a=sel.slice().sort((x,y)=>x-y);return a.length===st.answer.length&&a.every((x,i)=>x===st.answer[i]);}
+  if(st.type==='terms'){const ks=sel.map(i=>st.tiles[i].key).sort(),ans=st.answer.slice().sort();return ks.length===ans.length&&ks.every((k,i)=>k===ans[i]);}
+  if(st.type==='build'){
+    if(sel[0]==='NF')return st.answerNF;
+    if(st.answerNF)return false;
+    const ks=sel.map(i=>st.tiles[i].key).sort();
+    for(const a of st.answers){const ans=a.keys.slice().sort();if(ks.length===ans.length&&ks.every((k,i)=>k===ans[i])){RT.alt=a;return true;}}
+    return false;
+  }
+  return false;
+}
+function check(){
+  const st=RT.prob.steps[RT.step];if(RT.phase!=='ask'||!RT.sel.length)return;
+  const ok=grade(st);record(st.skills,ok);
+  if(ok){RT.phase='right';render();setTimeout(()=>{if(RT.phase==='right')advance();},650);}
+  else{RT.anyWrong=true;RT.phase='wrong';
+    if(RT.ctx.kind==='start'&&S.detours>=MAX_BREAKDOWNS)saveForLater(st.skills[0]);
+    if(RT.ctx.kind==='detour')deeper(RT.prob.skill);
+    render();}
+}
+function advance(){
+  const p=RT.prob,st=p.steps[RT.step],alt=RT.alt;RT.alt=null;
+  const line=(alt&&alt.result)||st.result;if(line)RT.work.push(line);
+  let next=RT.step+1;
+  if(alt&&alt.skip){for(let i=0;i<alt.skip;i++){const s2=p.steps[next+i];if(s2)record(s2.skills,true);}next+=alt.skip;}
+  RT.step=next;RT.sel=[];RT.phase='ask';
+  if(RT.step>=p.steps.length)return problemDone();
+  render();
+}
+function saveForLater(s){if(!S.review.includes(s)){S.review.push(s);save();}}
+function problemDone(){
+  const k=RT.ctx.kind;RT.msg='';
+  if(k==='detour')return nextDetour();
+  if(k==='start'){S.startIdx++;save();if(S.startIdx<START.length)return play(START[S.startIdx](),{kind:'start'});return finishStart();}
+  if(k==='review'){S.reviewPos++;save();return resume();}
+  if(k==='practice')return practiceDone(!RT.anyWrong);
+}
+function finishStart(){
+  for(const s of SKILLS){if(S.startRes[s.id]===true){if(GUESSABLE.includes(s.id))S.needOne[s.id]=true;else S.cleared[s.id]=true;}}
+  S.startDone=true;S.mode='startDone';save();RT.prob=null;render();window.scrollTo(0,0);
+}
+function startDetour(skill){
+  const d=DOWN[skill]||skill;
+  if(RT.ctx.kind==='start')S.detours++;save();
+  RT.stack.push({prob:RT.prob,step:RT.step,work:RT.work.slice(),ctx:RT.ctx,anyWrong:RT.anyWrong});
+  RT.queue=[genSingle(d),genSingle(d)];RT.depth=0;RT.detourTotal=2;RT.detourDone=0;
+  nextDetour();
+}
+function deeper(skill){
+  const d=DOWN[skill];
+  if(d&&RT.depth<1){RT.depth++;RT.queue.unshift(genSingle(d),genSingle(d));RT.detourTotal+=2;RT.msg=`Going one more level down: ${SKILL[d].name}.`;}
+}
+function nextDetour(){
+  if(RT.queue.length){const p=RT.queue.shift();RT.detourDone=(RT.detourDone||0)+1;Object.assign(RT,{prob:p,step:0,work:[],sel:[],phase:'ask',ctx:{kind:'detour'},anyWrong:false,alt:null});render();window.scrollTo(0,0);return;}
+  const f=RT.stack.pop();
+  Object.assign(RT,{prob:f.prob,step:f.step,work:f.work,ctx:f.ctx,anyWrong:f.anyWrong,sel:[],phase:'ask',alt:null});
+  RT.msg='Back to your problem. Here’s the correct step, so keep going from there.';
+  advance();window.scrollTo(0,0);
+}
+function practiceDone(ok){
+  const s=S.practice;
+  if(ok){
+    S.streak[s]=(S.streak[s]||0)+1;
+    if(S.needOne[s]||S.streak[s]>=3){S.cleared[s]=true;delete S.needOne[s];S.streak[s]=0;S.justCleared=s;S.mode='cleared';save();RT.prob=null;render();window.scrollTo(0,0);return;}
+    RT.msg=`Correct! Streak: ${S.streak[s]} of 3.`+(S.streak[s]===2?' The next one is a combined problem.':'');
+  }else{S.streak[s]=0;RT.msg='Streak reset. Three in a row clears the skill.';}
+  save();play(genPractice(s),{kind:'practice'});
+}
+
+// ---------- actions ----------
+function act(a,i){
+  const st=RT.prob&&RT.prob.steps[RT.step];
+  switch(a){
+    case 'pick':if(RT.phase==='ask'){RT.sel=[+i];render();}break;
+    case 'tog':if(RT.phase==='ask'){
+      i=+i;
+      if(st.type==='values'){const none=st.options.length-1;if(i===none)RT.sel=RT.sel.includes(none)?[]:[none];else{RT.sel=RT.sel.filter(x=>x!==none);RT.sel=RT.sel.includes(i)?RT.sel.filter(x=>x!==i):[...RT.sel,i];}}
+      else RT.sel=RT.sel.includes(i)?RT.sel.filter(x=>x!==i):[...RT.sel,i];
+      render();}break;
+    case 'add':if(RT.phase==='ask'){if(RT.sel[0]==='NF')RT.sel=[];if(RT.sel.length<6)RT.sel.push(+i);render();}break;
+    case 'nf':if(RT.phase==='ask'){RT.sel=RT.sel[0]==='NF'?[]:['NF'];render();}break;
+    case 'undo':if(RT.phase==='ask'){RT.sel.pop();render();}break;
+    case 'clear':if(RT.phase==='ask'){RT.sel=[];render();}break;
+    case 'check':check();break;
+    case 'break':startDetour(st.skills[0]);break;
+    case 'later':saveForLater(st.skills[0]);advance();break;
+    case 'cont':advance();break;
+    case 'begin':{const n=(document.getElementById('nm')||{}).value||'';if(!n.trim()){RT.err='Please type your name first.';render();return;}RT.err='';S.name=n.trim();
+      if(S.resumeMode){S.mode=S.resumeMode;delete S.resumeMode;}else if(!S.startDone)S.mode='start';else S.mode='hub';save();resume();break;}
+    case 'start':go('start');break;
+    case 'review':S.reviewPos=0;go('review');break;
+    case 'hub':S.practice=null;go('hub');break;
+    case 'practice':S.practice=+i;go('practice');break;
+    case 'submit':RT.code=makeCode(S.name,clearedIds(),startCorrectIds(),Date.now());RT.send='idle';S.mode='submit';save();render();if(SHEET_URL)send();window.scrollTo(0,0);break;
+    case 'send':send();break;
+    case 'copy':copyCode();break;
+    case 'rename':RT.renaming=true;render();break;
+    case 'saveName':{const n=(document.getElementById('nm2')||{}).value||'';if(n.trim()){S.name=n.trim();save();RT.code=makeCode(S.name,clearedIds(),startCorrectIds(),Date.now());RT.send='idle';}RT.renaming=false;render();break;}
+    case 'reset':if(!RT.resetArm){RT.resetArm=true;render();setTimeout(()=>{RT.resetArm=false;render();},5000);}else{try{localStorage.removeItem(STORE);}catch(e){}S=fresh();RT.prob=null;RT.resetArm=false;RT.code='';render();}break;
+  }
+}
+$app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;act(b.dataset.act,b.dataset.i);});
+
+async function send(){
+  RT.send='sending';render();
+  try{const r=await fetch(SHEET_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({code:RT.code})});
+    const j=await r.json();RT.send=j.ok?'sent':'failed';}catch(e){RT.send='failed';}
+  render();
+}
+function copyCode(){
+  const done=()=>{RT.copied=true;render();setTimeout(()=>{RT.copied=false;render();},1500);};
+  const fail=()=>{RT.copied='hold';render();};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(RT.code).then(done,fail);else fail();}catch(e){fail();}
+}
+
+// ---------- rendering ----------
+function render(){
+  const m=S.mode;
+  if(m==='welcome')return renderWelcome();
+  if(m==='startDone')return renderStartDone();
+  if(m==='hub')return renderHub();
+  if(m==='cleared')return renderCleared();
+  if(m==='submit')return renderSubmit();
+  if(RT.prob)return renderProblem();
+  resume();
+}
+const resetBtn=()=>`<button class="link" data-act="reset"${RT.resetArm?' style="color:var(--bad)"':''}>${RT.resetArm?'Tap again to erase all your progress':'Start over'}</button>`;
+function renderWelcome(){
+  const has=S.startIdx>0||S.startDone||!!S.resumeMode;
+  $app.innerHTML=`<div class="card"><h1>Chapter 5 Review</h1><p class="small">MTH070 · Factoring and rational expressions (5.1–5.4)</p>
+  <ul>
+    <li>Everyone starts with the same 18 problems. Many have more than one step.</li>
+    <li>Miss a step and you choose: <b>break it down now</b>, or <b>save it for later</b>.</li>
+    <li>Then practice any skill as much as you want. Three correct in a row clears it, and the third is a combined problem.</li>
+    <li>Your score is the number of skills you clear, out of 26. You can send your score again any time it goes up.</li>
+  </ul>
+  <div class="note">This runs in your browser. Your progress stays on this phone or computer, in this browser only.</div>
+  <label for="nm"><b>Your name</b>, exactly as it appears in Canvas</label>
+  <input id="nm" type="text" autocomplete="name" value="${esc(S.name)}">
+  ${RT.err?`<p style="color:var(--bad);margin-top:0">${RT.err}</p>`:''}<button class="primary" data-act="begin">${has?'Continue':'Start'}</button>
+  ${has?`<div style="text-align:center;margin-top:8px">${resetBtn()}</div>`:''}</div>`;
+}
+function renderStartDone(){
+  const n=clearedIds().length,items=S.review;
+  $app.innerHTML=`<div class="card"><h1>Starting set done</h1><p>You cleared <b>${n}</b> of 26 skills already.</p>
+  ${Object.keys(S.needOne).length?`<p class="small">${Object.keys(S.needOne).length} more skill(s) need just one more correct answer in practice.</p>`:''}
+  ${items.length?`<h2 style="margin-top:14px">Review round</h2><p>You saved ${items.length} skill${items.length>1?'s':''} for later:</p><ul>${items.map(s=>`<li>${esc(SKILL[s].name)}</li>`).join('')}</ul>
+  <p class="small">Each one is broken down with fresh numbers.</p><button class="primary" data-act="review">Start the review round</button>
+  <div style="text-align:center;margin-top:8px"><button class="link" data-act="hub">Skip to the skill list</button></div>`
+  :`<button class="primary" data-act="hub">Go to the skill list</button>`}</div>`;
+}
+function statusOf(id){
+  if(S.cleared[id])return '<span class="st done">✓ Cleared</span>';
+  if(S.needOne[id])return '<span class="st almost">1 more</span>';
+  const k=S.streak[id]||0;if(k)return `<span class="st dots">${'●'.repeat(k)}${'○'.repeat(3-k)}</span>`;
+  return '<span class="st">Practice</span>';
+}
+function renderHub(){
+  const n=clearedIds().length;
+  let h=`<div class="card"><div class="small">Skills cleared</div><div class="score">${n} <span style="font-size:20px;color:var(--muted)">/ 26</span></div>
+  <p class="small">Tap any skill to practice it. Three correct in a row clears it, and the third is a combined problem.</p>
+  ${!S.startDone?'<button class="primary" data-act="start">Finish the starting set</button><div style="height:8px"></div>':''}
+  <button class="primary" data-act="submit"${S.startDone?'':' style="background:#fff;color:var(--accent)"'}>Send my score</button></div><div class="card">`;
+  for(const [sec,title] of SECTIONS){
+    h+=`<div class="sec">${sec} · ${title}</div>`;
+    for(const s of SKILLS.filter(x=>x.sec===sec))h+=`<button class="sk" data-act="practice" data-i="${s.id}"><span>${s.id}. ${esc(s.name)}</span>${statusOf(s.id)}</button>`;
+  }
+  h+=`</div><div style="text-align:center">${resetBtn()}</div>`;
+  $app.innerHTML=h;
+}
+function renderCleared(){
+  const s=S.justCleared;
+  $app.innerHTML=`<div class="card"><h1>✓ Skill cleared</h1><p><b>${esc(SKILL[s].name)}</b></p><p>You've cleared ${clearedIds().length} of 26 skills.</p>
+  <button class="primary" data-act="hub">Back to the skill list</button></div>`;
+}
+function renderSubmit(){
+  const n=clearedIds().length;
+  if(!RT.code)RT.code=makeCode(S.name,clearedIds(),startCorrectIds(),Date.now());
+  let status='';
+  if(SHEET_URL){
+    status={idle:'',sending:'<p>Sending…</p>',sent:'<div class="fb good">✓ Sent. Your score is in.</div>',
+      failed:'<div class="fb bad">Couldn’t confirm that it sent. Paste the code below into the Canvas assignment instead.<div class="row"><button data-act="send">Try again</button></div></div>'}[RT.send];
+  }
+  $app.innerHTML=`<div class="card"><h1>Your score</h1><div class="score">${n} <span style="font-size:20px;color:var(--muted)">/ 26</span></div>
+  ${RT.renaming?`<label for="nm2">Your name, exactly as it appears in Canvas</label><input id="nm2" type="text" value="${esc(S.name)}"><div class="row" style="margin-top:0"><button data-act="saveName">Save name</button></div>`
+    :`<p>Name: <b>${esc(S.name)}</b> <button class="link" data-act="rename">change</button></p>`}${status}
+  <h2 style="margin-top:14px">${SHEET_URL?'Backup code':'Your code'}</h2>
+  <p class="small">${SHEET_URL?'If sending didn’t work, paste this code into the Canvas assignment.':'Paste this code into the Canvas assignment.'}</p>
+  <div class="code">${esc(RT.code)}</div><div class="row"><button data-act="copy">${RT.copied===true?'Copied ✓':'Copy code'}</button></div>${RT.copied==='hold'?'<p class="small">Copying didn’t work here. Press and hold the code to select it, then copy.</p>':''}
+  <p class="small">You can keep practicing and send again. Your best score counts.</p>
+  <button class="primary" data-act="hub">Back to the skill list</button></div>`;
+}
+function header(){
+  const k=RT.ctx.kind,p=RT.prob;
+  if(k==='start')return [`<b>Starting set</b> · ${S.startIdx+1} of ${START.length}`,''];
+  if(k==='review')return [`<b>Review round</b> · ${S.reviewPos+1} of ${reviewItems().length}`,esc(SKILL[p.skill].name)];
+  if(k==='detour')return [`<b>Breaking it down</b> · ${RT.detourDone} of ${RT.detourTotal}`,esc(SKILL[p.skill].name)];
+  const s=S.practice,str=S.streak[s]||0;
+  return [`<b>Practice</b> · ${esc(SKILL[s].name)}`,S.needOne[s]?'1 more to clear':`<span class="dots">${'●'.repeat(str)}${'○'.repeat(3-str)}</span>${p.combo?' combined':''}`];
+}
+function renderProblem(){
+  const p=RT.prob,st=p.steps[RT.step],[l,r]=header();
+  let h=`<div class="top"><span>${l}</span><span>${r}</span></div>`;
+  if(RT.msg)h+=`<div class="note">${RT.msg}</div>`;
+  if(RT.ctx.kind==='detour'&&RT.stack.length&&RT.detourDone===1&&RT.step===0&&!RT.msg)h+=`<div class="note">A couple of quick problems one level down, then you'll go back to your problem.</div>`;
+  const lines=RT.work.map(w=>`<div>${w}</div>`).join('')+(st&&st.live?`<div>${liveHtml(st)}</div>`:'');
+  h+=`<div class="card"><div class="prompt">${p.prompt}</div>${lines?`<div class="work">${lines}</div>`:''}</div>`;
+  if(st)h+=`<div class="card">${stepHtml(st)}${feedbackHtml(st)}</div>`;
+  if(RT.ctx.kind==='practice')h+=`<div style="text-align:center"><button class="link" data-act="hub">Back to the skill list</button></div>`;
+  $app.innerHTML=h;
+}
+function slotContent(st){
+  const sel=RT.sel;if(!sel.length)return '';
+  if(st.type==='choice')return st.options[sel[0]];
+  if(st.type==='values')return sel.slice().sort((a,b)=>a-b).map(i=>st.options[i]==='None'?'none':st.options[i]).join(', ');
+  if(st.type==='terms')return fmt(norm(sel.map(i=>st.tiles[i].poly[0])));
+  if(st.type==='build')return sel[0]==='NF'?NF:fmtProduct(null,sel.map(i=>st.tiles[i].poly));
+  return '';
+}
+function liveHtml(st){
+  if(st.type==='build'&&RT.sel[0]==='NF'&&st.nfLine)return st.nfLine;
+  const cls=RT.phase==='right'?' good':RT.phase==='wrong'?' bad':'';
+  return st.live.replace('{T}',`<span class="slot${cls}">${slotContent(st)||'&nbsp;'}</span>`);
+}
+function stepHtml(st){
+  const dis=RT.phase!=='ask'?' disabled':'';
+  let h=`<div class="ask">${st.prompt}</div>`;
+  if(st.type==='choice'){
+    h+=`<div class="opts">${st.options.map((o,i)=>`<button class="tile${RT.sel.includes(i)?' sel':''}" data-act="pick" data-i="${i}"${dis}>${o}</button>`).join('')}</div>`;
+  }else if(st.type==='multi'||st.type==='values'){
+    h+=`<div class="opts">${st.options.map((o,i)=>`<button class="tile${RT.sel.includes(i)?' sel':''}" data-act="tog" data-i="${i}"${dis}>${o}</button>`).join('')}</div>`;
+  }else if(st.type==='terms'){
+    h+=`<div class="opts">${st.tiles.map((t,i)=>`<button class="tile${RT.sel.includes(i)?' sel':''}" data-act="tog" data-i="${i}"${dis}>${t.label}</button>`).join('')}</div>`;
+    h+=`<p class="small" style="margin:8px 0 0">Tap terms to build it. Tap again to remove.</p>`;
+  }else if(st.type==='build'){
+    h+=`<div class="opts">${st.tiles.map((t,i)=>`<button class="tile" data-act="add" data-i="${i}"${dis}>${t.label}</button>`).join('')}
+      ${st.nfTile?`<button class="tile${RT.sel[0]==='NF'?' sel':''}" data-act="nf"${dis} style="font-family:inherit;font-size:16px">${NF}</button>`:''}</div>
+      <div class="traybtns" style="margin-top:8px"><span class="small" style="flex:1;align-self:center">Tap a piece twice to use it twice.</span><button data-act="undo"${dis}>Undo</button><button data-act="clear"${dis}>Clear</button></div>`;
+  }
+  if(RT.phase==='ask')h+=`<div class="row"><button class="primary" data-act="check"${RT.sel.length?'':' disabled'}>Check</button></div>`;
+  return h;
+}
+function feedbackHtml(st){
+  if(RT.phase==='right')return '<div class="fb good">✓ Right</div>';
+  if(RT.phase!=='wrong')return '';
+  let h=`<div class="fb bad"><b>Not quite.</b> The correct answer:<div class="ans">${st.correct}</div>${st.explain?`<div>${st.explain}</div>`:''}</div>`;
+  const k=RT.ctx.kind,s=st.skills[0];
+  if(k==='start'){
+    if(S.detours<MAX_BREAKDOWNS)h+=`<p class="small" style="margin-top:12px">What would you like to do? You can break a problem down ${MAX_BREAKDOWNS-S.detours} more time${MAX_BREAKDOWNS-S.detours===1?'':'s'} in the starting set.</p>
+      <div class="row"><button data-act="break">Break it down now</button><button data-act="later">Save for later</button></div>`;
+    else h+=`<p class="small" style="margin-top:12px">You've broken down ${MAX_BREAKDOWNS} problems already in this starting set, so <b>${esc(SKILL[s].name)}</b> is saved for the review round at the end.</p>
+      <div class="row"><button class="primary" data-act="cont">Continue</button></div>`;
+  }else if(k==='practice'){
+    h+=`<div class="row"><button data-act="break">Break it down now</button><button data-act="cont">Keep going</button></div>`;
+  }else h+=`<div class="row"><button class="primary" data-act="cont">Continue</button></div>`;
+  return h;
+}
+
+render();
+</script>
+</body>
+</html>
