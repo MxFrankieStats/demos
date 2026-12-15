@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sampling: Bias and Error</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom lab, clear and calm; students click and watch.
+   IDEA: a college roster of 40 classrooms you pull samples from, plus a tally board of sample means.
+   PICTURE: the classroom map (dots = students), sampled students lit up; histogram of x̄ under it.
+   COLOUR and TYPE: chalkboard green ground, chalk white ink, marigold accent for the sample; Fraunces titles, Atkinson Hyperlegible body.
+   LAYOUT: controls on top, map and tally side by side above 900px, stacked below. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4f6f1,#14251d);--panel:light-dark(#ffffff,#1c3328);--ink:light-dark(#13261c,#eef3ea);
+ --mute:light-dark(#566b5e,#a9bcae);--line:light-dark(#d6ded6,#2f4a3c);--acc:#f2a516;--acc2:light-dark(#b23a1e,#ff7a59);
+ --s0:light-dark(#2f7a52,#5fc08b);--s1:light-dark(#2a6f8f,#5ab0d6);--s2:light-dark(#7a5a9c,#b394d9);--s3:light-dark(#9a6a20,#d9a65a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:70ch}.mute{color:var(--mute);font-size:14px}
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:16px 0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+button{font:inherit;font-size:15px;min-height:44px;padding:8px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--acc);border-color:var(--acc);color:#1b1300;font-weight:700}
+.slider{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input[type=range]{width:min(260px,60vw);height:44px;accent-color:var(--acc)}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.how{font-size:15px;min-height:3.2em}
+.fig{position:relative}.fig>svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat{border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.stat b{display:block;font-size:22px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:700}
+.bar{display:inline-block;height:10px;border-radius:5px;vertical-align:middle;margin-left:6px}
+.scroll{overflow-x:auto}
+.key{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:600px){.key,.stats{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>Sampling: bias versus error</h1>
+<p>A simulated college of 1,200 students sits in 40 classrooms, four course levels with 10 classrooms each. Each dot is one student, and darker means a higher math anxiety score (9 to 45). Pick a sampling method, choose a sample size, and draw samples. Each sample gets an average score. Watch where those sample averages land compared with the true average for the whole college.</p>
+<p class="mute">Simulated data made up for this demo, not real students.</p>
+
+<div class="controls">
+ <div class="seg" id="methods" role="group" aria-label="Sampling method"></div>
+</div>
+<div class="controls">
+ <label class="slider" for="n">Sample size <b id="nlab">n = 40</b>
+  <input type="range" id="n" min="8" max="160" step="4" value="40"></label>
+ <button class="go" id="one">Draw 1 sample</button>
+ <button class="go" id="many">Draw 100 samples</button>
+ <button id="clear">Clear</button>
+</div>
+<p class="how" id="how"></p>
+
+<div class="grid">
+ <section class="card">
+  <h2>The college</h2>
+  <div class="fig"><svg id="map" role="img" aria-label="Map of 40 classrooms; sampled students are outlined"></svg></div>
+  <div class="legend" id="legend"></div>
+ </section>
+ <section class="card">
+  <h2>Where the sample averages land</h2>
+  <div class="stats">
+   <div class="stat"><span>True college average (the parameter)</span><b id="mu">–</b></div>
+   <div class="stat"><span>Latest sample's average (students in it)</span><b id="xbar">–</b></div>
+   <div class="stat"><span>Sampling bias: the lean, how far the middle of the pile sits from the true average</span><b id="bias">–</b></div>
+   <div class="stat"><span>Sampling error: the scatter, how far a sample average usually lands from the middle of the pile</span><b id="err">–</b></div>
+  </div>
+  <div class="fig"><svg id="hist" role="img" aria-label="Pile of sample averages with the true college average marked"></svg></div>
+  <p class="mute" id="count">No samples yet.</p>
+ </section>
+</div>
+
+<section class="card" style="margin-top:18px">
+ <h2>What happens as the sample grows?</h2>
+ <p>Draws 400 samples at each size with the method selected above. The sampling bias (the lean) stays about the same; the sampling error (the scatter) tends to shrink.</p>
+ <button class="go" id="sweep">Run the sample sizes</button>
+ <div class="scroll" style="margin-top:10px"><table id="sweepT"></table></div>
+</section>
+
+<section class="card" style="margin-top:18px">
+ <h2>Compare all five methods</h2>
+ <p>Draws 400 samples with each method at the current sample size.</p>
+ <p class="mute">Why does cluster have more sampling error? Students in the same classroom tend to be alike, so surveying one whole classroom tells you less than surveying 30 students chosen at random across the college. Cluster sampling still has no sampling bias (no lean); it is just less precise for the same number of students.</p>
+ <button class="go" id="cmp">Compare at this n</button>
+ <div class="scroll" style="margin-top:10px"><table id="cmpT"></table></div>
+</section>
+
+<section class="band key" style="padding-inline:0">
+ <div><h2>Sampling error</h2><p>The natural gap between a sample's average and the true college average. Even a fair random sample misses by a little, too high or too low. It tends to get smaller as samples get larger. In the pile of sample averages, it is the <b>scatter</b>: how spread out the pile is.</p></div>
+ <div><h2>Sampling bias</h2><p>A systematic tilt from how the sample was chosen. Here, anxious students are more likely to volunteer, so convenience samples lean high. A larger sample does not fix it. In the pile of sample averages, it is the <b>lean</b>: how far the middle of the pile sits from the true average.</p></div>
+</section>
+<p class="mute">Sampling bias and sampling error are worked out from the samples you drew, so they wobble a little from run to run. No student is picked twice in the same sample, as in a real survey. OpenStax <a href="https://openstax.org/books/introductory-statistics-2e/pages/1-2-data-sampling-and-variation-in-data-and-sampling">Introductory Statistics 2e, section 1.2</a>.</p>
+</main>
+
+<script>
+{
+/*SIM*/
+const NCLASS=40, PER=30, LEVELS=4, N=NCLASS*PER;
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const R=rng(243);
+const gauss=r=>Math.sqrt(-2*Math.log(r()||1e-12))*Math.cos(2*Math.PI*r());
+const levelMean=[30,27,24,21];
+const pop=[];
+for(let c=0;c<NCLASS;c++){
+ const lv=Math.floor(c/(NCLASS/LEVELS)), ce=3*gauss(R);
+ for(let s=0;s<PER;s++){
+  const v=Math.round(levelMean[lv]+ce+6*gauss(R));
+  pop.push({id:pop.length,cls:c,lv,score:Math.min(45,Math.max(9,v))});
+ }
+}
+// roster order for systematic sampling: shuffled once, like an ID list
+const roster=pop.map(p=>p.id);
+for(let i=roster.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[roster[i],roster[j]]=[roster[j],roster[i]]}
+const MU=pop.reduce((a,p)=>a+p.score,0)/N;
+const rand=()=>Math.random();
+function pick(arr,k){const a=arr.slice();for(let i=0;i<k;i++){const j=i+Math.floor(rand()*(a.length-i));[a[i],a[j]]=[a[j],a[i]]}return a.slice(0,k)}
+const allIds=pop.map(p=>p.id);
+const METHODS={
+ simple:{name:"Simple random",how:"Every group of n students is equally likely: names from a hat.",
+  draw:n=>pick(allIds,n)},
+ stratified:{name:"Stratified",how:"Some from all: a random sample from every course level, each in proportion to its size (a quarter of n from each).",
+  draw:n=>{const base=Math.floor(n/LEVELS),extra=pick([0,1,2,3],n-base*LEVELS);let out=[];
+   for(let l=0;l<LEVELS;l++){const ids=pop.filter(p=>p.lv===l).map(p=>p.id);out=out.concat(pick(ids,base+(extra.includes(l)?1:0)))}return out}},
+ cluster:{name:"Cluster",how:"All from some: pick whole classrooms at random and survey everyone in them. The sample size rounds to whole classrooms of 30, so small sizes give just one classroom.",
+  draw:n=>{const k=Math.max(1,Math.round(n/PER));const cs=pick([...Array(NCLASS).keys()],k);return pop.filter(p=>cs.includes(p.cls)).map(p=>p.id)}},
+ systematic:{name:"Systematic",how:"Duck, duck, goose: from a random start on the roster, take every kth student, where k = 1,200 ÷ n.",
+  draw:n=>{const k=N/n,st=rand()*k,out=[];for(let i=0;i<n;i++)out.push(roster[Math.floor(st+i*k)%N]);return out}},
+ convenience:{name:"Convenience",how:"Whoever volunteers. Anxious students are more likely to volunteer, so the sample tilts high.",
+  draw:n=>{return pop.map(p=>({id:p.id,key:Math.pow(rand(),1/(0.08+((p.score-9)/36)**2))})).sort((a,b)=>b.key-a.key).slice(0,n).map(o=>o.id)}}
+};
+const meanOf=ids=>ids.reduce((a,i)=>a+pop[i].score,0)/ids.length;
+const sd=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1))};
+const spread=a=>{const m=a.reduce((s,x)=>s+x,0)/a.length;return a.reduce((s,x)=>s+Math.abs(x-m),0)/a.length};
+function runMany(method,n,reps){const xs=[];for(let r=0;r<reps;r++)xs.push(meanOf(METHODS[method].draw(n)));const m=xs.reduce((s,x)=>s+x,0)/reps;return{bias:m-MU,err:spread(xs),xs}}
+/*ENDSIM*/
+if(typeof document==="undefined"){globalThis.SIM={pop,MU,METHODS,runMany,meanOf,spread};}
+else{
+const $=id=>document.getElementById(id);
+let method="simple",n=40,means=[],last=[];
+const lvName=["Level 1","Level 2","Level 3","Level 4"];
+const lvVar=["--s0","--s1","--s2","--s3"];
+$("methods").innerHTML=Object.entries(METHODS).map(([k,m])=>`<button data-m="${k}" aria-pressed="${k===method}">${m.name}</button>`).join("");
+$("legend").innerHTML=lvName.map((l,i)=>`<span><i style="background:var(${lvVar[i]})"></i>${l} (row ${i+1})</span>`).join("")+`<span><i style="background:none;border:2.5px solid var(--acc)"></i>in the sample</span>`;
+$("mu").textContent=MU.toFixed(2);
+const fmt=(x,d=2)=>(x>=0?"+":"−")+Math.abs(x).toFixed(d);
+
+function drawMap(){
+ const s=$("map"),cols=10,cw=60,ch=52,gap=6,W=cols*(cw+gap)+gap,H=LEVELS*(ch+gap)+gap;
+ s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const inS=new Set(last);let out="";
+ for(let c=0;c<NCLASS;c++){
+  const lv=Math.floor(c/10),col=c%10,x0=gap+col*(cw+gap),y0=gap+lv*(ch+gap);
+  out+=`<rect x="${x0}" y="${y0}" width="${cw}" height="${ch}" rx="6" fill="none" stroke="var(${lvVar[lv]})" stroke-opacity=".55"/>`;
+  for(let s2=0;s2<PER;s2++){
+   const p=pop[c*PER+s2],cx=x0+6+(s2%6)*9.6,cy=y0+7+Math.floor(s2/6)*9.5,op=(0.18+0.82*(p.score-9)/36).toFixed(2);
+   out+=`<circle cx="${cx}" cy="${cy}" r="3.4" fill="var(${lvVar[lv]})" fill-opacity="${op}"/>`;
+   if(inS.has(p.id))out+=`<circle cx="${cx}" cy="${cy}" r="4.6" fill="none" stroke="var(--acc)" stroke-width="2"/>`;
+  }
+ }
+ s.innerHTML=out;
+}
+function drawHist(){
+ const s=$("hist"),W=480,H=230,pl=10,pr=10,pt=14,pb=34,lo=Math.floor(MU)-8,hi=Math.floor(MU)+10,bw=0.25;
+ s.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ const X=v=>pl+(v-lo)/(hi-lo)*(W-pl-pr);
+ const nb=Math.round((hi-lo)/bw),cnt=Array(nb).fill(0);
+ means.forEach(m=>{const b=Math.floor((m-lo)/bw);if(b>=0&&b<nb)cnt[b]++});
+ const mx=Math.max(10,...cnt);let out="";
+ cnt.forEach((c,i)=>{if(!c)return;const h=c/mx*(H-pt-pb);out+=`<rect x="${X(lo+i*bw)+0.5}" y="${H-pb-h}" width="${X(lo+bw)-X(lo)-1}" height="${h}" fill="var(--ink)" fill-opacity=".72"/>`});
+ out+=`<line x1="${pl}" x2="${W-pr}" y1="${H-pb}" y2="${H-pb}" stroke="var(--mute)"/>`;
+ for(let t=lo;t<=hi;t+=2)out+=`<line x1="${X(t)}" x2="${X(t)}" y1="${H-pb}" y2="${H-pb+5}" stroke="var(--mute)"/><text x="${X(t)}" y="${H-pb+19}" font-size="12" text-anchor="middle" fill="var(--mute)">${t}</text>`;
+ out+=`<line x1="${X(MU)}" x2="${X(MU)}" y1="${pt-4}" y2="${H-pb}" stroke="var(--acc2)" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${X(MU)+5}" y="${pt+6}" font-size="13" fill="var(--acc2)" font-weight="700">true average</text>`;
+ if(means.length>1){const m=means.reduce((a,b)=>a+b,0)/means.length;out+=`<path d="M${X(m)-6},${H-pb+30} L${X(m)},${H-pb+22} L${X(m)+6},${H-pb+30}Z" fill="var(--acc)"/>`}
+ s.innerHTML=out;
+}
+function update(){
+ $("nlab").textContent="n = "+n;
+ $("how").textContent=METHODS[method].how;
+ $("xbar").textContent=last.length?`${meanOf(last).toFixed(2)} (${last.length})`:"–";
+ if(means.length>1){const m=means.reduce((a,b)=>a+b,0)/means.length;$("bias").textContent=fmt(m-MU);$("err").textContent=spread(means).toFixed(2)}
+ else{$("bias").textContent="–";$("err").textContent="–"}
+ $("count").textContent=means.length?`${means.length} sample${means.length>1?"s":""} drawn. The orange arrow under the axis marks the middle of the pile.`:"No samples yet.";
+ drawMap();drawHist();
+}
+function draw(k){for(let i=0;i<k;i++){last=METHODS[method].draw(n);means.push(meanOf(last))}update()}
+$("methods").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;method=b.dataset.m;
+ document.querySelectorAll("#methods button").forEach(x=>x.setAttribute("aria-pressed",x===b));means=[];last=[];update()});
+$("n").addEventListener("input",e=>{n=+e.target.value;means=[];last=[];update()});
+$("one").addEventListener("click",()=>draw(1));
+$("many").addEventListener("click",()=>draw(100));
+$("clear").addEventListener("click",()=>{means=[];last=[];update()});
+const bars=(rows)=>{const mx=Math.max(...rows.map(r=>Math.max(Math.abs(r.bias),r.err)),0.5);return v=>`<span class="bar" style="width:${(Math.abs(v)/mx*90).toFixed(0)}px;background:var(--acc)"></span>`};
+$("sweep").addEventListener("click",()=>{
+ const sizes=[8,20,40,80,160];const rows=sizes.map(sz=>({sz,...runMany(method,sz,400)}));const b=bars(rows);
+ $("sweepT").innerHTML=`<thead><tr><th>${METHODS[method].name}: n</th><th>Sampling bias</th><th>Sampling error</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr><td>${method==="cluster"?Math.max(1,Math.round(r.sz/PER))*PER+" (whole rooms)":r.sz}</td><td>${fmt(r.bias)}${b(r.bias)}</td><td>${r.err.toFixed(2)}${b(r.err)}</td></tr>`).join("")+"</tbody>";
+});
+$("cmp").addEventListener("click",()=>{
+ const rows=Object.keys(METHODS).map(k=>({k,...runMany(k,n,400)}));const b=bars(rows);
+ $("cmpT").innerHTML=`<thead><tr><th>Method at n = ${n}</th><th>Sampling bias</th><th>Sampling error</th></tr></thead><tbody>`+
+  rows.map(r=>`<tr><td>${METHODS[r.k].name}</td><td>${fmt(r.bias)}${b(r.bias)}</td><td>${r.err.toFixed(2)}${b(r.err)}</td></tr>`).join("")+"</tbody>";
+});
+update();
+}
+}
+</script>
+</body>
+</html>
