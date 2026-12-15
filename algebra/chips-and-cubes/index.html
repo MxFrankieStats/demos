@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chips and cubes</title>
+<meta name="claude:search" content="An interactive algebra applet with two piles of poker chips and cubes separated by a pencil. Students build piles, assume they are equal, and find what one chip must be worth by testing values or taking matching pairs off both sides. Includes a puzzle path covering whole-number, zero, negative and fraction answers, plus equations with no solution or every solution. A hands-on introduction to solving linear equations with x as the unknown.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#1b1d22,#eceef2);--mute:light-dark(#5b606b,#a3a8b3);--card:light-dark(#f3f4f1,#1c1f24);--line:light-dark(#d9dbd5,#2e333b);--felt:light-dark(#2f7d5b,#225d44);--felt2:light-dark(#276b4d,#1b4b37);--chip:#d3303c;--cube:#f2b233;--ok:light-dark(#1d7a46,#5fd08e);--warn:light-dark(#a23a12,#ff9a6b);--btn:light-dark(#1b1d22,#eceef2);--btnink:light-dark(#fff,#121417)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:0 16px 48px}
+h2{font-size:20px;line-height:1.2;margin:0 0 8px}
+p{margin:0 0 10px}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;cursor:pointer}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.dark{background:var(--btn);color:var(--btnink);border-color:var(--btn)}
+:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin-top:14px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{--grid:light-dark(rgba(47,125,91,.13),rgba(95,208,142,.09));--gridM:light-dark(rgba(47,125,91,.3),rgba(95,208,142,.22));background-color:light-dark(#fbfaf2,#151c18);background-image:linear-gradient(var(--gridM) 1.5px,transparent 1.5px),linear-gradient(90deg,var(--gridM) 1.5px,transparent 1.5px),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px;background-position:-1px -1px;color:var(--ink);padding:22px 16px 18px;border-bottom:4px solid var(--felt)}
+header h1{color:light-dark(#2f7d5b,#5fd08e)}
+header h1 .chip{display:inline-grid;vertical-align:middle;width:38px;height:38px;font-size:16px;margin-left:10px;transform:rotate(-12deg)}
+header h1 .cube{display:inline-block;vertical-align:middle;width:24px;height:24px;margin-left:6px;transform:rotate(8deg)}
+header div{max-width:760px;margin:0 auto}
+header h1{font-size:clamp(32px,7vw,46px);line-height:1.05;margin:0 0 6px}
+header p{margin:0;max-width:60ch}
+header .htxt{width:fit-content;max-width:100%;margin:0;padding:12px 16px;border-radius:14px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.08))}
+.tabs{display:flex;gap:6px;max-width:760px;margin:14px auto 0}
+.tabs button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.tabs button[aria-selected=true]{background:var(--felt);color:#fff;border-color:var(--felt)}
+</style>
+<header>
+  <div>
+    <div class="htxt">
+    <h1>Chips and cubes<span class="chip" aria-hidden="true"><b>x</b></span><span class="cube" aria-hidden="true"></span></h1>
+    <p>Two piles, one pencil between them. Pretend the piles are equal. What would one poker chip have to be worth?</p>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tExplore" aria-selected="true" aria-controls="explore">Explore</button>
+      <button role="tab" id="tPuzzles" aria-selected="false" aria-controls="puzzles">Puzzles</button>
+    </div>
+  </div>
+</header>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:10px;margin-top:16px}
+.mat{position:relative;background:var(--felt);border-radius:16px;min-height:170px;padding:12px 12px 48px;display:flex;flex-direction:column;gap:10px;box-shadow:inset 0 0 0 3px var(--felt2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.cubes{display:grid;grid-template-columns:repeat(5,20px);gap:4px}
+.chip{width:34px;height:34px;border-radius:50%;background:var(--chip);border:3px dashed #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:12px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.chip b.sm{font-size:9px}
+.cube{width:20px;height:20px;background:var(--cube);border-radius:4px;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18),0 2px 0 rgba(0,0,0,.3)}
+.sum{position:absolute;right:10px;bottom:8px;background:rgba(0,0,0,.35);color:#fff;font-weight:700;font-size:20px;line-height:1.2;padding:4px 10px;border-radius:8px}
+.empty{color:rgba(255,255,255,.7);font-size:14px;font-style:italic}
+.pencil{position:relative;border-radius:4px 4px 0 0;background:linear-gradient(90deg,#e8a30d,#f7c83a 45%,#e8a30d);margin:6px 2px 18px;transition:filter .2s}
+.pencil::before{content:"";position:absolute;top:-8px;left:0;right:0;height:10px;background:#e88a9a;border-radius:4px 4px 0 0;border-bottom:3px solid #b9b9b9}
+.pencil::after{content:"";position:absolute;bottom:-16px;left:0;right:0;height:16px;background:linear-gradient(#f0d6aa 70%,#333 70%);clip-path:polygon(0 0,100% 0,50% 100%)}
+.pencil.even{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 3px #ffd23f) drop-shadow(0 0 10px #ffd23f);animation:penGlow 1.2s ease-in-out infinite alternate}
+@keyframes penGlow{from{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 2px #ffd23f) drop-shadow(0 0 2px #ffd23f) drop-shadow(0 0 5px rgba(255,210,63,.6))}to{filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 4px #ffd23f) drop-shadow(0 0 16px #ffd23f)}}
+.ctrls{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:10px;margin-top:8px}
+.ctl{display:grid;gap:6px}
+.ctl div{display:grid;grid-template-columns:auto 44px 2.2em 44px;align-items:center;gap:4px;font-size:15px}
+.ctl div span:first-child{color:var(--mute)}
+.ctl output{text-align:center;font-weight:700}
+.ctl button{padding:0;font-size:22px;line-height:1}
+.eq+.board{margin-top:8px}
+.eq span:nth-child(2){justify-self:center}
+.eq{display:grid;grid-template-columns:minmax(0,1fr) 18px minmax(0,1fr);gap:10px;align-items:end;margin-top:16px;text-align:center;font-size:clamp(24px,6vw,32px);font-weight:700;letter-spacing:.02em;min-height:1.4em}
+.eq.hid{color:transparent;background:repeating-linear-gradient(-45deg,var(--card) 0 8px,transparent 8px 16px);border-radius:10px}
+.tools{justify-content:center;margin-top:8px}
+@media(max-width:420px){.ctl div{grid-template-columns:minmax(0,1fr) 44px 1.8em 44px}}
+</style>
+<main>
+<section id="explore" role="tabpanel" aria-labelledby="tExplore">
+  <div class="eq" id="eq" aria-live="polite"></div>
+  <div class="board">
+    <div class="mat" id="mL" role="img"></div>
+    <div class="pencil" id="pen" aria-hidden="true"></div>
+    <div class="mat" id="mR" role="img"></div>
+  </div>
+  <div class="ctrls">
+    <div class="ctl" data-s="L">
+      <div><span>Chips</span><button data-t="c" data-d="-1" aria-label="Remove a chip from the left pile">−</button><output id="oLc">0</output><button data-t="c" data-d="1" aria-label="Add a chip to the left pile">+</button></div>
+      <div><span>Cubes</span><button data-t="k" data-d="-1" aria-label="Remove a cube from the left pile">−</button><output id="oLk">0</output><button data-t="k" data-d="1" aria-label="Add a cube to the left pile">+</button></div>
+    </div>
+    <div></div>
+    <div class="ctl" data-s="R">
+      <div><span>Chips</span><button data-t="c" data-d="-1" aria-label="Remove a chip from the right pile">−</button><output id="oRc">0</output><button data-t="c" data-d="1" aria-label="Add a chip to the right pile">+</button></div>
+      <div><span>Cubes</span><button data-t="k" data-d="-1" aria-label="Remove a cube from the right pile">−</button><output id="oRk">0</output><button data-t="k" data-d="1" aria-label="Add a cube to the right pile">+</button></div>
+    </div>
+  </div>
+  <div class="row tools">
+    <button id="jumble">Jumble</button>
+    <button id="undo">Undo</button>
+    <button id="clear">Clear</button>
+    <button id="eqT" aria-pressed="true">Hide equation</button>
+  </div>
+
+<style>
+#slider{position:relative;z-index:1;display:block;width:100%;height:44px;margin:0;padding:0;border:0;background:transparent;-webkit-appearance:none;appearance:none}
+#slider::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--line)}
+#slider::-moz-range-track{height:6px;border-radius:3px;background:var(--line)}
+#slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--chip);border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+#slider::-moz-range-thumb{width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:var(--chip);border:3px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
+.sl{position:relative;padding-top:22px}
+.scale{position:relative;height:32px;color:var(--mute);font-size:13px}
+.scale i{position:absolute;top:0;width:1px;height:7px;background:var(--mute);transform:translateX(-50%)}
+.scale i.maj{width:2px;height:12px;background:var(--ink)}
+.scale span{position:absolute;top:13px;transform:translateX(-50%)}
+.zone{position:absolute;top:22px;bottom:20px;background:light-dark(rgba(162,58,18,.18),rgba(255,154,107,.22));border:2px dashed var(--warn);border-radius:6px}
+.zone.eqz{background:light-dark(rgba(29,122,70,.18),rgba(95,208,142,.22));border-color:var(--ok)}
+.zone b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--warn);margin-bottom:2px}
+.zone.eqz b{color:var(--ok)}
+.val{font-size:28px;font-weight:700}
+.tot{display:grid;gap:4px;margin:10px 0;font-size:15px}
+.status{font-weight:700;font-size:17px}
+.status.ok{color:var(--ok)}.status.no{color:var(--warn)}
+.ends{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+</style>
+  <div class="card">
+    <h2>Test a value</h2>
+    <p>What if one chip is worth <span class="val" id="vShow">?</span> cubes</p>
+    <div class="sl">
+      <div class="zone" id="zone" hidden><b id="zoneT"></b></div>
+      <input type="range" id="slider" min="-15" max="15" step="1" value="0" aria-label="Value of one chip">
+      <div class="scale" id="scale" aria-hidden="true"></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <input id="vIn" placeholder="or type one: 5/2, −3, 0.5" aria-label="Type a value for one chip" style="flex:1 1 200px">
+      <button id="vGo" class="dark">Test</button>
+      <button id="sweep">Try every whole number</button>
+    </div>
+    <div class="tot" id="tot"></div>
+    <div class="status" id="status" aria-live="polite">Slide or type a value to see if the piles come out equal.</div>
+  </div>
+
+</section>
+
+<style>
+.prog{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.prog button{width:36px;min-height:36px;padding:0;border-radius:50%;font-size:14px}
+.prog button.cur{background:var(--btn);color:var(--btnink)}
+.prog button.done{border:2px solid var(--ok);color:var(--ok)}
+.prog button.cur.done{color:var(--btnink)}
+.fb{margin-top:12px;font-size:17px}
+.fb.ok{color:var(--ok)}
+.fb .note{display:block;color:var(--ink);margin-top:4px;font-size:16px}
+.code{font-size:clamp(26px,7vw,34px);font-weight:700;letter-spacing:.08em;text-align:center;background:var(--bg);border:2px dashed var(--ok);border-radius:12px;padding:10px;margin:10px 0;user-select:all}
+</style>
+<section id="puzzles" role="tabpanel" aria-labelledby="tPuzzles" hidden>
+  <div class="prog" id="prog" aria-label="Puzzles"></div>
+  <h2 style="margin-top:14px" id="pTitle"></h2>
+  <div class="eq hid" id="pEq"></div>
+  <div class="board">
+    <div class="mat" id="pL" role="img"></div>
+    <div class="pencil" id="pPen" aria-hidden="true"></div>
+    <div class="mat" id="pR" role="img"></div>
+  </div>
+  <div class="row tools"><input id="pEqIn" placeholder="Write the equation, like 2x + 3 = 5" aria-label="Equation for these piles" style="flex:1 1 220px"><button id="pEqGo" class="dark">Check equation</button></div>
+  <div class="fb" id="pEqFb" aria-live="polite"></div>
+  <div class="card">
+    <h2>One chip is worth…</h2>
+    <div class="row">
+      <input id="pIn" placeholder="a number, like 4, −3 or 5/2" aria-label="Your answer" style="flex:1 1 180px">
+      <button id="pGo" class="dark">Check</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button id="pNone">No value works</button>
+      <button id="pAll">Every value works</button>
+    </div>
+    <div class="fb" id="pFb" aria-live="polite"></div>
+    <div class="row" style="margin-top:12px">
+      <button id="pExp">Explore this one</button>
+      <button id="pNext" class="dark">Next puzzle</button>
+    </div>
+  </div>
+  <div class="card" id="pCode" hidden aria-live="polite">
+    <h2>All 12 solved!</h2>
+    <p>Here’s your completion code. Send it to your instructor on Canvas for credit.</p>
+    <div class="code" id="pCodeV"></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const MAXC=8,MAXK=15;
+let B={L:{c:1,k:2},R:{c:0,k:5}},hist=[],test=null,sweeping=false;
+
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const F=(p,q)=>{if(q<0){p=-p;q=-q}const g=gcd(p,q);return{p:p/g,q:q/g}};
+const fmt=f=>(f.p<0?'−':'')+Math.abs(f.p)+(f.q===1?'':'/'+f.q);
+const tot=(s,v)=>F(s.c*v.p+s.k*v.q,v.q);
+const cmp=(a,b)=>a.p*b.q-b.p*a.q;
+const solve=b=>{const d=b.L.c-b.R.c,e=b.R.k-b.L.k;return d===0?(e===0?'all':'none'):F(e,d)};
+const expr=s=>{const t=[];if(s.c)t.push(s.c===1?'x':s.c+'x');if(s.k)t.push(String(s.k));return t.length?t.join(' + '):'0'};
+const pl=(n,w)=>n+' '+w+(n===1?'':'s');
+const say=s=>pl(s.c,'chip')+' and '+pl(s.k,'cube');
+const copy=b=>({L:{...b.L},R:{...b.R}});
+
+function parse(str){
+  str=str.trim().replace(/[−–]/g,'-').replace(/\s+/g,' ');let m;
+  if(m=str.match(/^(-?)(\d+) (\d+)\/(\d+)$/)){const q=+m[4];if(!q)return null;const p=+m[2]*q+ +m[3];return F(m[1]?-p:p,q)}
+  if(m=str.match(/^(-?\d+) ?\/ ?(-?\d+)$/)){if(!+m[2])return null;return F(+m[1],+m[2])}
+  if(m=str.match(/^(-?)(\d*)\.(\d+)$/)){const q=10**m[3].length;const p=+(m[2]||0)*q+ +m[3];return F(m[1]?-p:p,q)}
+  if(/^-?\d+$/.test(str))return F(+str,1);
+  return null;
+}
+
+function items(s,v){
+  const lab=v?fmt(v):'?',cls=lab.length>3?' class="sm"':'';
+  let c='',k='';
+  for(let i=0;i<s.c;i++)c+=`<span class="chip"><b${cls}>${lab}</b></span>`;
+  for(let i=0;i<s.k;i++)k+='<span class="cube"></span>';
+  const sum=v?`<span class="sum">= ${fmt(tot(s,v))}</span>`:'';
+  if(!s.c&&!s.k)return '<span class="empty">empty</span>'+sum;
+  return sum+(c?`<div class="chips">${c}</div>`:'')+(k?`<div class="cubes">${k}</div>`:'');
+}
+
+/* ---------- Explore ---------- */
+function push(){hist.push(JSON.stringify(B));if(hist.length>200)hist.shift()}
+let eqShown=true;
+
+function draw(){
+  for(const S of ['L','R']){
+    const m=$('#m'+S);m.innerHTML=items(B[S],test);
+    m.setAttribute('aria-label',(S==='L'?'Left':'Right')+' pile: '+say(B[S]));
+    $('#o'+S+'c').textContent=B[S].c;$('#o'+S+'k').textContent=B[S].k;
+    document.querySelectorAll(`.ctl[data-s=${S}] button`).forEach(b=>{
+      const t=b.dataset.t,d=+b.dataset.d,v=B[S][t]+d;
+      b.disabled=v<0||v>(t==='c'?MAXC:MAXK);
+    });
+  }
+  const eq=$('#eq');eq.innerHTML=`<span>${expr(B.L)}</span><span>=</span><span>${expr(B.R)}</span>`;eq.classList.toggle('hid',!eqShown);
+  $('#undo').disabled=!hist.length;
+  drawTest();drawMark();
+}
+
+function drawTest(){
+  const pen=$('#pen'),st=$('#status');
+  if(!test){$('#vShow').textContent='?';$('#tot').innerHTML='';pen.classList.remove('even');st.className='status';st.textContent='Slide or type a value to see if the piles come out equal.';return}
+  const v=fmt(test),l=tot(B.L,test),r=tot(B.R,test),c=cmp(l,r);
+  $('#vShow').textContent=v;
+  const line=(n,s,t)=>`<div><b>${n}:</b> ${s.c?pl(s.c,'chip')+' worth '+v+(s.c>1?' each':''):'no chips'}, plus ${pl(s.k,'cube')} = <b>${fmt(t)}</b></div>`;
+  $('#tot').innerHTML=line('Left',B.L,l)+line('Right',B.R,r);
+  pen.classList.toggle('even',c===0);
+  st.className='status '+(c===0?'ok':'no');
+  st.textContent=c===0?`Equal piles! A chip worth ${v} works.`:(c>0?'Not equal: the left pile is bigger.':'Not equal: the right pile is bigger.');
+}
+
+
+document.querySelectorAll('.ctl').forEach(g=>g.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  push();B[g.dataset.s][b.dataset.t]+=+b.dataset.d;draw();
+}));
+$('#jumble').onclick=()=>{
+  push();const r=n=>Math.floor(Math.random()*(n+1));
+  let L,R;do{L={c:r(3),k:r(9)};R={c:r(3),k:r(9)}}while(!L.c&&!R.c);
+  B={L,R};draw();
+};
+$('#undo').onclick=()=>{if(hist.length){B=JSON.parse(hist.pop());draw()}};
+$('#clear').onclick=()=>{push();B={L:{c:0,k:0},R:{c:0,k:0}};test=null;draw()};
+$('#eqT').onclick=e=>{eqShown=!eqShown;e.target.textContent=eqShown?'Hide equation':'Show equation';e.target.setAttribute('aria-pressed',eqShown);draw()};
+$('#slider').addEventListener('input',e=>{test=F(+e.target.value,1);$('#vIn').value='';draw()});
+const typed=()=>{const v=parse($('#vIn').value);if(!v){$('#status').className='status no';$('#status').textContent='Try a whole number, a fraction like 5/2, or a decimal.';return}test=v;if(v.q===1&&Math.abs(v.p)<=15)$('#slider').value=v.p;draw()};
+$('#vGo').onclick=typed;$('#vIn').addEventListener('keydown',e=>{if(e.key==='Enter')typed()});
+
+const pos=v=>`calc(11px + (100% - 22px) * ${(v+15)/30})`;
+{let h='';for(let v=-15;v<=15;v++){const M=v%5===0;h+=`<i class="${M?'maj':''}" style="left:${pos(v)}"></i>`;if(M)h+=`<span style="left:${pos(v)}">${fmt(F(v,1))}</span>`}$('#scale').innerHTML=h}
+let mark=null;
+function drawMark(){
+  const z=$('#zone');
+  if(!mark||mark.key!==JSON.stringify(B)){z.hidden=true;return}
+  z.hidden=false;z.classList.toggle('eqz',mark.ok);
+  z.style.left=pos(mark.a);z.style.width=`calc((100% - 22px) * ${(mark.b-mark.a)/30})`;
+  $('#zoneT').textContent=mark.t;
+}
+$('#sweep').onclick=()=>{
+  if(sweeping)return;sweeping=true;mark=null;$('#sweep').disabled=true;
+  const vals=[];for(let v=-15;v<=15;v++)vals.push(v);
+  const fast=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let i=0;
+  const step=()=>{
+    if(i<vals.length){test=F(vals[i],1);$('#slider').value=vals[i];draw();i++;if(!fast){setTimeout(step,90);return}step();return}
+    sweeping=false;$('#sweep').disabled=false;
+    const diffs=vals.map(v=>cmp(tot(B.L,F(v,1)),tot(B.R,F(v,1))));
+    const st=$('#status'),zero=vals.filter((v,j)=>diffs[j]===0);
+    st.className='status';
+    const key=JSON.stringify(B);
+    if(zero.length===vals.length){mark={a:-15,b:15,t:'equal everywhere',ok:true,key};drawMark();st.className='status ok';st.textContent='Equal for every single value. Every value works!'}
+    else if(zero.length){mark={a:zero[0]-.5,b:zero[0]+.5,t:'equal here',ok:true,key};test=F(zero[0],1);$('#slider').value=zero[0];draw();st.className='status ok';st.textContent=`Out of all those values, only ${fmt(test)} made the piles equal.`}
+    else{
+      let j=diffs.findIndex((d,k)=>k&&Math.sign(d)!==Math.sign(diffs[k-1]));
+      if(j>0){mark={a:vals[j-1],b:vals[j],t:'switches here',ok:false,key};drawMark()}
+      if(j>0)st.textContent=`No whole number works, but the bigger pile switches sides between ${fmt(F(vals[j-1],1))} and ${vals[j]}. The chip must be worth something in between. Try a fraction!`;
+      else st.textContent='Never equal, and the difference never changes. No value will ever work.';
+    }
+  };
+  step();
+};
+
+/* ---------- Puzzles ---------- */
+const P=[
+ {L:[1,0],R:[0,4],note:'One chip is the same as 4 cubes.'},
+ {L:[1,2],R:[0,7],note:'Take 2 cubes off each side: one chip = 5 cubes.'},
+ {L:[1,3],R:[0,3],note:'Take 3 cubes off each side and the chip is left by itself, equal to nothing. Zero is a real answer.'},
+ {L:[1,5],R:[0,2],note:'Take 2 cubes off each side: chip + 3 cubes = nothing. The chip has to cancel out 3 cubes, so it’s worth −3.'},
+ {L:[2,0],R:[0,6],note:'Two chips share 6 cubes: 3 each.'},
+ {L:[2,0],R:[0,5],note:'Two chips share 5 cubes: 2½ each. Answers can be fractions.'},
+ {L:[2,1],R:[1,4],note:'Take a chip and a cube off each side: one chip = 3 cubes.'},
+ {L:[3,1],R:[1,6],note:'Take a chip and a cube off each side: 2 chips = 5 cubes, so each chip is worth 5/2.'},
+ {L:[3,0],R:[0,2],note:'Three chips share 2 cubes, so each chip is worth 2/3 of a cube.'},
+ {L:[2,7],R:[0,1],note:'Take a cube off each side: 2 chips + 6 cubes = nothing. The chips cancel out 6 cubes, so each is worth −3.'},
+ {L:[1,2],R:[1,5],note:'Take a chip off each side: 2 cubes = 5 cubes. That’s never true, whatever the chip is worth.'},
+ {L:[2,3],R:[2,3],note:'Both piles are exactly the same, so they’re equal no matter what the chip is worth.'}
+];
+let CODE='';
+const mkCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const r=[];for(let i=0;i<4;i++)r.push(Math.floor(Math.random()*A.length));const s=r.reduce((t,v,i)=>t+v*(i+3),0);return 'CHIPS-'+r.map(v=>A[v]).join('')+'-'+A[s%A.length]+A[(s*7+12)%A.length]};
+let pi=0,pShown=false,pSolved=new Set(),pEqOk=new Set(),pDone=false;
+const full=i=>pSolved.has(i)&&pEqOk.has(i);
+function parseEq(str){
+  const parts=str.toLowerCase().replace(/[−–]/g,'-').replace(/[\s·*×]/g,'').split('=');
+  if(parts.length!==2)return null;let v=null;
+  const side=s=>{if(!s)return null;let c=0,k=0;for(const t of s.split('+')){let m;if(m=t.match(/^(\d*)([a-z])$/)){if(v&&v!==m[2])return null;v=m[2];c+=m[1]===''?1:+m[1]}else if(/^\d+$/.test(t))k+=+t;else return null}return{c,k}};
+  const L=side(parts[0]),R=side(parts[1]);return L&&R?{L,R}:null;
+}
+const pb=i=>({L:{c:P[i].L[0],k:P[i].L[1]},R:{c:P[i].R[0],k:P[i].R[1]}});
+
+function pDraw(){
+  const b=pb(pi),sol=solve(b),showV=pDone&&typeof sol==='object'?sol:null;
+  $('#pTitle').textContent=`Puzzle ${pi+1} of ${P.length}`;
+  for(const S of ['L','R']){const m=$('#p'+S);m.innerHTML=items(b[S],showV);m.setAttribute('aria-label',(S==='L'?'Left':'Right')+' pile: '+say(b[S]))}
+  $('#pPen').classList.toggle('even',pDone);
+  const eq=$('#pEq');eq.innerHTML=`<span>${expr(b.L)}</span><span>=</span><span>${expr(b.R)}</span>`;eq.classList.toggle('hid',!pShown);
+  $('#prog').innerHTML=P.map((_,i)=>`<button class="${i===pi?'cur ':''}${full(i)?'done':''}" data-i="${i}" aria-label="Puzzle ${i+1}${full(i)?', solved':''}">${full(i)?'✓':i+1}</button>`).join('');
+  $('#pNext').disabled=pi===P.length-1;
+  const all=P.every((_,i)=>full(i));$('#pCode').hidden=!all;if(all){if(!CODE)CODE=mkCode();$('#pCodeV').textContent=CODE}
+}
+function pGoTo(i){pi=i;pShown=pEqOk.has(i);$('#pEqIn').value='';$('#pEqFb').className='fb';$('#pEqFb').textContent='';pDone=false;$('#pIn').value='';$('#pFb').className='fb';$('#pFb').textContent='';pDraw()}
+
+function pCheck(a){
+  const b=pb(pi),sol=solve(b),fb=$('#pFb');
+  const line=v=>`With a chip worth ${fmt(v)}: left pile = ${fmt(tot(b.L,v))}, right pile = ${fmt(tot(b.R,v))}.`;
+  const win=t=>{pDone=true;pSolved.add(pi);fb.className='fb ok';fb.innerHTML=`<b>${t}</b><span class="note">${P[pi].note}</span>`+(pEqOk.has(pi)?'':'<span class="note">Now write the equation for these piles to finish this one.</span>');pDraw()};
+  fb.className='fb';
+  if(a==='none'||a==='all'){
+    if(a===sol)return win(a==='all'?'Yes! Every value works.':'Yes! No value works.');
+    if(typeof sol==='object'){const t=F(sol.p+sol.q,sol.q);fb.textContent=(a==='all'?`Not every value works. ${line(t)} `:'There is a value that works. ')+'Try testing a few numbers, or tap “Explore this one.”';return}
+    const z=F(0,1);fb.textContent=a==='all'?`Try a chip worth 0. ${line(z)} Not equal.`:`Try a few values. ${line(z)} ${line(F(5,1))} Notice anything?`;return;
+  }
+  if(sol==='all'){fb.className='fb ok';fb.textContent=`${line(a)} That works! Does anything else work too? Try another value.`;return}
+  if(sol==='none'){fb.textContent=`${line(a)} Not equal. Try a few more values. Notice anything about the difference?`;return}
+  if(cmp(a,sol)===0)return win(`Yes! ${line(a)}`);
+  fb.textContent=`${line(a)} Not equal. Try a ${cmp(a,sol)<0?'bigger':'smaller'} value.`;
+}
+const pTyped=()=>{const v=parse($('#pIn').value);if(!v){$('#pFb').className='fb';$('#pFb').textContent='Type a whole number, a fraction like 5/2, or a decimal.';return}pCheck(v)};
+$('#pGo').onclick=pTyped;$('#pIn').addEventListener('keydown',e=>{if(e.key==='Enter')pTyped()});
+$('#pNone').onclick=()=>pCheck('none');$('#pAll').onclick=()=>pCheck('all');
+function pEqCheck(){
+  const b=pb(pi),fb=$('#pEqFb'),g=parseEq($('#pEqIn').value);fb.className='fb';
+  if(!g){fb.textContent='Write both piles with an equals sign between them, like 2x + 3 = 5.';return}
+  const same=(a,c)=>a.c===c.c&&a.k===c.k;
+  if((same(g.L,b.L)&&same(g.R,b.R))||(same(g.L,b.R)&&same(g.R,b.L))){pEqOk.add(pi);pShown=true;fb.className='fb ok';fb.textContent=pSolved.has(pi)?'Yes! That equation matches the piles.':'Yes! That matches the piles. Now find what one chip is worth.';pDraw();return}
+  const d0=b.L.c-b.R.c,e0=b.R.k-b.L.k,d1=g.L.c-g.R.c,e1=g.R.k-g.L.k;
+  fb.textContent=(d1===d0&&e1===e0)||(d1===-d0&&e1===-e0)?'That’s true too, but write exactly what’s in each pile, before taking anything off.':'That doesn’t match the piles. Each chip is an x and each cube is 1. Count each side again.';
+}
+$('#pEqGo').onclick=pEqCheck;$('#pEqIn').addEventListener('keydown',e=>{if(e.key==='Enter')pEqCheck()});
+$('#pNext').onclick=()=>{if(pi<P.length-1)pGoTo(pi+1)};
+$('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pGoTo(+b.dataset.i)});
+$('#pExp').onclick=()=>{push();B=copy(pb(pi));test=null;$('#vIn').value='';show('explore');draw()};
+
+/* ---------- Tabs ---------- */
+function show(v){
+  const ex=v==='explore';
+  $('#explore').hidden=!ex;$('#puzzles').hidden=ex;
+  $('#tExplore').setAttribute('aria-selected',ex);$('#tPuzzles').setAttribute('aria-selected',!ex);
+}
+$('#tExplore').onclick=()=>show('explore');$('#tPuzzles').onclick=()=>show('puzzles');
+
+draw();pGoTo(0);
+}
+</script>
+</body>
+</html>
