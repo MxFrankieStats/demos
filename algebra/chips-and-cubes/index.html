@@ -80,8 +80,35 @@ header .htxt{width:fit-content;max-width:100%;margin:0;padding:12px 16px;border-
 .tools{justify-content:center;margin-top:8px}
 @media(max-width:420px){.ctl div{grid-template-columns:minmax(0,1fr) 44px 1.8em 44px}}
 </style>
+<style>
+body.welcome .tabs{display:none}
+#welcome ol{margin:0 0 10px;padding-left:1.4em}
+#welcome li{margin-bottom:6px}
+.small{font-size:14px;color:var(--mute)}
+.err{color:var(--warn);font-weight:700;min-height:1.5em;margin:6px 0 0}
+</style>
 <main>
-<section id="explore" role="tabpanel" aria-labelledby="tExplore">
+<section id="welcome" aria-labelledby="wTitle">
+  <div class="card">
+    <h2 id="wTitle">Welcome!</h2>
+    <p>Type your name <b>exactly as it appears in Canvas</b>. It gets built into your code for credit.</p>
+    <div class="row">
+      <input id="nm" autocomplete="name" placeholder="First and last name" aria-label="Your name as it appears in Canvas" style="flex:1 1 220px">
+      <button id="begin" class="dark">Start</button>
+    </div>
+    <p class="err" id="nmErr" aria-live="polite"></p>
+    <h2 style="margin-top:14px">How to get your code for credit</h2>
+    <ol>
+      <li><b>Explore</b> as much as you like: build piles and test what a chip could be worth.</li>
+      <li>Open <b>Puzzles</b>. For each of the 12 puzzles, write the equation for the piles <b>and</b> find what one chip is worth.</li>
+      <li>When all 12 puzzles have a check mark, your code appears at the bottom of the Puzzles tab.</li>
+      <li>Tap <b>Copy code</b>, then paste it into the Canvas assignment as your submission.</li>
+    </ol>
+    <p class="small">Your progress is saved in this browser on this device. If you switch devices or clear your browser, you’ll start the puzzles over.</p>
+  </div>
+</section>
+
+<section id="explore" role="tabpanel" aria-labelledby="tExplore" hidden>
   <div class="eq" id="eq" aria-live="polite"></div>
   <div class="board">
     <div class="mat" id="mL" role="img"></div>
@@ -155,7 +182,7 @@ header .htxt{width:fit-content;max-width:100%;margin:0;padding:12px 16px;border-
 .fb{margin-top:12px;font-size:17px}
 .fb.ok{color:var(--ok)}
 .fb .note{display:block;color:var(--ink);margin-top:4px;font-size:16px}
-.code{font-size:clamp(26px,7vw,34px);font-weight:700;letter-spacing:.08em;text-align:center;background:var(--bg);border:2px dashed var(--ok);border-radius:12px;padding:10px;margin:10px 0;user-select:all}
+.code{font:700 18px/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;text-align:center;background:var(--bg);border:2px dashed var(--ok);border-radius:12px;padding:12px;margin:10px 0;user-select:all;-webkit-user-select:all}
 </style>
 <section id="puzzles" role="tabpanel" aria-labelledby="tPuzzles" hidden>
   <div class="prog" id="prog" aria-label="Puzzles"></div>
@@ -186,8 +213,13 @@ header .htxt{width:fit-content;max-width:100%;margin:0;padding:12px 16px;border-
   </div>
   <div class="card" id="pCode" hidden aria-live="polite">
     <h2>All 12 solved!</h2>
-    <p>Here’s your completion code. Send it to your instructor on Canvas for credit.</p>
+    <p>Here’s your code, <b id="pCodeName"></b>. Copy it and paste it into the Canvas assignment for credit.</p>
     <div class="code" id="pCodeV"></div>
+    <div class="row">
+      <button id="pCopy" class="dark">Copy code</button>
+      <button id="pRename">Not you? Change name</button>
+    </div>
+    <p class="small" id="pCopyMsg" aria-live="polite"></p>
   </div>
 </section>
 </main>
@@ -325,9 +357,29 @@ const P=[
  {L:[1,2],R:[1,5],note:'Take a chip off each side: 2 cubes = 5 cubes. That’s never true, whatever the chip is worth.'},
  {L:[2,3],R:[2,3],note:'Both piles are exactly the same, so they’re equal no matter what the chip is worth.'}
 ];
-let CODE='';
-const mkCode=()=>{const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';const r=[];for(let i=0;i<4;i++)r.push(Math.floor(Math.random()*A.length));const s=r.reduce((t,v,i)=>t+v*(i+3),0);return 'CHIPS-'+r.map(v=>A[v]).join('')+'-'+A[s%A.length]+A[(s*7+12)%A.length]};
+/* ---------- Name, saved progress, submission code ---------- */
+const SALT='MTH070-chips-cubes',STORE='mth070-chips-cubes-v1';
+let NAME='',CODE='';
+function fnv(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)}return (h>>>0).toString(36)}
+const maskOf=ids=>ids.reduce((m,i)=>m+2**i,0).toString(36);
+const maskToList=s=>{let n=parseInt(s,36)||0;const out=[];for(let i=0;i<12;i++){if(n%2)out.push(i+1);n=Math.floor(n/2)}return out};
+function b64urlEncode(str){const bytes=new TextEncoder().encode(str);let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64urlDecode(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function makeCode(name,done,when){
+  const body=['CC',name.replace(/\|/g,' ').trim(),done.length,maskOf(done),Math.floor(when/1000).toString(36)].join('|');
+  return b64urlEncode(body+'|'+fnv(SALT+body));
+}
+/* For the instructor: decodeCode(code) → {name, count, puzzles, time}, or null if the code was altered. */
+function decodeCode(code){
+  try{const parts=b64urlDecode(code.trim()).split('|');if(parts.length!==6||parts[0]!=='CC')return null;const sig=parts.pop();
+    if(fnv(SALT+parts.join('|'))!==sig)return null;
+    return {name:parts[1],count:+parts[2],puzzles:maskToList(parts[3]),time:new Date(parseInt(parts[4],36)*1000)}}
+  catch(e){return null}
+}
+window.decodeCode=decodeCode;
+function save(){try{localStorage.setItem(STORE,JSON.stringify({name:NAME,solved:[...pSolved],eq:[...pEqOk]}))}catch(e){}}
 let pi=0,pShown=false,pSolved=new Set(),pEqOk=new Set(),pDone=false;
+try{const s=JSON.parse(localStorage.getItem(STORE)||'null');if(s){NAME=s.name||'';pSolved=new Set(s.solved||[]);pEqOk=new Set(s.eq||[])}}catch(e){}
 const full=i=>pSolved.has(i)&&pEqOk.has(i);
 function parseEq(str){
   const parts=str.toLowerCase().replace(/[−–]/g,'-').replace(/[\s·*×]/g,'').split('=');
@@ -345,7 +397,9 @@ function pDraw(){
   const eq=$('#pEq');eq.innerHTML=`<span>${expr(b.L)}</span><span>=</span><span>${expr(b.R)}</span>`;eq.classList.toggle('hid',!pShown);
   $('#prog').innerHTML=P.map((_,i)=>`<button class="${i===pi?'cur ':''}${full(i)?'done':''}" data-i="${i}" aria-label="Puzzle ${i+1}${full(i)?', solved':''}">${full(i)?'✓':i+1}</button>`).join('');
   $('#pNext').disabled=pi===P.length-1;
-  const all=P.every((_,i)=>full(i));$('#pCode').hidden=!all;if(all){if(!CODE)CODE=mkCode();$('#pCodeV').textContent=CODE}
+  const all=P.every((_,i)=>full(i));$('#pCode').hidden=!all;
+  if(all){if(!CODE)CODE=makeCode(NAME,P.map((_,i)=>i).filter(full),Date.now());$('#pCodeV').textContent=CODE;$('#pCodeName').textContent=NAME}
+  save();
 }
 function pGoTo(i){pi=i;pShown=pEqOk.has(i);$('#pEqIn').value='';$('#pEqFb').className='fb';$('#pEqFb').textContent='';pDone=false;$('#pIn').value='';$('#pFb').className='fb';$('#pFb').textContent='';pDraw()}
 
@@ -380,15 +434,32 @@ $('#pNext').onclick=()=>{if(pi<P.length-1)pGoTo(pi+1)};
 $('#prog').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pGoTo(+b.dataset.i)});
 $('#pExp').onclick=()=>{push();B=copy(pb(pi));test=null;$('#vIn').value='';show('explore');draw()};
 
-/* ---------- Tabs ---------- */
+$('#pCopy').onclick=()=>{
+  const msg=$('#pCopyMsg');
+  const fail=()=>{const r=document.createRange();r.selectNodeContents($('#pCodeV'));const s=getSelection();s.removeAllRanges();s.addRange(r);msg.textContent='Your code is selected. Press and hold (or Ctrl+C / ⌘C) to copy it.'};
+  try{navigator.clipboard.writeText(CODE).then(()=>{msg.textContent='Copied! Now paste it into the Canvas assignment.'},fail)}catch(e){fail()}
+};
+$('#pRename').onclick=()=>{$('#nm').value=NAME;show('welcome');$('#nm').focus()};
+
+/* ---------- Screens ---------- */
 function show(v){
-  const ex=v==='explore';
-  $('#explore').hidden=!ex;$('#puzzles').hidden=ex;
-  $('#tExplore').setAttribute('aria-selected',ex);$('#tPuzzles').setAttribute('aria-selected',!ex);
+  const w=v==='welcome',ex=v==='explore';
+  document.body.classList.toggle('welcome',w);
+  $('#welcome').hidden=!w;$('#explore').hidden=!ex;$('#puzzles').hidden=w||ex;
+  $('#tExplore').setAttribute('aria-selected',ex);$('#tPuzzles').setAttribute('aria-selected',!w&&!ex);
 }
 $('#tExplore').onclick=()=>show('explore');$('#tPuzzles').onclick=()=>show('puzzles');
+const begin=()=>{
+  const n=$('#nm').value.trim().replace(/\s+/g,' ');
+  if(!n){$('#nmErr').textContent='Please type your name first.';return}
+  $('#nmErr').textContent='';
+  if(n!==NAME)CODE='';
+  NAME=n;save();pDraw();show('explore');
+};
+$('#begin').onclick=begin;$('#nm').addEventListener('keydown',e=>{if(e.key==='Enter')begin()});
+if(NAME){$('#nm').value=NAME;$('#begin').textContent='Continue'}
 
-draw();pGoTo(0);
+draw();pGoTo(0);show('welcome');
 }
 </script>
 </body>
