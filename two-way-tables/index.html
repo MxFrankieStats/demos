@@ -11,13 +11,14 @@
    IDEA: one two-way table; pick a cell, pick the total you divide by, and read the sentence that answers.
    PICTURE: the table with the part and its group lit up; stacked bars that flip between counts and proportions;
             a worked-steps panel underneath that shows the arithmetic.
-   COLOUR and TYPE: term palette (Winter 2027 mauve to purple, #CE6A85, #985277, #5C374C) on a warm paper ground;
+   COLOUR and TYPE: term palette (Winter 2027 mauve to purple, #CE6A85, #985277, #5C374C) on a warm paper ground,
+            with a desaturated teal for "the part you picked" so it stands out from every mauve and plum;
             Fraunces titles, Atkinson Hyperlegible body. Every highlight also carries a word label, never colour alone.
    LAYOUT: controls on top, table and bars side by side above 900px, stacked below; steps panel full width. */
 :root{color-scheme:light dark;
  --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
  --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
- --part:light-dark(#985277,#e19ab8);--partbg:light-dark(#f6dfe8,#4d2a3b);
+ --part:light-dark(#3f7f7a,#86c7bf);--partbg:light-dark(#e1f0ee,#1f3b39);
  --grp:light-dark(#5C374C,#d8b6c7);--grpbg:light-dark(#f3ecf0,#33242c);
  --s0:#efc4d0;--s1:#CE6A85;--s2:#7d3f62;--s3:#3f2434}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -107,35 +108,35 @@ ol.steps li{margin:0 0 10px;max-width:80ch}
 const DATA={
  cyclists:{name:"Cyclists",noun:"cyclists",src:"OpenStax Try It 3.21: 200 cyclists, by age group and preferred path.",
   rowVar:"Age group",colVar:"Preferred path",
-  rows:[{label:"Younger",who:"younger cyclists",is:"are younger"},{label:"Older",who:"older cyclists",is:"are older"}],
-  cols:[{label:"Lake Path",who:"cyclists who prefer the Lake Path",is:"prefer the Lake Path"},
-        {label:"Hilly Path",who:"cyclists who prefer the Hilly Path",is:"prefer the Hilly Path"},
-        {label:"Wooded Path",who:"cyclists who prefer the Wooded Path",is:"prefer the Wooded Path"}],
+  rows:[{label:"Younger",short:"Younger",who:"younger cyclists",is:"are younger"},{label:"Older",short:"Older",who:"older cyclists",is:"are older"}],
+  cols:[{label:"Lake Path",short:"Lake",who:"cyclists who prefer the Lake Path",is:"prefer the Lake Path"},
+        {label:"Hilly Path",short:"Hilly",who:"cyclists who prefer the Hilly Path",is:"prefer the Hilly Path"},
+        {label:"Wooded Path",short:"Wooded",who:"cyclists who prefer the Wooded Path",is:"prefer the Wooded Path"}],
   counts:[[45,38,27],[26,52,12]],start:[0,2]},
  hikers:{name:"Hikers",noun:"hikers",src:"OpenStax Example 3.21: 100 hikers, by gender and preferred hike.",
   rowVar:"Gender",colVar:"Preferred hike",
-  rows:[{label:"Women",who:"women",is:"are women"},{label:"Men",who:"men",is:"are men"}],
-  cols:[{label:"Coastline",who:"hikers who prefer the coastline",is:"prefer the coastline"},
-        {label:"Lakes and Streams",who:"hikers who prefer lakes and streams",is:"prefer lakes and streams"},
-        {label:"Mountain Peaks",who:"hikers who prefer mountain peaks",is:"prefer mountain peaks"}],
+  rows:[{label:"Women",short:"Women",who:"women",is:"are women"},{label:"Men",short:"Men",who:"men",is:"are men"}],
+  cols:[{label:"Coastline",short:"Coastline",who:"hikers who prefer the coastline",is:"prefer the coastline"},
+        {label:"Lakes and Streams",short:"Lakes",who:"hikers who prefer lakes and streams",is:"prefer lakes and streams"},
+        {label:"Mountain Peaks",short:"Peaks",who:"hikers who prefer mountain peaks",is:"prefer mountain peaks"}],
   counts:[[18,16,11],[16,25,14]],start:[0,0]},
  drivers:{name:"Drivers",noun:"drivers",src:"OpenStax Example 3.20: 755 drivers, by cell phone use and speeding violations.",
   rowVar:"Cell phone",colVar:"Speeding",
-  rows:[{label:"Uses cell phone",who:"drivers who use a cell phone",is:"use a cell phone"},
-        {label:"Does not use cell phone",who:"drivers who don't use a cell phone",is:"don't use a cell phone"}],
-  cols:[{label:"Speeding violation",who:"drivers with a speeding violation",is:"had a speeding violation"},
-        {label:"No violation",who:"drivers with no violation",is:"had no violation"}],
+  rows:[{label:"Uses cell phone",short:"Uses phone",who:"drivers who use a cell phone",is:"use a cell phone"},
+        {label:"Does not use cell phone",short:"No phone",who:"drivers who don't use a cell phone",is:"don't use a cell phone"}],
+  cols:[{label:"Speeding violation",short:"Violation",who:"drivers with a speeding violation",is:"had a speeding violation"},
+        {label:"No violation",short:"No violation",who:"drivers with no violation",is:"had no violation"}],
   counts:[[25,280],[45,405]],start:[0,0]},
  ourclass:{name:"Our class",noun:"students",src:"Our first-day survey (Fall 2026): when math anxiety began, by Math Anxiety Scale category, 75 students.",
   rowVar:"When math anxiety began",colVar:"Anxiety category now",
-  rows:[{label:"Elementary (10 or younger)",who:"students whose math anxiety started in elementary school",is:"started feeling math anxiety in elementary school"},
-        {label:"Middle school age (11–14)",who:"students whose math anxiety started at middle school age",is:"started feeling math anxiety at middle school age"},
-        {label:"High school or later (15+)",who:"students whose math anxiety started in high school or later",is:"started feeling math anxiety in high school or later"},
-        {label:"Never",who:"students who have never felt math anxiety",is:"have never felt math anxiety"}],
-  cols:[{label:"Low",who:"students in the Low category",is:"are in the Low category now"},
-        {label:"Moderate",who:"students in the Moderate category",is:"are in the Moderate category now"},
-        {label:"High",who:"students in the High category",is:"are in the High category now"},
-        {label:"Very High",who:"students in the Very High category",is:"are in the Very High category now"}],
+  rows:[{label:"Elementary (10 or younger)",short:"Elementary",who:"students whose math anxiety started in elementary school",is:"started feeling math anxiety in elementary school"},
+        {label:"Middle school age (11–14)",short:"Middle school",who:"students whose math anxiety started at middle school age",is:"started feeling math anxiety at middle school age"},
+        {label:"High school or later (15+)",short:"High school+",who:"students whose math anxiety started in high school or later",is:"started feeling math anxiety in high school or later"},
+        {label:"Never",short:"Never",who:"students who have never felt math anxiety",is:"have never felt math anxiety"}],
+  cols:[{label:"Low",short:"Low",who:"students in the Low category",is:"are in the Low category now"},
+        {label:"Moderate",short:"Moderate",who:"students in the Moderate category",is:"are in the Moderate category now"},
+        {label:"High",short:"High",who:"students in the High category",is:"are in the High category now"},
+        {label:"Very High",short:"Very High",who:"students in the Very High category",is:"are in the Very High category now"}],
   counts:[[1,2,20,1],[2,9,13,3],[2,7,6,2],[6,1,0,0]],start:[0,2]}
 };
 /*ENDDATA*/
@@ -225,24 +226,26 @@ function drawBars(d,t){
  // Bars follow the total you divide by: one bar per row, per column, or one bar for everyone.
  const [i,j]=sel;
  let bars;
- if(by==="row")bars=d.rows.map((r,ri)=>({label:r.label,segs:d.cols.map((c,ci)=>({label:c.label,v:d.counts[ri][ci],hit:ri===i&&ci===j})),tot:t.rt[ri],mine:ri===i}));
- else if(by==="col")bars=d.cols.map((c,ci)=>({label:c.label,segs:d.rows.map((r,ri)=>({label:r.label,v:d.counts[ri][ci],hit:ri===i&&ci===j})),tot:t.ct[ci],mine:ci===j}));
+ if(by==="row")bars=d.rows.map((r,ri)=>({label:r.short,segs:d.cols.map((c,ci)=>({label:c.label,v:d.counts[ri][ci],hit:ri===i&&ci===j})),tot:t.rt[ri],mine:ri===i}));
+ else if(by==="col")bars=d.cols.map((c,ci)=>({label:c.short,segs:d.rows.map((r,ri)=>({label:r.label,v:d.counts[ri][ci],hit:ri===i&&ci===j})),tot:t.ct[ci],mine:ci===j}));
  else bars=[{label:`All ${t.n} ${d.noun}`,segs:d.rows.flatMap((r,ri)=>d.cols.map((c,ci)=>({label:`${r.label} · ${c.label}`,v:d.counts[ri][ci],hit:ri===i&&ci===j}))),tot:t.n,mine:true}];
- const segNames=by==="row"?d.cols.map(c=>c.label):by==="col"?d.rows.map(r=>r.label):null;
+ const segNames=by==="row"?d.cols.map(c=>c.short):by==="col"?d.rows.map(r=>r.short):null;
  const m=segNames?segNames.length:0;
- const W=400,LW=112,BH=40,GAP=14,top=segNames?36:6,H=top+bars.length*(BH+GAP)+14;
+ const LW=Math.max(...bars.map(b=>b.label.length))*8.8+20,W=Math.max(400,LW+300),BH=40,GAP=14;
+ let rowsOfLegend=1,lw=0;if(segNames)segNames.forEach(nm=>{const w=26+nm.length*7.6;if(lw+w>W-10){rowsOfLegend++;lw=0}lw+=w});
+ const top=segNames?12+rowsOfLegend*22:6,H=top+bars.length*(BH+GAP)+14;
  const maxT=Math.max(...bars.map(b=>b.tot));
  const s=$("bars");s.setAttribute("viewBox",`0 0 ${W} ${H}`);
  let o="";
- if(segNames){let lx=LW;segNames.forEach((nm,k)=>{o+=`<rect x="${lx}" y="8" width="14" height="14" rx="3" fill="var(${segFill(k,m)})" stroke="var(--line)"/><text x="${lx+19}" y="20" font-size="14" fill="var(--mute)">${esc(nm)}</text>`;lx+=26+nm.length*7.6});}
+ if(segNames){let lx=0,ly=8;segNames.forEach((nm,k)=>{const w=26+nm.length*7.6;if(lx+w>W-10){lx=0;ly+=22}o+=`<rect x="${lx}" y="${ly}" width="14" height="14" rx="3" fill="var(${segFill(k,m)})" stroke="var(--line)"/><text x="${lx+19}" y="${ly+12}" font-size="14" fill="var(--mute)">${esc(nm)}</text>`;lx+=w});}
  bars.forEach((b,bi)=>{
   const y=top+bi*(BH+GAP),full=W-LW-40,scale=view==="counts"?full/maxT:full/b.tot;
-  o+=`<text x="${LW-8}" y="${y+BH/2+5}" text-anchor="end" font-size="14" fill="var(--ink)" font-weight="${b.mine?700:400}">${esc(b.label.length>15?b.label.slice(0,14)+"…":b.label)}</text>`;
+  o+=`<text x="${LW-8}" y="${y+BH/2+5}" text-anchor="end" font-size="14" fill="var(--ink)" font-weight="${b.mine?700:400}">${esc(b.label)}</text>`;
   let x=LW;
   b.segs.forEach((sg,k)=>{
    const w=sg.v*scale,fv=by==="grand"?(sg.hit?"--s2":"--s0"):segFill(k,m);
    o+=`<rect x="${x}" y="${y}" width="${Math.max(w,0)}" height="${BH}" fill="var(${fv})" stroke="var(--panel)" stroke-width="2"/>`;
-   if(sg.hit)o+=`<rect x="${x+1.5}" y="${y+1.5}" width="${Math.max(w-3,0)}" height="${BH-3}" fill="none" stroke="var(--ink)" stroke-width="3"/>`;
+   if(sg.hit)o+=`<rect x="${x+2}" y="${y+2}" width="${Math.max(w-4,0)}" height="${BH-4}" fill="none" stroke="var(--part)" stroke-width="4"/><rect x="${x+4.5}" y="${y+4.5}" width="${Math.max(w-9,0)}" height="${BH-9}" fill="none" stroke="#fff" stroke-width="1.5"/>`;
    const lab=view==="counts"?sg.v:f2(sg.v/b.tot);
    if(w>30)o+=`<text x="${x+w/2}" y="${y+BH/2+5}" text-anchor="middle" font-size="14" font-weight="700" fill="${darkSeg(fv)?"#fff":"#2b1720"}">${lab}</text>`;
    x+=w;
@@ -250,9 +253,9 @@ function drawBars(d,t){
   o+=`<text x="${x+5}" y="${y+BH/2+5}" font-size="13" fill="var(--mute)">${view==="counts"?b.tot:"1.00"}</text>`;
  });
  s.innerHTML=o;
- s.setAttribute("aria-label",`Stacked bars, one per ${by==="row"?"row":by==="col"?"column":"table"}, showing ${view==="counts"?"counts":"proportions"}. The outlined piece is the part you picked.`);
+ s.setAttribute("aria-label",`Stacked bars, one per ${by==="row"?"row":by==="col"?"column":"table"}, showing ${view==="counts"?"counts":"proportions"}. The piece outlined in teal is the part you picked.`);
  $("bTitle").textContent=view==="counts"?"The bars: counts":"The bars: proportions";
- $("bHint").textContent=by==="grand"?"One bar for everyone; the outlined piece is your part of the whole."
+ $("bHint").textContent=by==="grand"?"One bar for everyone; the piece outlined in teal is your part of the whole."
   :`One bar per ${by==="row"?"row":"column"}. ${view==="counts"?"Bar lengths are counts, so bigger groups make longer bars.":"Every bar is stretched to the same length, 1, so groups of different sizes can be compared fairly."}`;
  const f=flip(d,sel[0],sel[1],by);
  if(f&&f.byCount.label!==f.byProp.label){
