@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Data, Different Stories</title>
+<style>
+  :root {
+    --ink: #191919; --ink2: #5f5f5f; --grid: #e6e6e6; --bg: #ffffff; --panel: #faf7f8;
+    --c1: #CE6A85; --c2: #985277; --c3: #5C374C; --tint: #efc4d0;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--bg); }
+  header { padding: 20px 24px 8px; max-width: 1180px; margin: 0 auto; }
+  h1 { font-family: "Playfair Display", Georgia, serif; font-size: 30px; margin: 0 0 4px; color: var(--c3); }
+  .sub { color: var(--ink2); margin: 0 0 14px; font-size: 15px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: end; }
+  label.ctl { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink2); font-weight: 600; }
+  select { font: inherit; font-size: 15px; padding: 6px 8px; border: 1px solid #bbb; border-radius: 6px; min-width: 300px; color: var(--ink); background: #fff; }
+  input[type=range] { width: 220px; accent-color: var(--c2); }
+  .widthval { font-variant-numeric: tabular-nums; color: var(--ink); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 8px 24px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } select { min-width: 240px; } }
+  .card { background: var(--panel); border-radius: 10px; padding: 12px 14px 6px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin: 0 0 2px; }
+  .card p.note { font-size: 12.5px; color: var(--ink2); margin: 0 0 4px; }
+  svg { display: block; width: 100%; height: auto; overflow: visible; }
+  svg text { font-family: inherit; }
+  .axis text { font-size: 11px; fill: var(--ink2); }
+  .axis line, .axis path { stroke: #9a9a9a; }
+  .gridline { stroke: var(--grid); }
+  .lbl { font-size: 11px; fill: var(--ink); }
+  .stem { font-family: "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.55; white-space: pre; overflow-x: auto; margin: 6px 0 8px; }
+  .stem .bar { color: var(--c2); }
+  .key { font-size: 12.5px; color: var(--ink2); }
+  details { font-size: 13px; color: var(--ink2); margin-top: 6px; }
+  details div { font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.6; margin-top: 4px; }
+  .tip { position: fixed; pointer-events: none; background: #222; color: #fff; font-size: 12.5px; padding: 6px 8px; border-radius: 6px; opacity: 0; transition: opacity .08s; max-width: 260px; z-index: 10; }
+  .hit { fill: transparent; cursor: default; }
+  .think { font-size: 13.5px; background: #fff; border-left: 3px solid var(--c1); padding: 8px 12px; margin: 4px 0 14px; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 0 24px 24px; font-size: 12px; color: var(--ink2); }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Same Data, Different Stories</h1>
+  <p class="sub">Pick a question from our first-day survey. Every graph below shows the same answers. What does each one make easy to see, and what does it hide?</p>
+  <div class="controls">
+    <label class="ctl">Survey question
+      <select id="pick"></select>
+    </label>
+    <label class="ctl" id="widthctl">Histogram class width: <span class="widthval" id="wval"></span>
+      <input type="range" id="width" min="0" max="10" step="1">
+    </label>
+  </div>
+</header>
+
+<main>
+  <section id="numcol">
+    <div class="card"><h2>Dot plot</h2><p class="note">One dot for each answer.</p><svg id="dot"></svg></div>
+    <div class="card"><h2>Histogram</h2><p class="note">Answers grouped into classes. Slide the class width and watch the shape change.</p><svg id="hist"></svg></div>
+    <div class="card"><h2>Cumulative relative frequency</h2><p class="note">The share of answers at or below the end of each class, plotted at the upper limit of the class.</p><svg id="crf"></svg></div>
+    <div class="card"><h2>Box plot</h2><p class="note">The five-number summary: minimum, first quartile, median, third quartile, maximum.</p><svg id="box"></svg></div>
+  </section>
+  <aside id="numside">
+    <div class="card"><h2>Stem-and-leaf plot</h2><div class="stem" id="stem"></div><div class="key" id="stemkey"></div></div>
+    <div class="think"><strong>Think about it.</strong> Which graph shows the shape best? Which one lets you find the median fastest? Which one hides the individual answers?</div>
+    <details><summary>Show the data</summary><div id="rawnum"></div></details>
+  </aside>
+
+  <section id="catcol" class="hidden">
+    <div class="card"><h2>Bar graph</h2><p class="note">Categories in their natural order.</p><svg id="bar"></svg></div>
+    <div class="card"><h2>Pareto chart</h2><p class="note">Bars sorted from largest to smallest relative frequency, with the cumulative relative frequency line on the same 0 to 1 axis.</p><svg id="pareto"></svg></div>
+  </section>
+  <aside id="catside" class="hidden">
+    <div class="card"><h2>Pie chart</h2><p class="note">Each slice is a share of the whole.</p><svg id="pie"></svg></div>
+    <div class="think"><strong>Think about it.</strong> Is it easier to compare two categories in the bar graph or in the pie chart? What does sorting the bars in the Pareto chart reveal, and what order does it lose?</div>
+    <details><summary>Show the data</summary><div id="rawcat"></div></details>
+  </aside>
+</main>
+<footer id="foot"></footer>
+<div class="tip" id="tip"></div>
+
+<script>
+// ===== DATA: replaced each term by build_applet.py. Each numerical column is shuffled on its own,
+// so no row belongs to one student. =====
+const DATA = {"term": "Fall 2026 (placeholder until the Winter 2027 survey)", "numerical": [{"id": "age", "label": "Age", "units": "years", "values": [19, 20, 18, 18, 21, 19, 19, 19, 17, 43, 19, 31, 20, 18, 22, 20, 24, 22, 20, 19, 18, 19, 46, 20, 20, 40, 30, 19, 23, 20, 19, 19, 17, 19, 18, 18, 26, 29, 19, 21, 18, 18, 38, 19, 18, 18, 26, 20, 18, 19, 25, 19, 21, 19, 19, 19, 32]}, {"id": "pets", "label": "Number of pets", "units": "pets", "values": [2, 5, 1, 1, 3, 1, 4, 1, 2, 1, 4, 3, 0, 6, 0, 2, 1, 1, 1, 1, 1, 1, 1, 2, 1, 4, 2, 4, 0, 4, 1, 1, 5, 0, 2, 7, 4, 10, 1, 0, 0, 1, 1, 2, 9, 2, 2, 5, 2, 3, 4, 6, 0, 0, 3]}, {"id": "sleep", "label": "Hours of sleep per night", "units": "hours", "values": [10, 6, 7, 6, 8, 8.5, 5, 7, 7.5, 6, 5, 7, 8, 9, 7, 7, 10, 8.5, 8, 7, 6, 6, 7, 5, 7, 8.5, 8, 9, 7, 8, 8, 6, 7, 7, 6, 8, 7, 8, 8, 8, 8, 7, 7, 6, 8.75, 7, 9, 5, 5, 6, 8, 7, 8, 8, 6, 8]}, {"id": "screen", "label": "Daily screen time", "units": "minutes", "values": [180, 300, 493, 300, 240, 120, 281, 360, 180, 420, 34, 180, 180, 60, 240, 330, 240, 459, 300, 210, 120, 120, 245, 197, 360, 240, 360, 4, 350, 420, 432, 450, 120, 120, 438, 180, 180, 449, 251, 420, 90, 120, 480, 240, 420, 540, 210, 360, 5, 150, 120, 300, 120, 180, 300]}, {"id": "phone", "label": "Years with current phone", "units": "years", "values": [4, 3, 2, 4, 5, 0.5, 4, 1, 3, 0.25, 1, 5, 3, 6, 2, 5, 3, 3, 2, 0, 4, 2, 1, 2, 1, 0.5, 9, 3, 7, 0.3, 5, 3, 7, 5, 2, 0.6, 5, 2, 4, 1, 5, 2, 0.1666666667, 5, 4, 4.5, 2, 8, 0, 5, 0.5, 6, 4, 5, 1, 2]}, {"id": "work", "label": "Hours worked per week", "units": "hours", "values": [25, 36, 4, 50, 19, 20, 14, 25, 40, 13, 31.5, 20, 28.5, 20, 8, 25, 35, 10, 26, 28, 15, 40, 8, 21, 18, 15, 22.5, 22.5, 10, 22.5, 30, 50, 40, 24, 20, 35, 16, 25, 20, 28, 16, 28, 5, 38, 39, 15, 36, 25]}, {"id": "commute", "label": "Commute to campus, one way", "units": "minutes", "values": [17.5, 25, 5, 20, 10, 30, 30, 5, 20, 25, 20, 16, 30, 15, 35, 30, 15, 20, 25, 5, 25, 15, 20, 30, 12, 20, 20, 20, 15, 15, 17, 20, 10, 8, 25, 15, 30, 30, 16, 11, 15, 15, 15, 20, 30, 50, 3, 30, 5, 15, 25, 24, 25, 20, 25, 15]}, {"id": "amas", "label": "Math Anxiety Scale total", "units": "points", "values": [36, 31, 23, 22, 13, 18, 32, 31, 28, 28, 19, 30, 21, 29, 17, 27, 15, 28, 20, 23, 15, 31, 35, 33, 37, 31, 40, 25, 34, 33, 27, 24, 25, 28, 27, 27, 26, 26, 10, 15, 25, 28, 27, 17, 31, 33, 26, 27, 26, 16, 23, 25, 30, 29, 30, 29, 30, 28, 34, 30, 17, 35, 29, 9, 29, 13, 28, 36, 33, 19, 31, 26, 36, 23, 37, 33, 32, 36, 17, 11, 21, 30, 32]}], "categorical": [{"id": "amascat", "label": "Math anxiety category", "categories": ["Low", "Moderate", "High", "Very High"], "counts": [13, 21, 42, 7], "ordered": true}, {"id": "onset", "label": "Age when math anxiety first began", "categories": ["10 or younger", "11 to 14", "15 or older", "Never"], "counts": [24, 27, 17, 7], "ordered": true}]};
+
+const C = { c1: "#CE6A85", c2: "#985277", c3: "#5C374C", tint: "#efc4d0", ink: "#191919", ink2: "#5f5f5f", grid: "#e6e6e6" };
+const SEQ = ["#efc4d0", "#CE6A85", "#7d3f62", "#3f2434"];   // validated ramp from Vocabulary Quiz 3
+const NS = "http://www.w3.org/2000/svg";
+const W = 760, M = { l: 52, r: 18 };
+const tip = document.getElementById("tip");
+
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function text(parent, x, y, s, attrs = {}) { const t = el("text", { x, y, ...attrs }, parent); t.textContent = s; return t; }
+function hover(node, msg) {
+  node.addEventListener("mousemove", e => { tip.textContent = msg; tip.style.opacity = 1; tip.style.left = (e.clientX + 12) + "px"; tip.style.top = (e.clientY + 12) + "px"; });
+  node.addEventListener("mouseleave", () => { tip.style.opacity = 0; });
+}
+const fmt = v => (Math.round(v * 100) / 100).toLocaleString("en-US");
+const fmt2 = v => v.toFixed(2);
+
+// ----- statistics (OpenStax: quartiles are medians of the lower and upper halves) -----
+function median(a) { const n = a.length, h = Math.floor(n / 2); return n % 2 ? a[h] : (a[h - 1] + a[h]) / 2; }
+function fiveNum(s) {
+  const n = s.length, h = Math.floor(n / 2);
+  return [s[0], median(s.slice(0, h)), median(s), median(s.slice(n % 2 ? h + 1 : h)), s[n - 1]];
+}
+function niceStep(raw) {
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+  return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+}
+
+// ----- width slider choices: "nice" widths that give between 3 and 25 classes -----
+function widthChoices(s) {
+  const range = s[s.length - 1] - s[0] || 1;
+  const cands = [];
+  for (const p of [0.1, 1, 10, 100, 1000]) for (const m of [1, 1.5, 2, 2.5, 3, 4, 5, 6, 7.5]) cands.push(+(p * m).toFixed(4));
+  const ok = cands.filter(w => { const k = range / w; return k >= 2.5 && k <= 25 && (Number.isInteger(w) || !s.every(Number.isInteger)); });
+  ok.sort((a, b) => a - b);
+  return ok.length ? ok : [niceStep(range / 8)];
+}
+function bins(s, w) {
+  const start = Math.floor(s[0] / w) * w;
+  const k = Math.max(1, Math.floor((s[s.length - 1] - start) / w) + 1);
+  const counts = new Array(k).fill(0);
+  for (const v of s) counts[Math.min(k - 1, Math.floor((v - start) / w + 1e-9))]++;
+  return { start, w, counts, end: start + k * w };
+}
+
+// ----- shared x axis -----
+function xAxis(svg, sx, y, lo, hi, units, ticks) {
+  const g = el("g", { class: "axis" }, svg);
+  el("line", { x1: sx(lo), x2: sx(hi), y1: y, y2: y }, g);
+  const step = niceStep((hi - lo) / 8);
+  if (!ticks) { ticks = []; for (let t = Math.ceil(lo / step) * step; t <= hi + 1e-9; t += step) ticks.push(t); }
+  for (const t of ticks) {
+    el("line", { x1: sx(t), x2: sx(t), y1: y, y2: y + 4 }, g);
+    text(g, sx(t), y + 16, fmt(t), { "text-anchor": "middle" });
+  }
+  text(g, (sx(lo) + sx(hi)) / 2, y + 32, units, { "text-anchor": "middle" });
+}
+
+function drawNumerical(col) {
+  const s = [...col.values].sort((a, b) => a - b), n = s.length;
+  const choices = widthChoices(s);
+  const slider = document.getElementById("width");
+  slider.max = choices.length - 1;
+  if (!slider.dataset.col || slider.dataset.col !== col.id) {
+    slider.dataset.col = col.id;
+    const target = (s[n - 1] - s[0]) / Math.ceil(Math.log2(n) + 1);       // Sturges as a starting point
+    let best = 0; choices.forEach((w, i) => { if (Math.abs(w - target) < Math.abs(choices[best] - target)) best = i; });
+    slider.value = best;
+  }
+  const w = choices[+slider.value];
+  document.getElementById("wval").textContent = `${fmt(w)} ${col.units}`;
+  const B = bins(s, w);
+  const lo = Math.min(B.start, s[0]), hi = Math.max(B.end, s[n - 1]);
+  const sx = v => M.l + (v - lo) / (hi - lo) * (W - M.l - M.r);
+
+  // dot plot
+  const dot = document.getElementById("dot"); dot.innerHTML = "";
+  const stacks = new Map(); s.forEach(v => stacks.set(v, (stacks.get(v) || 0) + 1));
+  const maxStack = Math.max(...stacks.values());
+  const r = Math.max(2.2, Math.min(5.5, 120 / maxStack / 2.2));
+  const hDot = Math.max(80, maxStack * r * 2.2 + 50);
+  dot.setAttribute("viewBox", `0 0 ${W} ${hDot}`);
+  const baseD = hDot - 40;
+  for (const [v, c] of stacks) for (let i = 0; i < c; i++) {
+    const circ = el("circle", { cx: sx(v), cy: baseD - r - 1 - i * r * 2.15, r, fill: C.c2, stroke: "#fff", "stroke-width": 1 }, dot);
+    hover(circ, `${fmt(v)} ${col.units}: ${c} ${c === 1 ? "answer" : "answers"}`);
+  }
+  xAxis(dot, sx, baseD, lo, hi, col.units);
+
+  // histogram
+  const hist = document.getElementById("hist"); hist.innerHTML = "";
+  const H = 230, base = H - 40, top = 12, maxC = Math.max(...B.counts);
+  hist.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const yStep = niceStep(maxC / 4), yMax = Math.ceil(maxC / yStep) * yStep;
+  const sy = c => base - c / yMax * (base - top);
+  const ga = el("g", { class: "axis" }, hist);
+  for (let t = 0; t <= yMax; t += yStep) {
+    el("line", { x1: M.l, x2: W - M.r, y1: sy(t), y2: sy(t), class: "gridline" }, ga);
+    text(ga, M.l - 6, sy(t) + 4, fmt(t), { "text-anchor": "end" });
+  }
+  text(ga, 14, (top + base) / 2, "Frequency", { transform: `rotate(-90 14 ${(top + base) / 2})`, "text-anchor": "middle" });
+  B.counts.forEach((c, i) => {
+    const a = B.start + i * w, b = a + w;
+    const rect = el("rect", { x: sx(a) + 1, y: sy(c), width: Math.max(0, sx(b) - sx(a) - 2), height: base - sy(c), fill: C.c2, rx: 2 }, hist);
+    const hit = el("rect", { x: sx(a), y: top, width: sx(b) - sx(a), height: base - top, class: "hit" }, hist);
+    hover(hit, `${fmt(a)} up to ${fmt(b)} ${col.units}: ${c} ${c === 1 ? "answer" : "answers"} (${fmt2(c / n)} of the class)`);
+  });
+  const edges = []; for (let i = 0; i <= B.counts.length; i++) edges.push(+(B.start + i * w).toFixed(6));
+  const every = Math.ceil(edges.length / 12);
+  xAxis(hist, sx, base, lo, hi, col.units + " (ticks at the class limits)", edges.filter((_, i) => i % every === 0));
+
+  // cumulative relative frequency at upper class limits
+  const crf = document.getElementById("crf"); crf.innerHTML = "";
+  const H2 = 210, base2 = H2 - 40, top2 = 12;
+  crf.setAttribute("viewBox", `0 0 ${W} ${H2}`);
+  const sy2 = p => base2 - p * (base2 - top2);
+  const g2 = el("g", { class: "axis" }, crf);
+  for (let t = 0; t <= 1.0001; t += 0.25) {
+    el("line", { x1: M.l, x2: W - M.r, y1: sy2(t), y2: sy2(t), class: "gridline" }, g2);
+    text(g2, M.l - 6, sy2(t) + 4, t.toFixed(2), { "text-anchor": "end" });
+  }
+  let cum = 0; const pts = [[B.start, 0]];
+  B.counts.forEach((c, i) => { cum += c; pts.push([B.start + (i + 1) * w, cum / n]); });
+  el("polyline", { points: pts.map(([x, p]) => `${sx(x)},${sy2(p)}`).join(" "), fill: "none", stroke: C.c3, "stroke-width": 2 }, crf);
+  pts.slice(1).forEach(([x, p]) => {
+    const c = el("circle", { cx: sx(x), cy: sy2(p), r: 4, fill: C.c3, stroke: "#fff", "stroke-width": 1.5 }, crf);
+    const hit = el("circle", { cx: sx(x), cy: sy2(p), r: 11, class: "hit" }, crf);
+    hover(hit, `Below ${fmt(x)} ${col.units}: ${fmt2(p)} of the class`);
+  });
+  xAxis(crf, sx, base2, lo, hi, col.units);
+
+  // box plot
+  const box = document.getElementById("box"); box.innerHTML = "";
+  const H3 = 120, mid = 40;
+  box.setAttribute("viewBox", `0 0 ${W} ${H3}`);
+  const [mn, q1, md, q3, mx] = fiveNum(s);
+  const st = { stroke: C.c3, "stroke-width": 2 };
+  el("line", { x1: sx(mn), x2: sx(q1), y1: mid, y2: mid, ...st }, box);
+  el("line", { x1: sx(q3), x2: sx(mx), y1: mid, y2: mid, ...st }, box);
+  [mn, mx].forEach(v => el("line", { x1: sx(v), x2: sx(v), y1: mid - 9, y2: mid + 9, ...st }, box));
+  el("rect", { x: sx(q1), y: mid - 20, width: Math.max(1, sx(q3) - sx(q1)), height: 40, fill: C.tint, ...st }, box);
+  el("line", { x1: sx(md), x2: sx(md), y1: mid - 20, y2: mid + 20, stroke: C.c3, "stroke-width": 3.5 }, box);
+  const names = ["Minimum", "Q1", "Median", "Q3", "Maximum"];
+  [mn, q1, md, q3, mx].forEach((v, i) => {
+    const hit = el("rect", { x: sx(v) - 8, y: mid - 24, width: 16, height: 48, class: "hit" }, box);
+    hover(hit, `${names[i]}: ${fmt(v)} ${col.units}`);
+  });
+  xAxis(box, sx, H3 - 40, lo, hi, col.units);
+  const fn = document.getElementById("box").previousElementSibling;
+  fn.textContent = `Five-number summary: ${[mn, q1, md, q3, mx].map(fmt).join(", ")} ${col.units}.`;
+
+  drawStem(s, col);
+  document.getElementById("rawnum").textContent = `${n} answers, sorted: ` + s.map(fmt).join(", ");
+}
+
+// ----- stem-and-leaf: leaf unit chosen so there are 4 to 20 stems -----
+function drawStem(s, col) {
+  const range = s[s.length - 1] - s[0];
+  let leafUnit = 1;
+  for (const L of [0.1, 1, 10, 100]) { const stems = range / (10 * L); if (stems <= 20 && (stems >= 3 || L === 0.1)) { leafUnit = L; break; } }
+  if (leafUnit === 0.1 && s.every(Number.isInteger)) leafUnit = 1;
+  const stemUnit = leafUnit * 10;
+  const trunc = v => Math.floor(v / leafUnit + 1e-9);
+  const rows = new Map();
+  const loStem = Math.floor(trunc(s[0]) / 10), hiStem = Math.floor(trunc(s[s.length - 1]) / 10);
+  for (let k = loStem; k <= hiStem; k++) rows.set(k, []);
+  s.forEach(v => { const t = trunc(v); rows.get(Math.floor(t / 10)).push(t - Math.floor(t / 10) * 10); });
+  const wStem = String(hiStem).length;
+  let html = "";
+  for (const [k, leaves] of rows) html += `${String(k).padStart(wStem)} <span class="bar">|</span> ${leaves.join(" ")}\n`;
+  const stemBox = document.getElementById("stem");
+  stemBox.innerHTML = html;
+  const longest = Math.max(...[...rows.values()].map(l => l.length));
+  stemBox.style.fontSize = longest > 26 ? "10.5px" : longest > 18 ? "12px" : "13.5px";
+  const ex = loStem * 10 + 3;
+  const unitWord = leafUnit === 1 ? "" : ` (leaf unit = ${fmt(leafUnit)}; values are cut, not rounded, to that unit)`;
+  document.getElementById("stemkey").textContent = `Key: ${Math.floor(ex / 10)} | ${ex % 10} means ${fmt(ex * leafUnit)} ${col.units}${unitWord}.`;
+}
+
+// ----- categorical -----
+function drawCategorical(col) {
+  const cats = col.categories, cnt = col.counts, n = cnt.reduce((a, b) => a + b, 0);
+  const color = i => SEQ[Math.round(i * (SEQ.length - 1) / Math.max(1, cats.length - 1))];
+  const barChart = (svg, order, withLine) => {
+    svg.innerHTML = "";
+    const H = 260, base = H - 50, top = 14, x0 = M.l, x1 = W - M.r - (withLine ? 40 : 0);
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const vals = order.map(i => cnt[i] / n);
+    const yMax = withLine ? 1 : Math.min(1, Math.ceil(Math.max(...vals) / 0.1) * 0.1);
+    const sy = p => base - p / yMax * (base - top);
+    const g = el("g", { class: "axis" }, svg);
+    const step = yMax <= 0.6 ? 0.1 : 0.25;
+    for (let t = 0; t <= yMax + 1e-9; t += step) {
+      el("line", { x1: x0, x2: x1, y1: sy(t), y2: sy(t), class: "gridline" }, g);
+      text(g, x0 - 6, sy(t) + 4, t.toFixed(2), { "text-anchor": "end" });
+    }
+    text(g, 14, (top + base) / 2, "Relative frequency", { transform: `rotate(-90 14 ${(top + base) / 2})`, "text-anchor": "middle" });
+    const bw = (x1 - x0) / order.length;
+    let cum = 0; const pts = [];
+    order.forEach((i, j) => {
+      const p = cnt[i] / n; cum += p;
+      const r = el("rect", { x: x0 + j * bw + 6, y: sy(p), width: bw - 12, height: base - sy(p), fill: withLine ? C.c2 : color(i), rx: 3 }, svg);
+      hover(r, `${cats[i]}: ${cnt[i]} of ${n} (${fmt2(p)})`);
+      text(svg, x0 + j * bw + bw / 2, sy(p) - 5, fmt2(p), { "text-anchor": "middle", class: "lbl" });
+      text(svg, x0 + j * bw + bw / 2, base + 16, cats[i], { "text-anchor": "middle", class: "lbl" });
+      pts.push([x0 + j * bw + bw / 2, sy(cum), cum]);
+    });
+    el("line", { x1: x0, x2: x1, y1: base, y2: base, stroke: "#9a9a9a" }, svg);
+    if (withLine) {
+      el("polyline", { points: pts.map(p => `${p[0]},${p[1]}`).join(" "), fill: "none", stroke: C.c3, "stroke-width": 2 }, svg);
+      pts.forEach(([x, y, c], j) => { el("circle", { cx: x, cy: y, r: 4, fill: C.c3, stroke: "#fff", "stroke-width": 1.5 }, svg);
+        if (j > 0) text(svg, x - 8, y - 8, fmt2(c), { class: "lbl", fill: C.c3, "text-anchor": "end" }); });
+      text(svg, x1 + 4, top + 4, "CRF line", { class: "lbl", fill: C.c3 });
+    }
+  };
+  barChart(document.getElementById("bar"), cats.map((_, i) => i), false);
+  barChart(document.getElementById("pareto"), cats.map((_, i) => i).sort((a, b) => cnt[b] - cnt[a]), true);
+
+  // pie with direct labels
+  const pie = document.getElementById("pie"); pie.innerHTML = "";
+  const PW = 300, PH = 290;
+  pie.setAttribute("viewBox", `0 0 ${PW} ${PH}`);
+  const cx = PW / 2, cy = PH / 2, R = 78; let a0 = -Math.PI / 2;
+  cats.forEach((c, i) => {
+    const p = cnt[i] / n, a1 = a0 + p * 2 * Math.PI, large = p > 0.5 ? 1 : 0;
+    const d = `M${cx},${cy} L${cx + R * Math.cos(a0)},${cy + R * Math.sin(a0)} A${R},${R} 0 ${large} 1 ${cx + R * Math.cos(a1)},${cy + R * Math.sin(a1)} Z`;
+    const sl = el("path", { d, fill: color(i), stroke: "#fff", "stroke-width": 2 }, pie);
+    hover(sl, `${c}: ${cnt[i]} of ${n} (${fmt2(p)})`);
+    // label outside the slice: name and value on two lines, kept inside the card
+    const am = (a0 + a1) / 2, right = Math.cos(am) >= 0;
+    let lx = cx + (R + 10) * Math.cos(am), ly = cy + (R + 12) * Math.sin(am);
+    lx = right ? Math.min(lx, PW - 4) : Math.max(lx, 4);
+    const t = text(pie, lx, ly - 6, c, { "text-anchor": right ? "start" : "end", class: "lbl" });
+    const t2 = el("tspan", { x: lx, dy: 13 }, t); t2.textContent = fmt2(p);
+    a0 = a1;
+  });
+  // check: shrink the labels if any still runs past the card's edge
+  pie.querySelectorAll("text").forEach(tx => {
+    const b = tx.getBBox();
+    if (b.x < 0 || b.x + b.width > PW) tx.setAttribute("font-size", "9.5px");
+  });
+  document.getElementById("rawcat").textContent = cats.map((c, i) => `${c}: ${cnt[i]}`).join("; ") + ` (total ${n})`;
+}
+
+// ----- wiring -----
+const pick = document.getElementById("pick");
+const og1 = document.createElement("optgroup"); og1.label = "Numerical questions"; pick.appendChild(og1);
+DATA.numerical.forEach(c => { const o = document.createElement("option"); o.value = "n:" + c.id; o.textContent = `${c.label} (${c.units})`; og1.appendChild(o); });
+const og2 = document.createElement("optgroup"); og2.label = "Categorical questions"; pick.appendChild(og2);
+DATA.categorical.forEach(c => { const o = document.createElement("option"); o.value = "c:" + c.id; o.textContent = c.label; og2.appendChild(o); });
+document.getElementById("foot").textContent = `Class data: ${DATA.term}. Each question's answers are shuffled separately, so no row of answers belongs to one student.`;
+
+function render() {
+  const [kind, id] = pick.value.split(":");
+  const num = kind === "n";
+  ["numcol", "numside", "widthctl"].forEach(x => document.getElementById(x).classList.toggle("hidden", !num));
+  ["catcol", "catside"].forEach(x => document.getElementById(x).classList.toggle("hidden", num));
+  if (num) drawNumerical(DATA.numerical.find(c => c.id === id));
+  else drawCategorical(DATA.categorical.find(c => c.id === id));
+}
+pick.addEventListener("change", render);
+document.getElementById("width").addEventListener("input", render);
+render();
+</script>
+</body>
+</html>
