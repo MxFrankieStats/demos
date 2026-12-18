@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Empirical Rule and fences: practice</title>
+<meta name="claude:search" content="An unlimited practice applet for two statistics skills: using the Empirical Rule (68, 95, 99.7) on bell-shaped data, and finding quartiles, the IQR and the 1.5 × IQR outlier fences. Each new problem gives fresh numbers; students type answers, check them, get feedback on common slips, and can open a worked solution drawn as a number line or a box plot. Like a flashcard drill for statistics homework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly classroom lab, calm; unlimited tries, no pressure.
+   IDEA: fresh numbers every time; apply the Empirical Rule or the 1.5 × IQR fences; check; open the worked picture.
+   PICTURE: the worked number line (slices of the bell) or the box plot with its fences drawn in.
+   COLOUR and TYPE: term palette (Winter 2027 mauve to purple, #CE6A85, #985277, #5C374C) on warm paper; teal marks
+            what is asked about and what is unusual, as on the Lecture 7 slides; Fraunces titles, Atkinson Hyperlegible body,
+            STIX Two Text for math (italic variables), as in the slides. Every highlight also carries a word label. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --ok:light-dark(#3f7f7a,#86c7bf);--okbg:light-dark(#e1f0ee,#1f3b39);
+ --no:light-dark(#9b3b57,#f0a3b8);--nobg:light-dark(#f8e6ec,#3a1f29);
+ --plum:light-dark(#5C374C,#d8b6c7);--plumbg:light-dark(#f3ecf0,#33242c);--rose:#CE6A85;--band:light-dark(#f3e1e8,#3d2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em;white-space:nowrap}.m i{font-style:italic}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+button{padding:8px 14px;cursor:pointer}
+:is(button,select,input):focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>The Empirical Rule and outlier fences</h1>
+<p>Practice as many as you like. Each problem gives you fresh numbers. Work it out, check your answers, and open the worked solution whenever you want to see how it's done.</p>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:14px 0 18px}
+.top .lab{font-weight:700;font-size:14px;color:var(--mute);margin-right:6px;display:block;margin-bottom:4px}
+.score{margin:0 0 0 auto;align-self:center;font-size:15px;color:var(--mute)}.score b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.score{margin-left:0}}
+.ctx{font-size:18px;margin:0 0 10px}
+.ask{font-size:18px;font-weight:700;margin:12px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.chips li{font-family:"STIX Two Text",Georgia,serif;font-size:18px;border:1px solid var(--line);border-radius:8px;padding:2px 10px;background:var(--plumbg);font-variant-numeric:tabular-nums}
+.chips li.q{background:var(--band);border:2px solid var(--plum);font-weight:700}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+</style>
+<div class="top">
+ <div><span class="lab" id="mLab">Practice</span><span class="seg" id="mode" role="group" aria-labelledby="mLab">
+  <button data-m="emp" aria-pressed="true">Empirical Rule</button>
+  <button data-m="iqr" aria-pressed="false">IQR and fences</button>
+ </span></div>
+ <div id="lvlWrap" hidden><span class="lab" id="lLab">Quartiles</span><span class="seg" id="lvl" role="group" aria-labelledby="lLab">
+  <button data-l="given" aria-pressed="true">Given</button>
+  <button data-l="find" aria-pressed="false">Find them too</button>
+ </span></div>
+ <button class="go" id="new">New problem</button>
+ <p class="score" id="score" aria-live="polite">Checked: <b>0</b> · All right: <b>0</b></p>
+</div>
+
+<div id="etWrap" style="margin:-6px 0 18px"><span class="lab" id="eLab" style="font-weight:700;font-size:14px;color:var(--mute);display:block;margin-bottom:4px">Problem type</span><span class="seg" id="etype" role="group" aria-labelledby="eLab">
+  <button data-t="mix" aria-pressed="true">Mixed</button>
+  <button data-t="between" aria-pressed="false">Between two values</button>
+  <button data-t="side" aria-pressed="false">Above or below a value</button>
+  <button data-t="middle" aria-pressed="false">Middle 68, 95 or 99.7%</button>
+  <button data-t="usual" aria-pressed="false">Usual range</button>
+ </span></div>
+
+<div class="grid">
+<section class="card" aria-labelledby="pTitle">
+ <h2 id="pTitle">The problem</h2>
+ <p class="ctx" id="ctx"></p>
+ <div id="data"></div>
+ <p class="ask" id="ask"></p>
+</section>
+
+<style>
+form.ans{display:grid;gap:14px}
+.ans label{display:block;font-weight:700;margin-bottom:4px}
+.ans .hint{font-weight:400;font-size:14px;color:var(--mute)}
+.ans input,.ans select{width:min(100%,220px);padding:6px 10px}
+.pair{display:flex;flex-wrap:wrap;gap:10px 18px}.pair>div{flex:1 1 180px}
+.toggles{display:flex;flex-wrap:wrap;gap:6px}
+.toggles button{min-width:52px;font-family:"STIX Two Text",Georgia,serif;font-size:18px;font-variant-numeric:tabular-nums}
+.toggles button[aria-pressed=true]{background:var(--okbg);border-color:var(--ok);font-weight:700}
+.toggles button[aria-pressed=true]::after{content:" ✓"}
+.fb{margin:6px 0 0;padding:6px 10px;border-radius:8px;font-size:15px;max-width:60ch}
+.fb:empty{display:none}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}
+.fb.no{background:var(--nobg);border-left:4px solid var(--no)}
+</style>
+<section class="card" aria-labelledby="aTitle">
+ <h2 id="aTitle">Your answers</h2>
+ <form class="ans" id="ans" autocomplete="off">
+  <div id="fields"></div>
+  <div class="row2"><button class="go" type="submit">Check my answers</button><button type="button" id="show" aria-expanded="false">Show the worked solution</button><button type="button" id="copy" hidden>Copy data for Sheets</button><span class="mute" id="copied" aria-live="polite"></span></div>
+ </form>
+</section>
+</div>
+
+<style>
+.steps{margin-top:18px}
+.steps ol{margin:12px 0 0;padding-left:1.3em}.steps li{margin:0 0 12px;max-width:80ch}
+svg.pic{display:block;width:100%;height:auto;margin:6px 0 4px;font-family:"STIX Two Text",Georgia,serif}
+svg.pic .w{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+</style>
+<section class="card steps" id="steps" hidden aria-labelledby="sTitle">
+ <h2 id="sTitle">Worked solution</h2>
+ <p class="mute" id="sNote"></p>
+ <svg class="pic" id="pic" role="img" aria-labelledby="picDesc"><desc id="picDesc"></desc></svg>
+ <ol id="slist"></ol>
+</section>
+
+<p class="mute" style="margin-top:18px">Every data set is made up at random for practice. Methods follow OpenStax <i>Introductory Statistics 2e</i>: the Empirical Rule in <a href="https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution">section 6.1</a>, quartiles and the 1.5 × IQR rule in <a href="https://openstax.org/books/introductory-statistics-2e/pages/2-3-measures-of-the-location-of-the-data">section 2.3</a>. Quartiles use the book's by-hand method: the median of each half.</p>
+</main>
+
+<script>
+{
+/*DATA: contexts. Empirical: roughly bell-shaped measurements. Fences: small data sets of whole numbers.*/
+const EMP_CTX=[
+ {who:"adult women in a health survey",what:"heights",unit:"inches",mean:[63.5,65.5],sd:[2.5,3.2],dp:1},
+ {who:"newborns at a hospital",what:"birth weights",unit:"grams",mean:[3300,3500],sd:[450,550],dp:0,step:10},
+ {who:"adults at a health fair",what:"resting heart rates",unit:"beats per minute",mean:[68,74],sd:[7,10],dp:0},
+ {who:"students in a statistics class",what:"exam scores",unit:"points",mean:[70,78],sd:[7,10],dp:0},
+ {who:"students who took the Math Anxiety Scale",what:"total scores",unit:"points",mean:[25,28],sd:[6,7.5],dp:2},
+ {who:"Gentoo penguins at Palmer Station",what:"body masses",unit:"grams",mean:[4950,5150],sd:[460,540],dp:0,step:10},
+ {who:"drivers in a lab study",what:"reaction times",unit:"milliseconds",mean:[240,270],sd:[25,40],dp:0},
+ {who:"coffee drinks from one café",what:"serving temperatures",unit:"°F",mean:[155,165],sd:[4,7],dp:1}
+];
+const IQR_CTX=[
+ {who:"students",what:"how many minutes they spent on last night's homework",c:[40,70],s:[10,16],lo:0},
+ {who:"students",what:"how many hours they work at a job each week",c:[15,25],s:[4,7],lo:0},
+ {who:"students",what:"how long their commute to campus takes, in minutes",c:[18,30],s:[5,9],lo:1},
+ {who:"used statistics textbooks",what:"",verb:"were priced at a campus sale, in dollars",c:[40,70],s:[8,14],lo:5},
+ {who:"adults",what:"",verb:"had their resting heart rate measured, in beats per minute",c:[66,74],s:[5,8],lo:40},
+ {who:"students",what:"for their score on a 50-point quiz",c:[34,40],s:[4,6],lo:0,hi:50},
+ {who:"apartment listings",what:"",verb:"were checked for monthly rent, in tens of dollars",c:[120,150],s:[10,18],lo:50},
+ {who:"students",what:"how many text messages they sent yesterday",c:[35,60],s:[9,15],lo:0}
+];
+/*ENDDATA*/
+
+/*CORE: pure arithmetic, testable outside the page*/
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(x,dp)=>Math.round(x*10**dp)/10**dp;
+const fmt=(x,dp)=>(dp==null?String(+(+x).toFixed(4)):(+x).toFixed(dp)).replace("-","−");
+const SL=[0.15,2.35,13.5,34,34,13.5,2.35,0.15]; // slices: below −3, −3 to −2, ..., above 3
+const BIG={1:68,2:95,3:99.7};
+// percent between k=a and k=b (a<b, each in −4..4 where ±4 means beyond the line)
+function pctBetween(a,b){let s=0;for(let i=0;i<8;i++){const lo=i===0?-4:i-4,hi=i===7?4:i-3;if(lo>=a&&hi<=b)s+=SL[i]}return Math.round(s*100)/100}
+function makeEmp(t){
+ const c=pick(EMP_CTX),st=c.step||1;
+ const m=c.dp?rnd(c.mean[0]+Math.random()*(c.mean[1]-c.mean[0]),c.dp):st*Math.round(ri(c.mean[0],c.mean[1])/st);
+ const s=c.dp?rnd(c.sd[0]+Math.random()*(c.sd[1]-c.sd[0]),c.dp):st*Math.max(1,Math.round(ri(c.sd[0],c.sd[1])/st));
+ const pts=[-3,-2,-1,0,1,2,3].map(k=>rnd(m+k*s,c.dp));
+ const r=Math.random(),T=t&&t!=="mix"?t:r<0.45?"between":r<0.75?"side":"middle";let q;
+ if(T==="between"){let a,b;do{a=ri(-3,2);b=ri(a+1,3)}while(a===-b&&Math.random()<0.6);q={type:"between",a,b,ans:pctBetween(a,b)}}
+ else if(T==="side"){const k=ri(-3,3),dir=pick(["above","below"]);q={type:dir,k,ans:dir==="above"?pctBetween(k,4):pctBetween(-4,k)}}
+ else{const k=T==="usual"?2:ri(1,3);q={type:"middle",k,lo:pts[3-k],hi:pts[3+k]};
+  if(k===2&&t!=="middle"){const out=Math.random()<0.5,side=pick([-1,1]);const z=out?side*(2+0.2+Math.random()*0.7):side*(0.3+Math.random()*1.5);q.v=rnd(m+z*s,c.dp);q.unusual=q.v<pts[1]||q.v>pts[5]}}
+ return{kind:"emp",ctx:c,m,s,pts,dp:c.dp,q};
+}
+function empSlip(p,v){
+ const q=p.q,near=t=>Math.abs(v-t)<=0.051;
+ if(q.type==="between"){
+  const K=Math.max(Math.abs(q.a),Math.abs(q.b));
+  if(q.a!==-q.b&&near(BIG[K]))return`That's the percent for the whole stretch from x̄ − ${K>1?K:""}s to x̄ + ${K>1?K:""}s. This interval isn't centered on x̄: add only the slices between the two values.`;
+  if(near(100-q.ans))return"That's everything outside the interval. The question asks for the part between the two values.";
+  return"Not quite. Find how many standard deviations each value is from x̄, then add up the slices between them.";
+ }
+ if(q.type==="above"||q.type==="below"){
+  const K=Math.abs(q.k);
+  if(near(100-q.ans))return`That's the other side. The question asks for ${q.type} the value.`;
+  if(K&&near(BIG[K]))return`That's the middle part, from x̄ − ${K>1?K:""}s to x̄ + ${K>1?K:""}s. The question asks for one side only.`;
+  if(K&&near(100-BIG[K]))return`That counts both tails. Only one side is asked about: there it's half of ${fmt(100-BIG[K])}%.`;
+  return"Not quite. Find how many standard deviations the value is from x̄, then add every slice on the side the question asks about.";
+ }
+ return"";
+}
+// quartiles: Sheets QUARTILE (inclusive, linear) and OpenStax median-of-halves
+const med=a=>{const n=a.length,h=n>>1;return n%2?a[h]:(a[h-1]+a[h])/2};
+function qSheets(a,q){const p=(a.length-1)*q,i=Math.floor(p),f=p-i;return i+1<a.length?a[i]+f*(a[i+1]-a[i]):a[i]}
+function qBook(a){const n=a.length,h=n>>1;return[med(a.slice(0,h)),med(a.slice(n%2?h+1:h))]}
+function fenceSet(a,q1,q3){const iqr=q3-q1,lo=q1-1.5*iqr,hi=q3+1.5*iqr;return{iqr,lo,hi,out:[...new Set(a.filter(x=>x<lo||x>hi))]}}
+function gauss(){let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function makeIqr(){
+ for(;;){
+  const c=pick(IQR_CTX),n=ri(11,19),ce=ri(c.c[0],c.c[1]),sd=ri(c.s[0],c.s[1]),skew=Math.random()<0.4;
+  let a=Array.from({length:n},()=>Math.round(ce+sd*(skew?Math.abs(gauss())*1.1-0.5:gauss())));
+  const sa=[...a].sort((x,y)=>x-y),qb=qBook(sa),fs=fenceSet(sa,qb[0],qb[1]);
+  const r=Math.random();
+  if(r<0.45)a.push(Math.ceil(fs.hi)+ri(1,sd));
+  else if(r<0.6)a.push(Math.floor(fs.lo)-ri(1,sd));
+  else if(r<0.72){a.push(Math.ceil(fs.hi)+ri(1,sd));a.push(Math.floor(fs.lo)-ri(1,Math.max(1,sd>>1)))}
+  if(a.some(x=>x<c.lo||(c.hi!=null&&x>c.hi)))continue;
+  a.sort((x,y)=>x-y);
+  const S=[qSheets(a,.25),qSheets(a,.75)],B=qBook(a);
+  if(B[1]-B[0]<2)continue;
+  const fS=fenceSet(a,S[0],S[1]),fB=fenceSet(a,B[0],B[1]);
+  return{kind:"iqr",ctx:c,data:a,shuffled:[...a].sort(()=>Math.random()-0.5),med:med(a),S,B,fS,fB};
+ }
+}
+const close=(a,b,t=0.011)=>Math.abs(a-b)<=t;
+function iqrSlip(p,which,v,Q){ // Q: the quartiles in use [q1,q3]
+ const iqr=Q[1]-Q[0],a=p.data;
+ if(which==="iqr"){
+  if(close(v,-iqr))return"Subtract the other way: IQR = Q₃ − Q₁, which is never negative.";
+  if(close(v,a[a.length-1]-a[0]))return"That's the range (max − min). The IQR uses the quartiles: Q₃ − Q₁.";
+  return"Not quite. IQR = Q₃ − Q₁.";
+ }
+ const lowF=which==="lo",base=lowF?Q[0]:Q[1],sg=lowF?-1:1;
+ if(close(v,base+sg*iqr))return"Multiply the IQR by 1.5 before you "+(lowF?"subtract it.":"add it.");
+ if(close(v,base+sg*1.5))return"Multiply 1.5 by the IQR, not just 1.5 on its own.";
+ if(close(v,base-sg*1.5*iqr))return lowF?"For the lower fence, subtract from Q₁.":"For the upper fence, add to Q₃.";
+ if(close(v,(lowF?Q[1]:Q[0])+sg*1.5*iqr))return lowF?"Start the lower fence from Q₁, not Q₃.":"Start the upper fence from Q₃, not Q₁.";
+ if(close(v,p.med+sg*1.5*iqr))return"Start from the quartile, not the median.";
+ return lowF?"Not quite. Lower fence = Q₁ − 1.5 × IQR.":"Not quite. Upper fence = Q₃ + 1.5 × IQR.";
+}
+/*ENDCORE*/
+if(typeof document==="undefined"){globalThis.PP={makeEmp,makeIqr,pctBetween,empSlip,qSheets,qBook,fenceSet,iqrSlip,SL};}
+else{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const XB='<i>x̄</i>';
+const M=s=>`<span class="m">${s}</span>`;
+let mode="emp",etype="mix",lvl="given",prob=null,score={checked:0,right:0},shown=false,picked=new Set();
+const num=s=>{const t=String(s).trim().replace(/[,%\s]/g,"").replace("−","-");return t===""||isNaN(+t)?null:+t};
+function fb(id,ok,html){const e=$(id);e.className="fb "+(ok?"ok":"no");e.innerHTML=html}
+const field=(id,label,hint)=>`<div><label for="${id}">${label}${hint?` <span class="hint">${hint}</span>`:""}</label><input id="${id}" inputmode="decimal"><p class="fb" id="fb_${id}" aria-live="polite"></p></div>`;
+const dpOf=p=>p.dp;
+const a_odd=p=>p.data.length%2===1;
+const qIdx=n=>{const h=n>>1,o=h%2?[h>>1]:[h/2-1,h/2],s=n%2?h+1:h;return new Set([...o,...o.map(i=>i+s)])};
+
+function render(){
+ const p=prob;picked=new Set();$("copied").textContent="";
+ shown=false;$("steps").hidden=true;$("show").setAttribute("aria-expanded","false");$("show").textContent="Show the worked solution";
+ if(p.kind==="emp"){
+  const c=p.ctx,q=p.q;
+  $("ctx").innerHTML=`For ${esc(c.who)}, ${esc(c.what)} are roughly bell-shaped, with mean ${M(XB+" = "+fmt(p.m,p.dp))} and standard deviation ${M("<i>s</i> = "+fmt(p.s,p.dp))} ${esc(c.unit)}.`;
+  $("data").innerHTML="";$("copy").hidden=true;
+  const v=k=>M(fmt(p.pts[k+3],p.dp));
+  if(q.type==="between"){$("ask").innerHTML=`About what percent fall between ${v(q.a)} and ${v(q.b)} ${esc(c.unit)}?`;$("fields").innerHTML=field("pct","Percent","(for example 81.5)")}
+  else if(q.type!=="middle"){$("ask").innerHTML=`About what percent are ${q.type} ${v(q.k)} ${esc(c.unit)}?`;$("fields").innerHTML=field("pct","Percent","(for example 2.5)")}
+  else{
+   const P=BIG[q.k];
+   $("ask").innerHTML=q.k===2?`Find the usual range: the values that hold the middle 95%.${q.v!=null?` Then: is a value of ${M(fmt(q.v,p.dp))} unusual?`:""}`:`About ${P}% fall between which two values?`;
+   $("fields").innerHTML=`<div class="pair">${field("lo","Lower value","")}${field("hi","Upper value","")}</div>`+(q.v!=null?`<div><label for="unu">Is ${fmt(q.v,p.dp)} unusual?</label><select id="unu"><option value="">Choose</option><option value="yes">Yes, it's outside the usual range</option><option value="no">No, it's inside the usual range</option></select><p class="fb" id="fb_unu" aria-live="polite"></p></div>`:"");
+  }
+ }else{
+  const c=p.ctx,n=p.data.length;
+  $("ctx").innerHTML=c.verb?`${n} ${esc(c.who)} ${esc(c.verb)}.`:`${n} ${esc(c.who)} were asked ${esc(c.what)}.`;
+  $("copy").hidden=false;
+  $("data").innerHTML=lvl==="given"
+   ?`<p>The data, in order:</p><ul class="chips">${(qs=>p.data.map((x,i)=>`<li${qs.has(i)?' class="q"':""}>${x}</li>`).join(""))(qIdx(p.data.length))}</ul><p style="margin-top:10px">${M("<i>Q</i>₁ = "+fmt(p.B[0]))} and ${M("<i>Q</i>₃ = "+fmt(p.B[1]))}.</p>`
+   :`<p>The data, in order:</p><ul class="chips">${p.data.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  $("ask").innerHTML=`Find the IQR and the fences. Which values are outliers?`;
+  const uniq=[...new Set(p.data)];
+  $("fields").innerHTML=(lvl==="find"?`<div class="pair">${field("q1",'<span class="m"><i>Q</i>₁</span>',"")}${field("q3",'<span class="m"><i>Q</i>₃</span>',"")}</div>`:"")+
+   field("iqr","IQR","")+`<div class="pair">${field("lf","Lower fence","")}${field("uf","Upper fence","")}</div>`+
+   `<div><span class="lab" style="font-weight:700;display:block;margin-bottom:4px" id="oLab">Outliers <span class="hint">(tap every value outside the fences; tap none if there are none)</span></span><div class="toggles" id="outs" role="group" aria-labelledby="oLab">${uniq.map(x=>`<button type="button" data-v="${x}" aria-pressed="false">${x}</button>`).join("")}</div><p class="fb" id="fb_outs" aria-live="polite"></p></div>`;
+  $("outs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const v=+b.dataset.v;picked.has(v)?picked.delete(v):picked.add(v);b.setAttribute("aria-pressed",picked.has(v));save()});
+ }
+}
+
+function check(e){
+ e.preventDefault();const p=prob;let ok=true;
+ if(p.kind==="emp"){
+  const q=p.q;
+  if(q.type!=="middle"){
+   const v=num($("pct").value);
+   if(v===null){fb("fb_pct",false,"Type a percent.");ok=false}
+   else if(Math.abs(v-q.ans)<=0.051)fb("fb_pct",true,`<b>Right.</b> About ${fmt(q.ans)}%.`);
+   else{fb("fb_pct",false,esc(empSlip(p,v)).replace(/x̄/g,XB));ok=false}
+  }else{
+   const tol=p.dp?0.5*10**-p.dp+1e-9:0.5;
+   for(const [id,t,k] of [["lo",q.lo,-q.k],["hi",q.hi,q.k]]){
+    const v=num($(id).value);
+    if(v===null){fb("fb_"+id,false,"Type a number.");ok=false;continue}
+    if(Math.abs(v-t)<=tol){fb("fb_"+id,true,`<b>Right.</b> ${M(XB+(k<0?" − ":" + ")+(Math.abs(k)>1?Math.abs(k):"")+"<i>s</i> = "+fmt(t,p.dp))}.`);continue}
+    ok=false;
+    const kk=[1,2,3].find(j=>Math.abs(v-p.pts[3+Math.sign(k)*j])<=tol);
+    if(kk)fb("fb_"+id,false,`That's ${M(XB+(k<0?" − ":" + ")+(kk>1?kk:"")+"<i>s</i>")}, which marks the middle ${BIG[kk]}%. For the middle ${BIG[q.k]}% go out ${q.k} standard deviation${q.k>1?"s":""}.`);
+    else if(Math.abs(v-(p.m+k))<=tol)fb("fb_"+id,false,`Multiply first: ${q.k} × <i>s</i> = ${fmt(q.k*p.s,p.dp)}, then ${k<0?"subtract it from":"add it to"} ${XB}.`);
+    else fb("fb_"+id,false,`Not quite. ${k<0?"Lower":"Upper"} value = ${M(XB+(k<0?" − ":" + ")+(q.k>1?q.k:"")+"<i>s</i>")}.`);
+   }
+   if(q.v!=null){const u=$("unu").value;
+    if(!u){fb("fb_unu",false,"Choose yes or no.");ok=false}
+    else if((u==="yes")===q.unusual)fb("fb_unu",true,`<b>Right.</b> ${fmt(q.v,p.dp)} is ${q.unusual?"outside":"inside"} the usual range.`);
+    else{fb("fb_unu",false,`Compare ${fmt(q.v,p.dp)} with the two ends of the usual range: unusual means below the lower end or above the upper end.`);ok=false}}
+  }
+ }else{
+  // which quartiles is the student using?
+  let Q=p.B,F=p.fB;
+  if(lvl==="find"){
+   const q1=num($("q1").value),q3=num($("q3").value);
+   const okS=[q1,q3].map((v,i)=>v!==null&&close(v,p.S[i])),okB=[q1,q3].map((v,i)=>v!==null&&close(v,p.B[i]));
+   [["q1",0],["q3",1]].forEach(([id,i])=>{const v=i?q3:q1;
+    if(v===null){fb("fb_"+id,false,"Type a number.");ok=false}
+    else if(okB[i])fb("fb_"+id,true,`<b>Right.</b> ${M("<i>Q</i>"+(i?"₃":"₁")+" = "+fmt(v))}.`);
+    else if(okS[i]){ok=false;fb("fb_"+id,false,`That's what Google Sheets' QUARTILE gives. By hand, ${i?"Q₃ is the median of the upper half":"Q₁ is the median of the lower half"}${a_odd(p)?" (leave the median itself out of both halves)":""}.`)}
+    else{ok=false;fb("fb_"+id,false,close(v,p.med)?"That's the median of all the data. Q₁ is the median of the lower half; Q₃ of the upper half.":`Not quite. ${i?"Q₃ is the median of the upper half":"Q₁ is the median of the lower half"}${a_odd(p)?" (leave the median itself out of both halves)":""}.`)}
+   });
+  }
+  for(const [id,t,w] of [["iqr",F.iqr,"iqr"],["lf",F.lo,"lo"],["uf",F.hi,"hi"]]){
+   const v=num($(id).value);
+   if(v===null){fb("fb_"+id,false,"Type a number.");ok=false}
+   else if(close(v,t))fb("fb_"+id,true,`<b>Right.</b> ${fmt(t)}.`);
+   else{fb("fb_"+id,false,esc(iqrSlip(p,w,v,Q)));ok=false}
+  }
+  const want=new Set(F.out),inside=[...picked].filter(x=>!want.has(x)),missed=[...want].filter(x=>!picked.has(x));
+  if(!inside.length&&!missed.length)fb("fb_outs",true,`<b>Right.</b> ${want.size?"Outliers: "+[...want].sort((a,b)=>a-b).join(", ")+".":"No value is outside the fences."}`);
+  else{ok=false;const onF=inside.filter(x=>close(x,F.lo)||close(x,F.hi));
+   fb("fb_outs",false,(inside.length?`${inside.sort((a,b)=>a-b).join(", ")} ${inside.length>1?"are":"is"} inside the fences${onF.length?" (a value right on a fence counts as inside)":""}. `:"")+(missed.length?`${missed.length>1?"Some values are":"A value is"} still outside the fences: check below ${fmt(F.lo)} and above ${fmt(F.hi)}.`:""))}
+ }
+ score.checked++;if(ok)score.right++;
+ $("score").innerHTML=`Checked: <b>${score.checked}</b> · All right: <b>${score.right}</b>`;save();
+}
+
+/* worked pictures, drawn at the card's width */
+const svg=$("pic");let lastW=0;
+function draw(){if(!shown)return;const W=Math.max(320,Math.round(svg.clientWidth||600));lastW=W;prob.kind==="emp"?drawLine(W):drawBox(W)}
+new ResizeObserver(()=>{if(shown&&Math.abs((svg.clientWidth||0)-lastW)>4)draw()}).observe(svg);
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function drawLine(W){
+ const p=prob,q=p.q,H=150,L=34,R=W-34,X=k=>L+(k+3.6)*(R-L)/7.2,y=78;
+ const ink=css("--ink"),ok=css("--ok"),okbg=css("--okbg"),mute=css("--mute");
+ let a,b;if(q.type==="between"){a=q.a;b=q.b}else if(q.type==="above"){a=q.k;b=3.6}else if(q.type==="below"){a=-3.6;b=q.k}else{a=-q.k;b=q.k}
+ const lab=k=>k===0?"x̄":`x̄ ${k<0?"−":"+"} ${Math.abs(k)===1?"":Math.abs(k)}s`;
+ let h=`<rect x="${X(a)}" y="${y-44}" width="${X(b)-X(a)}" height="58" fill="${okbg}"/><text class="w" x="${(X(a)+X(b))/2}" y="${y-48}" text-anchor="middle" font-size="13" font-weight="700" fill="${ok}">asked about</text>`;
+ h+=`<line x1="${L-20}" x2="${R+20}" y1="${y}" y2="${y}" stroke="${ink}" stroke-width="2"/>`;
+ [-3,-2,-1,0,1,2,3].forEach(k=>{h+=`<line x1="${X(k)}" x2="${X(k)}" y1="${y-7}" y2="${y+7}" stroke="${ink}" stroke-width="2"/><text x="${X(k)}" y="${y+26}" text-anchor="middle" font-size="15" fill="${ink}">${fmt(p.pts[k+3],p.dp)}</text><text x="${X(k)}" y="${y+46}" text-anchor="middle" font-size="15" font-style="italic" fill="${mute}">${lab(k)}</text>`});
+ const mids=[-3.45,-2.5,-1.5,-0.5,0.5,1.5,2.5,3.45];
+ SL.forEach((s,i)=>{h+=`<text x="${X(mids[i])}" y="${y-14}" text-anchor="middle" font-size="${W<520?12:14}" fill="${ink}">${fmt(s)}%</text>`});
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=`<desc id="picDesc">Number line from x-bar minus 3 s to x-bar plus 3 s with the slice percents 0.15, 2.35, 13.5, 34, 34, 13.5, 2.35, 0.15; the part the question asks about is shaded.</desc>`+h;
+}
+function drawBox(W){
+ const p=prob,usingBook=true,Q=usingBook?p.B:p.S,F=usingBook?p.fB:p.fS,a=p.data;
+ const ink=css("--ink"),ok=css("--ok"),plum=css("--plum"),band=css("--band"),mute=css("--mute");
+ const lo=Math.min(a[0],F.lo),hi=Math.max(a[a.length-1],F.hi),pad=(hi-lo)*0.06||1,L=30,R=W-30,X=v=>L+(v-lo+pad)*(R-L)/(hi-lo+2*pad),H=W<640?250:190,y=95;
+ const inside=a.filter(x=>x>=F.lo&&x<=F.hi),wl=Math.min(...inside),wh=Math.max(...inside);
+ let h="";
+ const anc=x=>x>W-90?"end":x<90?"start":"middle",cx=x=>Math.min(W-4,Math.max(4,x));
+ for(const [v,t,j] of [[F.lo,"lower fence",0],[F.hi,"upper fence",1]])h+=`<line x1="${X(v)}" x2="${X(v)}" y1="38" y2="${y+40}" stroke="${mute}" stroke-dasharray="5 5" stroke-width="1.5"/><text class="w" x="${cx(X(v))}" y="${W<640?14+j*16:28}" text-anchor="${anc(X(v))}" font-size="13" fill="${mute}">${t} ${fmt(v)}</text>`;
+ h+=`<line x1="${X(wl)}" x2="${X(Q[0])}" y1="${y}" y2="${y}" stroke="${plum}" stroke-width="2.5"/><line x1="${X(Q[1])}" x2="${X(wh)}" y1="${y}" y2="${y}" stroke="${plum}" stroke-width="2.5"/>`;
+ [wl,wh].forEach(v=>h+=`<line x1="${X(v)}" x2="${X(v)}" y1="${y-12}" y2="${y+12}" stroke="${plum}" stroke-width="2.5"/>`);
+ h+=`<rect x="${X(Q[0])}" y="${y-22}" width="${X(Q[1])-X(Q[0])}" height="44" fill="${band}" stroke="${plum}" stroke-width="2.5"/><line x1="${X(p.med)}" x2="${X(p.med)}" y1="${y-22}" y2="${y+22}" stroke="${plum}" stroke-width="4"/>`;
+ F.out.forEach(v=>h+=`<circle cx="${X(v)}" cy="${y}" r="7" fill="${ok}"/><text x="${X(v)}" y="${y-14}" text-anchor="middle" font-size="15" font-weight="700" fill="${ok}">${v}</text>`);
+ h+=`<line x1="${L}" x2="${R}" y1="${y+48}" y2="${y+48}" stroke="${ink}" stroke-width="1.5"/>`;
+ const marks=[[wl,"whisker"],[Q[0],"Q₁"],[p.med,"median"],[Q[1],"Q₃"],[wh,"whisker"]];
+ const rows=W<640?5:2;marks.forEach(([v,t],i)=>h+=`<text x="${cx(X(v))}" y="${y+68+(i%rows)*17}" text-anchor="${anc(X(v))}" font-size="14" fill="${ink}">${t==="Q₁"||t==="Q₃"?`<tspan font-style="italic">Q</tspan>${t.slice(1)}`:`<tspan class="w" font-size="12">${t}</tspan>`} ${fmt(v)}</text>`);
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=`<desc id="picDesc">Box plot from Q1 ${fmt(Q[0])} to Q3 ${fmt(Q[1])} with median ${fmt(p.med)}; whiskers reach ${wl} and ${wh}, the furthest values inside the fences; dashed fences at ${fmt(F.lo)} and ${fmt(F.hi)}; outliers drawn as dots: ${F.out.length?F.out.join(", "):"none"}.</desc>`+h;
+}
+
+function renderSteps(){
+ const p=prob;
+ if(p.kind==="emp"){
+  const q=p.q,c=p.ctx,d=p.dp,k2=k=>fmt(p.pts[k+3],d);
+  $("sNote").textContent="Each tick is one standard deviation. The numbers above the line are the slices of a bell-shaped distribution.";
+  const steps=[`<li><b>Mark the ticks.</b> Start at ${M(XB+" = "+fmt(p.m,d))} and step by ${M("<i>s</i> = "+fmt(p.s,d))} each way: ${[-3,-2,-1,0,1,2,3].map(k2).join(", ")}.</li>`];
+  if(q.type==="between"){const parts=SL.filter((_,i)=>{const lo=i===0?-4:i-4,hi=i===7?4:i-3;return lo>=q.a&&hi<=q.b});
+   steps.push(`<li><b>Locate the values.</b> ${k2(q.a)} is ${M(XB+(q.a<0?" − ":q.a?" + ":"")+(q.a?(Math.abs(q.a)>1?Math.abs(q.a):"")+"<i>s</i>":""))} and ${k2(q.b)} is ${M(XB+(q.b<0?" − ":q.b?" + ":"")+(q.b?(Math.abs(q.b)>1?Math.abs(q.b):"")+"<i>s</i>":""))}.</li><li><b>Add the slices between them.</b> ${M(parts.map(x=>fmt(x)).join(" + ")+" = "+fmt(q.ans))}, so about <b>${fmt(q.ans)}%</b>.</li>`)}
+  else if(q.type!=="middle"){const up=q.type==="above",idx=SL.map((s,i)=>i).filter(i=>{const lo=i===0?-4:i-4,hi=i===7?4:i-3;return up?lo>=q.k:hi<=q.k});
+   steps.push(`<li><b>Locate the value.</b> ${k2(q.k)} is ${q.k?M(XB+(q.k<0?" − ":" + ")+(Math.abs(q.k)>1?Math.abs(q.k):"")+"<i>s</i>"):M(XB)}.</li><li><b>Add every slice ${up?"to the right":"to the left"}.</b> ${M(idx.map(i=>fmt(SL[i])).join(" + ")+" = "+fmt(q.ans))}, so about <b>${fmt(q.ans)}%</b>.${q.k===0?" Half the data sits on each side of the mean.":""}</li>`)}
+  else{steps.push(`<li><b>Go out ${q.k} standard deviation${q.k>1?"s":""} each way.</b> ${M(XB+" − "+(q.k>1?q.k:"")+"<i>s</i> = "+fmt(p.m,d)+" − "+(q.k>1?q.k+" × ":"")+fmt(p.s,d)+" = "+fmt(q.lo,d))} and ${M(XB+" + "+(q.k>1?q.k:"")+"<i>s</i> = "+fmt(q.hi,d))}. About ${BIG[q.k]}% fall between <b>${fmt(q.lo,d)}</b> and <b>${fmt(q.hi,d)}</b>.</li>`);
+   if(q.v!=null)steps.push(`<li><b>Usual or unusual?</b> ${fmt(q.v,d)} is ${q.unusual?"<b>outside</b>":"<b>inside</b>"} the usual range, so it is ${q.unusual?"<b>unusual</b>":"<b>not unusual</b>"}. About 5% of bell-shaped data is unusual by design: unusual is not wrong.</li>`)}
+  $("slist").innerHTML=steps.join("");
+ }else{
+  const usingBook=true,Q=usingBook?p.B:p.S,F=usingBook?p.fB:p.fS,a=p.data,n=a.length;
+  const h=n>>1,lowH=a.slice(0,h),upH=a.slice(n%2?h+1:h);
+  $("sNote").textContent="The box runs from Q₁ to Q₃. The whiskers stop at the furthest values still inside the fences, and anything beyond a fence is drawn as a dot.";
+  const st=[];
+  st.push(`<li><b>Sort.</b> ${a.join(", ")} (${M("<i>n</i> = "+n)}). The median is ${fmt(p.med)}.</li>`);
+  st.push(`<li><b>Quartiles.</b> Split the sorted data at the median${n%2?", leaving the median itself out of both halves":""}. Lower half: ${lowH.join(", ")}, so ${M("<i>Q</i>₁ = "+fmt(Q[0]))}. Upper half: ${upH.join(", ")}, so ${M("<i>Q</i>₃ = "+fmt(Q[1]))}.</li>`);
+  st.push(`<li><b>IQR.</b> ${M("IQR = <i>Q</i>₃ − <i>Q</i>₁ = "+fmt(Q[1])+" − "+fmt(Q[0])+" = "+fmt(F.iqr))}.</li>`);
+  st.push(`<li><b>Fences.</b> ${M("1.5 × "+fmt(F.iqr)+" = "+fmt(1.5*F.iqr))}. Lower fence ${M("= "+fmt(Q[0])+" − "+fmt(1.5*F.iqr)+" = "+fmt(F.lo))}; upper fence ${M("= "+fmt(Q[1])+" + "+fmt(1.5*F.iqr)+" = "+fmt(F.hi))}.</li>`);
+  st.push(`<li><b>Flag.</b> ${F.out.length?`Outside the fences: <b>${F.out.join(", ")}</b>. These are flagged, not deleted: investigate each one, then decide.`:"No value falls outside the fences, so nothing is flagged."}</li>`);
+  $("slist").innerHTML=st.join("");
+ }
+}
+
+function newProblem(){prob=mode==="emp"?makeEmp(etype):makeIqr();delete $("sNote").dataset.book;render();save()}
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;mode=b.dataset.m;
+ [...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x===b));$("lvlWrap").hidden=mode!=="iqr";$("etWrap").hidden=mode!=="emp";newProblem()});
+$("etype").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;etype=b.dataset.t;
+ [...$("etype").children].forEach(x=>x.setAttribute("aria-pressed",x===b));newProblem()});
+$("lvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;lvl=b.dataset.l;
+ [...$("lvl").children].forEach(x=>x.setAttribute("aria-pressed",x===b));newProblem()});
+$("new").addEventListener("click",newProblem);
+$("ans").addEventListener("submit",check);
+$("show").addEventListener("click",()=>{shown=!shown;$("steps").hidden=!shown;
+ $("show").setAttribute("aria-expanded",shown);$("show").textContent=shown?"Hide the worked solution":"Show the worked solution";
+ if(shown){renderSteps();draw();$("steps").scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}});
+$("copy").addEventListener("click",async()=>{
+ const p=prob,list=p.data;
+ try{await navigator.clipboard.writeText(["Data",...list].join("\n"));$("copied").textContent="Copied. Paste into cell A1 of a Google Sheet."}
+ catch(err){$("copied").textContent="Your browser blocked copying. Select the numbers and copy them instead."}
+});
+$("ans").addEventListener("input",save);
+/* keep the problem and typed answers through a page refresh */
+function save(){}
+const hot=window.claude?.hot;
+function snapshot(){return{mode,etype,lvl,prob,score,picked:[...picked],vals:[...document.querySelectorAll("#fields input,#fields select")].map(e=>[e.id,e.value])}}
+function boot(d){
+ if(d&&d.prob){mode=d.mode;lvl=d.lvl;prob=d.prob;score=d.score||score;
+  [...$("mode").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode));[...$("lvl").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.l===lvl));
+  etype=d.etype||"mix";[...$("etype").children].forEach(x=>x.setAttribute("aria-pressed",x.dataset.t===etype));
+  $("lvlWrap").hidden=mode!=="iqr";$("etWrap").hidden=mode!=="emp";render();(d.vals||[]).forEach(([id,v])=>{const e=$(id);if(e)e.value=v});
+  (d.picked||[]).forEach(v=>{picked.add(v);const b=document.querySelector(`#outs button[data-v="${v}"]`);if(b)b.setAttribute("aria-pressed","true")});
+  $("score").innerHTML=`Checked: <b>${score.checked}</b> · All right: <b>${score.right}</b>`}
+ else newProblem();
+}
+hot?.snapshot?.(snapshot);
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+}
+</script>
+</body>
+</html>
