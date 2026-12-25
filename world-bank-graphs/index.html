@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Bank graphs</title>
+<meta name="claude:search" content="A graph maker for World Bank indicator files. Students open the CSV they downloaded, choose a country from a menu and a range of years, and see a line graph over time and side-by-side box plots of the same four rows: low income, middle income, high income and their country. Outliers are dots labeled by year. Each picture can be copied into a report.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+/* Same look as the other class demos: term palette (Winter 2027 mauve to purple), teal for the chosen country. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --teal:light-dark(#3f7f7a,#86c7bf);--plumbg:light-dark(#f3ecf0,#33242c);--warn:light-dark(#a3324f,#f09ab2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px);max-width:1100px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 8px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}a{color:var(--teal)}
+button,select{font:inherit;min-height:44px;padding:8px 13px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,.drop:focus-within{outline:3px solid var(--teal);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>World Bank graphs</h1>
+<p>Open the spreadsheet you downloaded, and pick your country. You get two graphs of the same data: a line graph and box plots. Your job is to say what they show. The means, standard deviations and z-scores are yours to find in Google Sheets, and so are your country's quartiles and fences.</p>
+
+<style>
+.drop{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin:14px 0;background:var(--plumbg)}
+.drop.over{border-color:var(--teal)}
+.drop input{font:inherit;max-width:100%}.drop input::file-selector-button{font:inherit;min-height:44px;padding:8px 14px;margin-right:12px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);cursor:pointer}
+.drop b{display:block}.err{color:var(--warn);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin:14px 0}
+.ctrl label{display:block;font-weight:700;font-size:14px;color:var(--mute);margin-bottom:3px}
+#country{width:min(340px,86vw)}
+.plot h2{margin:0 4px 2px}.plot svg{display:block;width:100%;height:auto}.plot+.plot{margin-top:18px}
+.eg{display:inline-block;background:var(--ink);color:var(--bg);border-radius:8px;padding:2px 10px;font-size:14px;margin:0 4px 8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+ul{margin:0;padding-left:1.2em}li{margin:0 0 7px;max-width:72ch}
+</style>
+<div class="drop" id="drop">
+ <div><label for="file"><b>Your World Bank CSV file</b></label>
+ <input type="file" id="file" accept=".csv,text/csv"></div>
+ <span class="mute">Unzip the download first. The file you want starts with “API_”. It stays on your device.</span>
+</div>
+<p id="err" class="err" role="alert"></p>
+
+<div class="ctrl">
+ <div><label for="country">Country</label><select id="country"></select></div>
+ <div><label for="from">First year</label><select id="from"></select></div>
+ <div><label for="to">Last year</label><select id="to"></select></div>
+</div>
+
+<span class="eg" id="eg">Example data. Open your own file above.</span>
+<section class="card plot" aria-labelledby="lt">
+ <h2 id="lt"></h2>
+ <svg id="line" role="img"></svg>
+ <div class="row"><button id="copyL">Copy line graph</button><button id="saveL" hidden>Save line graph</button><span id="doneL" class="mute" aria-live="polite"></span></div>
+</section>
+<section class="card plot" aria-labelledby="pt">
+ <h2 id="pt"></h2>
+ <svg id="svg" role="img"></svg>
+ <div class="row"><button id="copy">Copy box plots</button><button id="save" hidden>Save box plots</button><span id="done" class="mute" aria-live="polite"></span></div>
+</section>
+
+<section class="card" style="margin-top:18px" aria-labelledby="rt">
+ <h2 id="rt">About these graphs</h2>
+ <ul id="notes" aria-live="polite"></ul>
+</section>
+<p class="mute" style="margin-top:18px">Both graphs use the same years. Each box holds one value per year. Quartiles match QUARTILE in Google Sheets. Whiskers reach the furthest values inside the fences, and any outliers are dots labeled with their year. If you find quartiles by hand, as in OpenStax <a href="https://openstax.org/books/introductory-statistics-2e/pages/2-3-measures-of-the-location-of-the-data">Introductory Statistics 2e, section 2.3</a>, yours can differ a little. Data: <a href="https://data.worldbank.org/indicator">World Bank Open Data</a>.</p>
+</main>
+
+<script>
+{
+/*DATA: example rows, World Bank EG.ELC.ACCS.ZS, 2000 to 2024, file updated 2026-12-16, rounded to 2 places*/
+const EX={"Low income":["LIC",15.87,16.61,17.29,19.01,19.8,19.52,22.05,23.57,23.06,24.62,26.22,26.69,29.77,30.89,32.2,32.19,37.45,39.14,40.46,41.84,43.24,44.83,44.96,46.89,48.8],
+"Middle income":["MIC",77.28,78,78.61,79.75,79.8,80.95,81.72,82.68,83.77,84.29,85.01,86.52,86.87,87.89,88.5,89.7,90.72,91.74,92.88,93.26,93.6,94.81,94.82,95.13,95.44],
+"High income":["HIC",99.44,99.47,99.49,99.53,99.52,99.53,99.58,99.59,99.63,99.67,99.78,99.78,99.9,99.9,99.92,99.44,99.87,99.96,99.96,99.95,99.97,99.98,99.98,99.99,99.97],
+"Haiti":["HTI",33.7,31.5,33.1,31.6,34.1,34.5,33.9,35.5,36.1,36.6,37.2,37.8,37.9,38.9,39.6,40.8,40.4,43.3,44.4,45.4,46.3,47.2,49.3,51.3,53.9],
+"Nepal":["NPL",29.9,24.6,36.4,39.6,37.2,46.1,51.2,52.6,56,59.3,68.6,67.3,75.2,77.4,84.9,82,90.7,86.6,93.9,89.9,89.9,89.9,91.3,94,97.9],
+"Rwanda":["RWA",6.2,4.7,6,7.4,8.7,4.8,11.4,12.8,6,15.6,9.7,10.8,17.5,15.2,19.8,22.8,29.4,34.1,38,46.6,45.2,48.7,50.6,63.9,72]};
+/*ENDDATA*/
+
+/*CORE: no page access, testable on its own*/
+// World Bank rows that are groups of countries, not countries
+const GROUPS=new Set("AFE AFW ARB CEB CSS EAP EAR EAS ECA ECS EMU EUU FCV HIC HPC IBD IBT IDA IDB IDX INX LAC LCN LDC LIC LMC LMY LTE MEA MIC MNA NAC OED OSS PRE PSS PST SAS SSA SSF SST TEA TEC TLA TMN TSA TSS UMC WLD".split(" "));
+const THREE=[["LIC","Low income"],["MIC","Middle income"],["HIC","High income"]];
+function csv(t){
+ const out=[];let r=[],c="",q=false;t=t.replace(/^\uFEFF/,"");
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===","){r.push(c);c=""}
+  else if(ch==="\n"){r.push(c.replace(/\r$/,""));out.push(r);r=[];c=""}else c+=ch}
+ if(c||r.length){r.push(c.replace(/\r$/,""));out.push(r)}
+ return out;
+}
+function parse(text){
+ const rows=csv(text),h=rows.findIndex(r=>r.some(c=>c.trim()==="Country Name"));
+ if(h<0||!rows[h].some(c=>/^(19|20)\d\d/.test(c.trim())))throw Error(/Country Code/.test(text)&&/IncomeGroup|SOURCE_NOTE/.test(text)
+  ?"That's one of the “Metadata” files from the download. Open the one whose name starts with “API_”."
+  :"I couldn't find the World Bank columns in that file. Look for the CSV whose name starts with “API_”, before any clean-up.");
+ const H=rows[h].map(c=>c.trim()),iN=H.indexOf("Country Name"),iC=H.indexOf("Country Code"),iI=H.indexOf("Indicator Name");
+ const yc=H.map((c,i)=>[/^(19|20)\d\d/.test(c)?+c.slice(0,4):0,i]).filter(a=>a[0]);
+ const all=rows.slice(h+1).filter(r=>(r[iN]||"").trim()).map(r=>{const name=r[iN].trim(),g=THREE.find(t=>t[1]===name),y={};
+  yc.forEach(([yr,i])=>{const s=(r[i]||"").trim();if(s!==""&&isFinite(+s))y[yr]=+s});
+  return{name,code:iC>=0?(r[iC]||"").trim():g?g[0]:"",y}});
+ const groups=THREE.map(([c,n])=>all.find(r=>r.code===c||r.name===n));
+ const miss=THREE.filter((t,i)=>!groups[i]).map(t=>t[1]);
+ if(miss.length)throw Error("This file has no row for "+miss.join(" or ")+". Use the full file from the World Bank, before any clean-up.");
+ const yearsAll=yc.map(a=>a[0]).filter(y=>groups.every(g=>y in g.y)).sort((a,b)=>a-b);
+ if(yearsAll.length<10)throw Error("The three income groups share only "+yearsAll.length+" years of data here, and you need at least 10. Try a different indicator.");
+ return{title:(iI>=0&&rows[h+1]&&rows[h+1][iI]||"Your indicator").trim(),groups,years:yearsAll,
+  countries:all.filter(r=>!GROUPS.has(r.code)&&!THREE.some(t=>t[1]===r.name)).sort((a,b)=>a.name.localeCompare(b.name))};
+}
+// Same as QUARTILE in Google Sheets
+function quant(s,p){const k=(s.length-1)*p,f=Math.floor(k);return f+1<s.length?s[f]+(k-f)*(s[f+1]-s[f]):s[f]}
+function box(row,a,b){
+ const p=Object.keys(row.y).map(Number).filter(y=>y>=a&&y<=b).map(y=>({y,v:row.y[y]})).sort((m,n)=>m.v-n.v),s=p.map(o=>o.v);
+ if(!s.length)return{name:row.name,n:0};
+ const q1=quant(s,.25),med=quant(s,.5),q3=quant(s,.75),e=1e-9*Math.max(1,Math.abs(q3)),lo=q1-1.5*(q3-q1)-e,hi=q3+1.5*(q3-q1)+e,ins=s.filter(v=>v>=lo&&v<=hi);
+ return{name:row.name,n:s.length,min:s[0],max:s[s.length-1],q1,med,q3,wl:Math.min(q1,ins[0]),wh:Math.max(q3,ins[ins.length-1]),out:p.filter(o=>o.v<lo||o.v>hi)};
+}
+function ticks(lo,hi,n){const raw=(hi-lo)/n||1,m=10**Math.floor(Math.log10(raw)),st=[1,2,2.5,5,10].map(k=>k*m).find(k=>k>=raw),t=[];
+ const a=Math.floor(lo/st+1e-9),b=Math.ceil(hi/st-1e-9);for(let k=a;k<=b;k++)t.push(+(k*st).toPrecision(12));return t}
+/*ENDCORE*/
+if(typeof document==="undefined"){globalThis.WB={parse,box,ticks,GROUPS}}
+else{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const VAR={ink:"var(--ink)",mute:"var(--mute)",line:"var(--line)",row:["light-dark(#CE6A85,#e88fa6)","light-dark(#985277,#c98aab)","light-dark(#5C374C,#e2cfd9)","var(--teal)"],bg:"var(--panel)"};
+const PAPER={ink:"#2b1720",mute:"#6e5562",line:"#e4d6dc",row:["#CE6A85","#985277","#5C374C","#3f7f7a"],bg:"#ffffff"};
+let D,isEx=true;
+
+function wrap(s,max){const o=[""];s.split(" ").forEach(w=>{const l=o.length-1;if(o[l]&&(o[l]+" "+w).length>max)o.push(w);else o[l]+=(o[l]?" ":"")+w});return o}
+function current(){const a=+$("from").value,b=+$("to").value,c=D.countries.find(r=>r.name===$("country").value);
+ return{a,b,c,B:[...D.groups.map((g,i)=>({...box(g,a,b),name:THREE[i][1]})),...(c?[{...box(c,a,b),mine:1}]:[])]}}
+function picture(W,K,head){
+ const{a,b,B}=current(),ok=B.filter(x=>x.n),small=W<560,fs=small?13:15,L=small?14:150,R=22;
+ let lo=Math.min(...ok.map(x=>x.min)),hi=Math.max(...ok.map(x=>x.max));if(lo===hi){lo-=1;hi+=1}
+ const T=ticks(lo,hi,small?4:7),X=v=>L+(v-T[0])/(T[T.length-1]-T[0])*(W-L-R);
+ const hl=head?wrap(D.title+", "+a+" to "+b,Math.floor(W/11)):[],top=16+hl.length*26,step=small?84:74,H0=top+B.length*step+12;
+ const cap=wrap(D.title,Math.floor((W-20)/(fs*.52))),H=H0+38+cap.length*20;
+ const nf=new Intl.NumberFormat("en-US",{maximumFractionDigits:6,notation:Math.max(Math.abs(lo),Math.abs(hi))>=1e6?"compact":"standard"});
+ let o=`<rect width="${W}" height="${H}" fill="${K.bg}"/>`;
+ hl.forEach((t,i)=>o+=`<text x="12" y="${26+i*26}" font-size="20" font-weight="700" fill="${K.ink}">${esc(t)}</text>`);
+ T.forEach(t=>o+=`<line x1="${X(t)}" x2="${X(t)}" y1="${top}" y2="${H0}" stroke="${K.line}"/><text x="${X(t)}" y="${H0+18}" text-anchor="middle" font-size="${fs-1}" fill="${K.mute}">${esc(nf.format(t))}</text>`);
+ o+=`<line x1="${L}" x2="${W-R}" y1="${H0}" y2="${H0}" stroke="${K.ink}"/>`;
+ cap.forEach((t,i)=>o+=`<text x="${(L+W-R)/2}" y="${H0+42+i*20}" text-anchor="middle" font-size="${fs}" fill="${K.ink}">${esc(t)}</text>`);
+ B.forEach((x,i)=>{const y=top+i*step+(small?54:44),c=K.row[i],h=17;
+  if(small)o+=`<text x="${L}" y="${y-30}" font-size="${fs+1}" font-weight="700" fill="${K.ink}">${esc(x.name)}</text>`;
+  else{const n=wrap(x.name,17).slice(0,3);n.forEach((t,k)=>o+=`<text x="12" y="${y+5+(k-(n.length-1)/2)*18}" font-size="${fs}" font-weight="700" fill="${K.ink}">${esc(t)}</text>`)}
+  if(!x.n){o+=`<text x="${L+8}" y="${y+5}" font-size="${fs}" fill="${K.mute}">No data for these years</text>`;return}
+  const l=(x1,x2,y1,y2,w=2)=>`<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+  o+=l(X(x.wl),X(x.q1),y,y)+l(X(x.q3),X(x.wh),y,y)+l(X(x.wl),X(x.wl),y-8,y+8)+l(X(x.wh),X(x.wh),y-8,y+8)
+   +`<rect x="${X(x.q1)}" y="${y-h}" width="${Math.max(X(x.q3)-X(x.q1),1)}" height="${2*h}" fill="${c}" fill-opacity=".2" stroke="${c}" stroke-width="2"/>`+l(X(x.med),X(x.med),y-h,y+h,4);
+  let last=-99;x.out.forEach(p=>{const px=X(p.v);o+=`<circle cx="${px}" cy="${y}" r="5" fill="${c}"/>`;
+   if(px-last>36){o+=`<text x="${Math.min(px,W-18)}" y="${y+32}" text-anchor="middle" font-size="13" fill="${K.ink}">${p.y}</text>`;last=px}})});
+ return{H,svg:o};
+}
+const DASH=["2 6","10 5","",""];
+function lines(W,K,head){
+ const{a,b,c}=current(),S=[...D.groups.map((g,i)=>({name:THREE[i][1],y:g.y})),...(c?[c]:[])],small=W<560,fs=small?12:15;
+ const V=S.flatMap(r=>Object.keys(r.y).filter(y=>y>=a&&y<=b).map(y=>r.y[y]));
+ let lo=Math.min(...V),hi=Math.max(...V);if(lo===hi){lo-=1;hi+=1}
+ const T=ticks(lo,hi,5),big=Math.max(Math.abs(lo),Math.abs(hi))>=1e6,nf=new Intl.NumberFormat("en-US",{maximumFractionDigits:6,notation:big?"compact":"standard"});
+ const tl=T.map(t=>nf.format(t)),L=20+Math.max(...tl.map(t=>t.length))*fs*.6,R=small?98:140,sw=small?10:18;
+ const hl=wrap(D.title+(head?", "+a+" to "+b:""),Math.floor(W/(head?11:fs*.56))),hs=head?26:20,top=14+hl.length*hs+8,PH=small?260:340,B=top+PH,H=B+52;
+ const X=y=>L+(b===a?.5:(y-a)/(b-a))*(W-L-R),Y=v=>B-(v-T[0])/(T[T.length-1]-T[0])*PH;
+ let o=`<rect width="${W}" height="${H}" fill="${K.bg}"/>`;
+ hl.forEach((t,i)=>o+=`<text x="12" y="${(head?26:16)+i*hs}" font-size="${head?20:fs}" ${head?'font-weight="700"':""} fill="${K.ink}">${esc(t)}</text>`);
+ T.forEach((t,i)=>o+=`<line x1="${L}" x2="${W-R}" y1="${Y(t)}" y2="${Y(t)}" stroke="${K.line}"/><text x="${L-8}" y="${Y(t)+5}" text-anchor="end" font-size="${fs-1}" fill="${K.mute}">${esc(tl[i])}</text>`);
+ const st=[1,2,5,10,20].find(k=>(b-a)/k<=(small?5:9))||20;
+ for(let y=a;y<=b;y++)if(y%st===0)o+=`<line x1="${X(y)}" x2="${X(y)}" y1="${B}" y2="${B+5}" stroke="${K.ink}"/><text x="${X(y)}" y="${B+20}" text-anchor="middle" font-size="${fs-1}" fill="${K.mute}">${y}</text>`;
+ o+=`<line x1="${L}" x2="${W-R}" y1="${B}" y2="${B}" stroke="${K.ink}"/><text x="${(L+W-R)/2}" y="${B+42}" text-anchor="middle" font-size="${fs}" fill="${K.ink}">Year</text>`;
+ const lab=[];
+ S.forEach((r,i)=>{let run=[],end=null;const put=()=>{if(run.length>1)o+=`<polyline points="${run.map(q=>q.join()).join(" ")}" fill="none" stroke="${K.row[i]}" stroke-width="${i===3?4:3}" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="${DASH[i]}"/>`;else if(run.length)o+=`<circle cx="${run[0][0]}" cy="${run[0][1]}" r="4" fill="${K.row[i]}"/>`;run=[]};
+  for(let y=a;y<=b;y++){if(y in r.y){end=[X(y).toFixed(1),Y(r.y[y]).toFixed(1)];run.push(end)}else put()}put();
+  if(end){const t=wrap(r.name,small?9:16).slice(0,3),h=t.length*(fs+2)+5;lab.push({t,h,i,y:+end[1]})}});
+ // keep the names at the line ends from landing on each other
+ lab.sort((p,q)=>p.y-q.y);let at=top-10;lab.forEach(l=>{l.c=Math.max(l.y,at+l.h/2);at=l.c+l.h/2});
+ at=B+6;[...lab].reverse().forEach(l=>{l.c=Math.min(l.c,at-l.h/2);at=l.c-l.h/2});
+ lab.forEach(l=>{const x=W-R+8;o+=`<line x1="${x}" x2="${x+sw}" y1="${l.c}" y2="${l.c}" stroke="${K.row[l.i]}" stroke-width="${l.i===3?4:3}" stroke-dasharray="${DASH[l.i]&&(l.i?"7 4":"2 5")}" stroke-linecap="round"/>`;
+  l.t.forEach((t,k)=>o+=`<text x="${x+sw+6}" y="${l.c+fs*.35+(k-(l.t.length-1)/2)*(fs+2)}" font-size="${fs-1}" font-weight="700" fill="${K.ink}">${esc(t)}</text>`)});
+ return{H,svg:o};
+}
+function draw(){
+ if(!D)return;
+ const s=$("svg"),W=Math.max(300,Math.round(s.clientWidth||900)),{a,b,c,B}=current(),P=picture(W,VAR,false);
+ s.setAttribute("viewBox",`0 0 ${W} ${P.H}`);s.innerHTML=P.svg;$("pt").textContent=`Box plots, ${a} to ${b}`;$("lt").textContent=`Change over time, ${a} to ${b}`;
+ const q=$("line"),Q=lines(W,VAR,false);q.setAttribute("viewBox",`0 0 ${W} ${Q.H}`);q.innerHTML=Q.svg;
+ q.setAttribute("aria-label",`Line graph of ${D.title}, ${a} to ${b}. `+[...D.groups.map((g,i)=>[THREE[i][1],g]),...(c?[[c.name,c]]:[])].map(([n,r])=>{const y=Object.keys(r.y).filter(k=>k>=a&&k<=b);return y.length?`${n}: ${+r.y[y[0]].toPrecision(4)} in ${y[0]}, ${+r.y[y[y.length-1]].toPrecision(4)} in ${y[y.length-1]}`:`${n}: no data`}).join("; ")+".");
+ $("eg").hidden=!isEx;
+ s.setAttribute("aria-label","Side-by-side box plots of "+B.map(x=>x.n?`${x.name}: ${x.out.length?"outliers in "+x.out.map(p=>p.y).join(", "):"no outliers"}`:`${x.name}: no data`).join("; ")+".");
+ const N=[],yrs=b-a+1,me=B[3],outs=B.filter(x=>x.n&&x.out.length);
+ N.push(`<b>Use these same years in your spreadsheet:</b> ${a} to ${b}, ${yrs} years.${yrs<10?' <span class="err">You need at least 10.</span>':""}`);
+ B.filter(x=>x.n<yrs).forEach(x=>N.push(`<span class="err">${esc(x.name)} has data for only ${x.n} of these ${yrs} years.</span> Change the years or choose another country.`));
+ if(me&&me.n>1&&me.min===me.max)N.push(`<span class="err">${esc(c.name)} has the same value every year,</span> so its standard deviation is 0 and it has no z-score. Choose a country whose values change.`);
+ N.push(outs.length?"Outliers: "+outs.map(x=>`${esc(x.name)} (${x.out.map(p=>p.y).sort().join(", ")})`).join("; ")+". What was happening then?":"No outliers in any group. That's a real answer, so say so in your project.");
+ N.push("The line graph shows <b>when</b> things changed. The box plots show <b>where each group spent its years</b>.");
+ N.push("A box that looks like a thin line means those values barely changed next to the others.");
+ $("notes").innerHTML=N.map(t=>`<li>${t}</li>`).join("");$("done").textContent=$("doneL").textContent="";
+}
+function load(d,ex,pick){
+ D=d;isEx=ex;
+ const Y=d.years,full=r=>Y.every(y=>y in r.y);
+ $("country").innerHTML=d.countries.map(r=>`<option value="${esc(r.name)}"${Object.keys(r.y).length?"":" disabled"}>${esc(r.name)}${Object.keys(r.y).length?"":" (no data)"}</option>`).join("");
+ const keep=d.countries.find(r=>r.name===pick&&full(r))||d.countries.find(r=>full(r)&&new Set(Y.map(y=>r.y[y])).size>5)||d.countries[0];
+ if(keep)$("country").value=keep.name;
+ const op=Y.map(y=>`<option>${y}</option>`).join("");$("from").innerHTML=op;$("to").innerHTML=op;$("from").value=Y[0];$("to").value=Y[Y.length-1];
+ draw();
+}
+async function open(f){
+ if(!f)return;$("err").textContent="";
+ try{
+  if(/\.zip$/i.test(f.name))throw Error("That's the zipped download. Unzip it first, then open the file whose name starts with “API_”.");
+  if(/\.xlsx?$/i.test(f.name))throw Error("That's an Excel file. On the World Bank page, choose CSV under Download.");
+  load(parse(await f.text()),false,$("country").value);
+ }catch(e){$("err").textContent=e.message}
+}
+$("file").addEventListener("change",e=>open(e.target.files[0]));
+const dz=$("drop");
+for(const t of["dragover","dragleave","drop"])dz.addEventListener(t,e=>{e.preventDefault();dz.classList.toggle("over",t==="dragover");if(t==="drop")open(e.dataTransfer.files[0])});
+$("country").addEventListener("change",draw);
+$("from").addEventListener("change",()=>{if(+$("from").value>+$("to").value)$("to").value=D.years[D.years.length-1];draw()});
+$("to").addEventListener("change",()=>{if(+$("from").value>+$("to").value)$("from").value=D.years[0];draw()});
+function png(f){return new Promise((ok,no)=>{const W=900,P=f(W,PAPER,true),im=new Image();
+ im.onload=()=>{const c=document.createElement("canvas");c.width=W*2;c.height=P.H*2;c.getContext("2d").drawImage(im,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(),"image/png")};im.onerror=no;
+ im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${P.H}" viewBox="0 0 ${W} ${P.H}" font-family="Verdana,Arial,sans-serif">${P.svg}</svg>`)})}
+const GH=/github\.io$|^localhost$|^127\./.test(location.hostname); // saving a file works on the class site, not inside a claude.ai preview
+[["copyL","saveL","doneL",lines,"line-graph.png"],["copy","save","done",picture,"box-plots.png"]].forEach(([cp,sv,dn,f,name])=>{
+ $(cp).addEventListener("click",async()=>{try{await navigator.clipboard.write([new ClipboardItem({"image/png":png(f)})]);$(dn).textContent="Copied. Paste it into your report."}catch(e){$(dn).textContent="Your browser didn't allow the copy. Take a screenshot instead."}});
+ if(GH){$(sv).hidden=false;$(sv).addEventListener("click",async()=>{const l=document.createElement("a");l.href=URL.createObjectURL(await png(f));l.download=name;l.click();$(dn).textContent="Saved as "+name+"."})}
+});
+const ey=Array.from({length:25},(_,i)=>2000+i),er=n=>({name:n,code:EX[n][0],y:Object.fromEntries(ey.map((y,i)=>[y,EX[n][i+1]]))});
+load({title:"Access to electricity (% of population)",groups:THREE.map(t=>er(t[1])),years:ey,countries:["Haiti","Nepal","Rwanda"].map(er)},true,"Rwanda");
+new ResizeObserver(()=>draw()).observe($("svg").parentElement);
+}
+}
+</script>
+</body>
+</html>
