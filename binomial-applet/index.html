@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Binomial applet</title>
-<meta name="claude:search" content="A binomial distribution calculator for a statistics class. Type the number of trials n, the probability of success p and a count x, choose exactly, at most, at least or between, and see the probability with its bars highlighted on the graph. Also shows the mean, the standard deviation and an optional usual range. Like a binompdf and binomcdf calculator with a picture.">
+<meta name="claude:search" content="A binomial distribution calculator for a statistics class. Type the number of trials n, the probability of success p and a count x, choose exactly, at most, at least or between, and see the probability with its bars highlighted on the graph. Also shows the mean, the standard deviation and an optional usual range. An open-and-close section gives the TI-36X Pro and TI-84 Plus calculator key presses for the numbers entered. Like a binompdf and binomcdf calculator with a picture.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -70,6 +70,21 @@ th,td{padding:3px 18px 3px 0;text-align:right;border-bottom:1px solid var(--line
  <p id="ur"></p>
  <details><summary>See every probability in a table</summary><p class="mute" id="tn" hidden></p><div class="tw" id="tw"><table><thead><tr><th><i>x</i></th><th><i>P</i>(<i>X</i> = <i>x</i>)</th></tr></thead><tbody id="tb"></tbody></table></div></details>
 </section>
+<style>
+#ti ol{margin:10px 0 0;padding-left:1.4em}#ti li{margin:0 0 14px;max-width:80ch}
+#ti select{width:min(100%,340px)}#ti .mod{font-weight:700;display:block;margin:4px 0}
+.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+kbd{font:700 16px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;border:1.5px solid var(--plum);border-bottom-width:3px;border-radius:7px;padding:5px 9px;background:var(--band);white-space:nowrap}
+.keys .d{font-size:19px;padding:0 2px;font-variant-numeric:tabular-nums}
+kbd{vertical-align:middle}:is(#ti p,#ti li>kbd,.mute) kbd,#ti li>kbd,.mute kbd{font-size:13px;padding:2px 6px;border-bottom-width:2px;vertical-align:1px}
+summary::before{content:'▸';margin-right:8px;color:var(--plum)}details[open]>summary::before{content:'▾'}summary{list-style:none}summary::-webkit-details-marker{display:none}
+#ti details{margin-top:6px;border-left:3px solid var(--band);padding-left:12px}#ti table{margin:8px 0}#ti td:first-child,#ti th:first-child{text-align:left}#ti td{white-space:nowrap}.sc{overflow-x:auto}
+</style>
+<details class="card" id="ti"><summary>How do I find this on my calculator?</summary>
+ <label class="mod" for="model">Which one do you have?</label>
+ <select id="model"><option value="36">TI-36X Pro</option><option value="84">TI-84 Plus or TI-84 Plus CE</option></select>
+ <div id="tis"></div>
+</details>
 <p class="mute" style="margin-top:16px">Binomial means a fixed number of trials, two outcomes, independent trials, and the same probability of success every time. If one of those fails, these numbers won't fit. See OpenStax <i>Introductory Statistics 2e</i>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution">section 4.3</a>.</p>
 </main>
 <script>
@@ -91,7 +106,7 @@ function run(){
  else if(!(p>=0&&p<=1))e='The probability of success should be a number from 0 to 1.';
  else if(!whole(x)||x<0||x>n)e=`Successes should be a whole number from 0 to ${n}.`;
  else if(m==='bt'&&(!whole(x2)||x2<x||x2>n))e=`The second number should be a whole number from ${x} to ${n}.`;
- $('err').textContent=e;$('out').hidden=!!e;if(e){last=null;return}
+ $('err').textContent=e;$('out').hidden=$('ti').hidden=!!e;if(e){last=null;return}
  const lo=m==='le'?0:x,hi=m==='ge'?n:m==='bt'?x2:x,P=[];for(let k=0;k<=n;k++)P.push(pmf(n,p,k));
  // add the smaller side, so probabilities very near 1 stay accurate
  let s=0,o=0;P.forEach((v,k)=>{if(k>=lo&&k<=hi)s+=v;else o+=v});if(s>.5)s=1-o;s=Math.min(1,Math.max(0,s));
@@ -107,11 +122,43 @@ function run(){
  // show only the part of the axis where there is something to see, always including what was asked
  const cut=Math.max(...P)*.0005;let L=P.findIndex(v=>v>cut),R=n;while(P[R]<=cut)R--;
  L=Math.min(L,x);R=Math.max(R,m==='bt'?x2:x);if(n<=25){L=0;R=n}
- last={P,L,R,lo,hi,u,a,b,mu};draw();
+ last={P,L,R,lo,hi,u,a,b,mu};draw();ti(n,p,lo,hi,P,s,ev);
  $('gd').textContent=`Teal bars with a dark outline are the ones in your answer.`+(L>0||R<n?` The graph shows ${L} to ${R}; the bars outside that are too short to see.`:'');
  // up to 50 trials the whole table shows; longer ones scroll in place and say so
  $('tw').classList.toggle('long',n>50);$('tn').hidden=n<=50;$('tn').textContent=`Scroll inside the table to see every row, from 0 to ${n}.`;
  $('tb').innerHTML=P.map((v,k)=>`<tr class="${k>=lo&&k<=hi?'on':''}"><td>${k}</td><td>${v>0&&v<.00005?'&lt; 0.0001':v.toFixed(4)}</td></tr>`).join('');
+}
+// ---- calculator steps: both models have binomialpdf (one bar) and binomialcdf (every bar from 0 up to x) ----
+const pv=v=>v>.99995&&v<1?v.toFixed(8):p4(v),K=t=>`<kbd>${t}</kbd>`,D=t=>`<span class="d">${t}</span>`,RA='<kbd aria-label="right arrow">►</kbd>',dec=v=>String(+v.toFixed(10));
+const p4=v=>{const [g,t]=show4(v);return (g==='<'?'&lt; ':g==='>'?'> ':'')+t},eqs=v=>{const [g,t]=show4(v);return `${g==='<'?'&lt;':g} <b>${t}</b>`};
+function ti(n,p,lo,hi,P,s,ev){
+ const box=$('tis'),is84=$('model').value==='84',pp=dec(p),say=t=>{box.innerHTML=`<p style="margin-top:12px">${t}</p>`};
+ if(lo===0&&hi===n)return say(`That's every possible number of successes, so the probability is 1. No calculator needed!`);
+ if(p===0||p===1)return say(`With <i>p</i> = ${p}, the outcome is certain, so there is nothing to calculate.`);
+ if(!is84&&n>40)return say(`The TI-36X Pro only takes up to 40 trials, and you have ${n}. Use the answer above for this one.`);
+ const X='<i>X</i>',PX=t=>`<i>P</i>(${X} ${t})`,cum=k=>{let t=0;for(let i=0;i<=k;i++)t+=P[i];return Math.min(1,t)};
+ const pdf=is84?'binompdf':'Binomialpdf',cdf=is84?'binomcdf':'Binomialcdf';
+ // which commands to run, in order: [command, x, value]
+ const one=lo===hi,C=one?[[pdf,lo,P[lo]]]:hi===n?[[cdf,lo-1,cum(lo-1)]]:lo===0?[[cdf,hi,cum(hi)]]:[[cdf,hi,cum(hi)],[cdf,lo-1,cum(lo-1)]];
+ let h='<ol><li>';
+ if(one)h+=`You want one bar, so use <b>${pdf}</b>.`;
+ else{h+=`You want several bars, so use <b>${cdf}</b>. It adds up every bar from 0 to the number you give it.`;
+  if(hi===n)h+=` That's the bars you <i>don't</i> want, 0 to ${lo-1}, so subtract from 1: ${PX('≥ '+lo)} = 1 − ${PX('≤ '+(lo-1))}.`.replace(`0 to 0,`,'just 0,');
+  else if(lo>0)h+=` Go up to ${hi}, then take away the bars below ${lo}: ${PX('≤ '+hi)} − ${PX('≤ '+(lo-1))}.`}
+ h+='</li>';
+ const cmd=c=>`${c[0]}(${n}, ${pp}, ${c[1]})`;
+ if(is84){
+  const menu=c=>`<div class="keys">${K('2nd')}${K('distr')}${D('then choose')}${K(c[0]===pdf?'A: binompdf(':'B: binomcdf(')}</div>Fill in the screen: trials ${K(n)}, p ${K(pp)}, x value ${K(c[1])}. Then choose <b>Paste</b> and press ${K('enter')}.`;
+  h+=`<li>${!one&&hi===n?`Type ${K('1')} ${K('−')} first. `:''}Open the menu (<b>distr</b> is above the vars key) and scroll down.${menu(C[0])}</li>`;
+  if(C[1])h+=`<li>Press ${K('−')}, then do the same again with x value ${K(C[1][1])}.</li>`;
+  h+=`<li>Your screen should say <b>${!one&&hi===n?'1−':''}${C.map(cmd).join(' − ')}</b>. Press ${K('enter')}.</li><li>${`<i>P</i>(${ev})`} ${eqs(s)}</li>`;
+ }else{
+  h+=`<li>Open the menu (<b>stat-reg/distr</b> is above the data key):<div class="keys">${K('2nd')}${K('stat-reg/distr')}${RA}${K(one?'4: Binomialpdf':'5: Binomialcdf')}</div></li>`;
+  h+=`<li>Choose <b>SINGLE</b> and press ${K('enter')}. Then fill in the screen, pressing ${K('enter')} after each one:<div class="keys">${D('n =')}${K(n)}${D('p(SUCCESS) =')}${K(pp)}${D('x =')}${K(C[0][1])}</div>Press ${K('enter')} once more. VALUE should be about ${pv(C[0][2])}${C[0][2]<.001?' (it may show in scientific notation)':''}.</li>`;
+  if(C[1])h+=`<li>Write that down. Then do it all again with x = ${K(C[1][1])}. VALUE should be about ${pv(C[1][2])}.</li>`;
+  h+=one||lo===0?`<li><i>P</i>(${ev}) ${eqs(s)}</li>`:`<li>${C[1]?'Subtract':'Write that down, then subtract it from 1'}: <i>P</i>(${ev}) = ${C[1]?pv(C[0][2])+' − '+pv(C[1][2]):'1 − '+pv(C[0][2])} ${eqs(s)}. If you round first, the last place can be off by a little.</li>`;
+ }
+ box.innerHTML=h+'</ol>';
 }
 function draw(){
  if(!last)return;const {P,L,R,lo,hi,u,a,b}=last,s=$('g'),W=s.clientWidth||600,H=320,l=52,r=10,t=26,bt=44,N=R-L+1,w=(W-l-r)/N;
@@ -129,7 +176,7 @@ function draw(){
  s.innerHTML=h;
 }
 $('f').addEventListener('submit',e=>e.preventDefault());
-$('f').addEventListener('input',run);$('f').addEventListener('change',run);$('usual').addEventListener('change',run);
+$('f').addEventListener('input',run);$('f').addEventListener('change',run);$('usual').addEventListener('change',run);$('model').addEventListener('change',run);
 const ro=new ResizeObserver(draw);ro.observe($('g'));
 run();
 }
