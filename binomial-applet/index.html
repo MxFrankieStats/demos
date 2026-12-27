@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Binomial applet</title>
+<meta name="claude:search" content="A binomial distribution calculator for a statistics class. Type the number of trials n, the probability of success p and a count x, choose exactly, at most, at least or between, and see the probability with its bars highlighted on the graph. Also shows the mean, the standard deviation and an optional usual range. Like a binompdf and binomcdf calculator with a picture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Same look as the other class demos: term palette (Winter 2027 mauve to purple) on warm paper, teal marks what is asked about. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --ok:light-dark(#3f7f7a,#86c7bf);--okbg:light-dark(#e1f0ee,#1f3b39);--no:light-dark(#9b3b57,#f0a3b8);
+ --bar:light-dark(#dba0b0,#8f5a6c);--plum:light-dark(#5C374C,#d8b6c7);--band:light-dark(#f3e1e8,#3d2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(20px,3.5vw,44px) max(4vw,14px);max-width:1040px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em}
+input,select{font:inherit;font-size:18px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;width:100%}
+:is(input,select):focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Binomial applet</h1>
+<p>Fill in your binomial distribution, then say which numbers of successes you're asking about.</p>
+<style>
+.ins{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:end;margin:0}
+.ins.two{grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.5fr) repeat(2,minmax(0,.8fr))}
+.ins label{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
+@media(max-width:760px){.ins,.ins.two{grid-template-columns:repeat(2,minmax(0,1fr))}.ins>div:nth-child(3){grid-column:1/-1}}
+#err{color:var(--no);font-weight:700;margin:12px 0 0}#err:empty{display:none}
+</style>
+<form class="card ins" id="f" autocomplete="off">
+ <div><label for="n">Number of trials, <i class="m">n</i></label><input id="n" inputmode="numeric" value="10"></div>
+ <div><label for="p">Probability of success, <i class="m">p</i></label><input id="p" inputmode="decimal" value="0.5"></div>
+ <div><label for="mode">I want the probability of</label><select id="mode">
+  <option value="eq">exactly this many (=)</option><option value="le">at most this many (≤)</option>
+  <option value="ge">at least this many (≥)</option><option value="bt">between two numbers</option></select></div>
+ <div><label for="x" id="xl">Successes, <i class="m">x</i></label><input id="x" inputmode="numeric" value="5"></div>
+ <div id="x2w" hidden><label for="x2">To</label><input id="x2" inputmode="numeric" value="7"></div>
+</form>
+<p id="err" role="alert"></p>
+<style>
+.res{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+#ans{font:400 clamp(26px,4.6vw,38px)/1.2 "STIX Two Text",Georgia,serif;margin:0}
+#ans b{color:var(--ok)}
+#say{margin:4px 0 0}
+svg{display:block;width:100%;height:320px;margin-top:10px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;align-items:center;margin-top:10px;font-size:18px}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;font-size:16px;cursor:pointer}.chk input{width:20px;min-height:20px;height:20px;accent-color:var(--plum)}
+#ur{margin:6px 0 0}#ur:empty{display:none}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.tw.long{max-height:480px;overflow:auto;border-bottom:1px solid var(--line)}.tw.long th{position:sticky;top:0;background:var(--panel)}table{border-collapse:collapse;font-family:"STIX Two Text",Georgia,serif;font-size:17px}
+th,td{padding:3px 18px 3px 0;text-align:right;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}tr.on td{color:var(--ok);font-weight:700}
+</style>
+<section class="card" aria-label="Answer" id="out">
+ <div class="res"><p id="ans" aria-live="polite"></p><span class="mute" id="two"></span></div>
+ <p id="say"></p>
+ <svg id="g" role="img" aria-labelledby="gd"></svg><p class="mute" id="gd"></p>
+ <div class="facts"><span class="m" id="mu"></span><span class="m" id="sd"></span>
+ <label class="chk" for="usual"><input type="checkbox" id="usual"> Show the usual range</label></div>
+ <p id="ur"></p>
+ <details><summary>See every probability in a table</summary><p class="mute" id="tn" hidden></p><div class="tw" id="tw"><table><thead><tr><th><i>x</i></th><th><i>P</i>(<i>X</i> = <i>x</i>)</th></tr></thead><tbody id="tb"></tbody></table></div></details>
+</section>
+<p class="mute" style="margin-top:16px">Binomial means a fixed number of trials, two outcomes, independent trials, and the same probability of success every time. If one of those fails, these numbers won't fit. See OpenStax <i>Introductory Statistics 2e</i>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution">section 4.3</a>.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),NMAX=1000;
+// log-factorials keep the arithmetic safe for large n
+const LF=[0];for(let i=1;i<=NMAX;i++)LF[i]=LF[i-1]+Math.log(i);
+function pmf(n,p,k){if(p===0)return k===0?1:0;if(p===1)return k===n?1:0;return Math.exp(LF[n]-LF[k]-LF[n-k]+k*Math.log(p)+(n-k)*Math.log(1-p))}
+const num=s=>/^\s*[-+]?(\d+\.?\d*|\.\d+)\s*$/.test(s)?+s:NaN,whole=v=>Number.isInteger(v);
+const fmt=v=>+v.toFixed(2)===v?String(v):v.toFixed(2);
+function show4(v){return v>0&&v<.00005?["<","0.0001"]:v<1&&v>.99995?[">","0.9999"]:[Math.abs(v-+v.toFixed(4))<1e-10?"=":"≈",v.toFixed(4)]}
+let last=null;
+function run(){
+ const n=num($('n').value),p=num($('p').value),m=$('mode').value,x=num($('x').value),x2=num($('x2').value);
+ $('x2w').hidden=m!=='bt';$('f').classList.toggle('two',m==='bt');$('xl').innerHTML=m==='bt'?'From':'Successes, <i class="m">x</i>';
+ let e='';
+ if(!whole(n)||n<1||n>NMAX)e=`The number of trials should be a whole number from 1 to ${NMAX}.`;
+ else if(p>1&&p<=100)e=`Enter percentages as decimals: ${p}% is ${+(p/100).toFixed(6)}.`;
+ else if(!(p>=0&&p<=1))e='The probability of success should be a number from 0 to 1.';
+ else if(!whole(x)||x<0||x>n)e=`Successes should be a whole number from 0 to ${n}.`;
+ else if(m==='bt'&&(!whole(x2)||x2<x||x2>n))e=`The second number should be a whole number from ${x} to ${n}.`;
+ $('err').textContent=e;$('out').hidden=!!e;if(e){last=null;return}
+ const lo=m==='le'?0:x,hi=m==='ge'?n:m==='bt'?x2:x,P=[];for(let k=0;k<=n;k++)P.push(pmf(n,p,k));
+ // add the smaller side, so probabilities very near 1 stay accurate
+ let s=0,o=0;P.forEach((v,k)=>{if(k>=lo&&k<=hi)s+=v;else o+=v});if(s>.5)s=1-o;s=Math.min(1,Math.max(0,s));
+ const X='<i>X</i>',ev=m==='eq'?`${X} = ${x}`:m==='le'?`${X} ≤ ${x}`:m==='ge'?`${X} ≥ ${x}`:`${x} ≤ ${X} ≤ ${x2}`,[sg,t]=show4(s);
+ $('ans').innerHTML=`<i>P</i>(${ev}) ${sg.replace('<','&lt;')} <b>${t}</b>`;
+ $('two').textContent=sg==='<'||sg==='>'?'':`${s.toFixed(2)} to two decimal places`;
+ const sc=k=>k===1?'1 success':k+' successes';
+ $('say').textContent=(m==='eq'?`Exactly ${sc(x)} in ${n} trials.`:m==='le'?`At most ${sc(x)} in ${n} trials: ${x===0?'only the bar at 0':`add the bars from 0 to ${x}`}.`:m==='ge'?`At least ${sc(x)} in ${n} trials: ${x===n?'only the bar at '+n:`add the bars from ${x} to ${n}`}.`:`From ${x} to ${sc(x2)} in ${n} trials, including both ends.`);
+ const mu=n*p,sd=Math.sqrt(n*p*(1-p));
+ $('mu').innerHTML=`<i>μ</i> = <i>np</i> = ${fmt(+mu.toFixed(10))}`;$('sd').innerHTML=`<i>σ</i> = √(<i>npq</i>) = ${fmt(+sd.toFixed(10))}`;
+ const u=$('usual').checked,a=mu-2*sd,b=mu+2*sd;
+ $('ur').textContent=u?`Usual range: ${a.toFixed(2)} to ${b.toFixed(2)}.`+(Math.min(mu,n-mu)>5?'':' Be careful with it here: it works best when np and nq are both more than 5.'):'';
+ // show only the part of the axis where there is something to see, always including what was asked
+ const cut=Math.max(...P)*.0005;let L=P.findIndex(v=>v>cut),R=n;while(P[R]<=cut)R--;
+ L=Math.min(L,x);R=Math.max(R,m==='bt'?x2:x);if(n<=25){L=0;R=n}
+ last={P,L,R,lo,hi,u,a,b,mu};draw();
+ $('gd').textContent=`Teal bars with a dark outline are the ones in your answer.`+(L>0||R<n?` The graph shows ${L} to ${R}; the bars outside that are too short to see.`:'');
+ // up to 50 trials the whole table shows; longer ones scroll in place and say so
+ $('tw').classList.toggle('long',n>50);$('tn').hidden=n<=50;$('tn').textContent=`Scroll inside the table to see every row, from 0 to ${n}.`;
+ $('tb').innerHTML=P.map((v,k)=>`<tr class="${k>=lo&&k<=hi?'on':''}"><td>${k}</td><td>${v>0&&v<.00005?'&lt; 0.0001':v.toFixed(4)}</td></tr>`).join('');
+}
+function draw(){
+ if(!last)return;const {P,L,R,lo,hi,u,a,b}=last,s=$('g'),W=s.clientWidth||600,H=320,l=52,r=10,t=26,bt=44,N=R-L+1,w=(W-l-r)/N;
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const mx=Math.max(...P),st=[.001,.002,.005,.01,.02,.05,.1,.2,.25,.5].find(q=>mx/q<=5)||.5,top=Math.max(mx*1.04,st),Y=v=>t+(H-t-bt)*(1-v/top),Xc=k=>l+(k-L+.5)*w;
+ let h='';
+ if(u){const c=v=>Math.min(W-r,Math.max(l,Xc(v))),x1=c(a),x2=c(b);h+=`<rect x="${x1}" y="${t}" width="${Math.max(0,x2-x1)}" height="${H-t-bt}" fill="var(--band)"/><text x="${Math.min(W-60,Math.max(l+48,(x1+x2)/2))}" y="16" text-anchor="middle" font-size="14" fill="var(--plum)">usual range</text>`}
+ for(let v=0;v<=top+1e-9;v+=st)h+=`<line x1="${l}" x2="${W-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${Y(v)+5}" text-anchor="end" font-size="13" fill="var(--mute)">${+v.toFixed(4)}</text>`;
+ const gap=w>6?w*.14:0;
+ for(let k=L;k<=R;k++){const on=k>=lo&&k<=hi,y=Y(P[k]);h+=`<rect x="${Xc(k)-w/2+gap/2}" y="${y}" width="${Math.max(.8,w-gap)}" height="${Math.max(0,Y(0)-y)}" fill="var(${on?'--ok':'--bar'})"${on&&w>6?' stroke="var(--ink)" stroke-width="1.5"':''}/>`}
+ h+=`<line x1="${l}" x2="${W-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--ink)"/>`;
+ const e=[1,2,5,10,20,50,100].find(q=>q*w>=30)||200;
+ for(let k=Math.ceil(L/e)*e;k<=R;k+=e){const on=k>=lo&&k<=hi;h+=`<text x="${Xc(k)}" y="${Y(0)+18}" text-anchor="middle" font-size="14" font-weight="${on?700:400}" fill="var(${on?'--ok':'--ink'})">${k}</text>`}
+ h+=`<text x="${(l+W-r)/2}" y="${H-6}" text-anchor="middle" font-size="14" fill="var(--mute)">number of successes, x</text>`;
+ s.innerHTML=h;
+}
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('input',run);$('f').addEventListener('change',run);$('usual').addEventListener('change',run);
+const ro=new ResizeObserver(draw);ro.observe($('g'));
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
