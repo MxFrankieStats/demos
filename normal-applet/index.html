@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normal applet</title>
+<meta name="claude:search" content="A normal distribution calculator for a statistics class that works in both directions. Type the mean and standard deviation, then either a value to find a probability (less than, greater than, between, or two tails) or a probability to find the value (bottom, top or middle percent). A shaded bell curve sits over two number lines, x and z. Shows the z-score work, an optional usual range, and TI-36X Pro and TI-84 Plus key presses. Like normalcdf and invNorm with a picture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* Same look as the binomial applet: term palette (Winter 2027 mauve to purple) on warm paper, plum marks the middle or larger part, green marks the tails; the stronger shade is what is asked about. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --ok:light-dark(#3f7f7a,#86c7bf);--no:light-dark(#9b3b57,#f0a3b8);
+ --bar:light-dark(#b98fa3,#8a6076);--tail:light-dark(#a3cbc4,#3f6f69);--plum:light-dark(#5C374C,#d8b6c7);--band:light-dark(#f3e1e8,#3d2a33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(20px,3.5vw,44px) max(4vw,14px);max-width:1040px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,44px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}a{color:var(--ok)}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em}
+input,select{font:inherit;font-size:18px;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);padding:6px 10px;width:100%}
+:is(input,select,summary):focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Normal applet</h1>
+<p>Fill in your normal distribution. Then say what you have: a value, or a probability.</p>
+<style>
+form.card{display:grid;gap:14px;margin:0}
+.row{display:flex;flex-wrap:wrap;gap:14px;align-items:end}.row>div{flex:1 1 140px}.row>.w{flex:2 1 260px}
+.row label{display:block;font-weight:700;margin-bottom:4px;font-size:15px}
+#model0{flex:1 1 200px;font:400 24px/46px "STIX Two Text",Georgia,serif;margin:0;white-space:nowrap}
+fieldset{border:0;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:10px}legend{font-weight:700;font-size:15px;margin-bottom:4px;padding:0}
+.pick{display:flex;gap:10px;align-items:center;min-height:52px;padding:8px 14px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;line-height:1.3}
+.pick input,.chk input{width:20px;min-height:20px;height:20px;flex:none;accent-color:var(--plum)}
+.pick:has(:checked){border-color:var(--plum);background:var(--band)}.pick:has(:focus-visible){outline:3px solid var(--ok);outline-offset:2px}
+#err{color:var(--no);font-weight:700;margin:12px 0 0}#err:empty{display:none}
+</style>
+<form class="card" id="f" autocomplete="off">
+ <div class="row">
+  <div><label for="mu">Mean, <i class="m">μ</i></label><input id="mu" value="0"></div>
+  <div><label for="sd">Standard deviation, <i class="m">σ</i></label><input id="sd" inputmode="decimal" value="1"></div>
+  <p id="model0"></p>
+ </div>
+ <fieldset><legend>What do you have?</legend>
+  <label class="pick" for="dv"><input type="radio" name="dir" id="dv" checked><span><b>Direct distribution</b><br>A value. Find the probability</span></label>
+  <label class="pick" for="dp"><input type="radio" name="dir" id="dp"><span><b>Inverse distribution</b><br>A probability. Find the value</span></label>
+ </fieldset>
+ <div class="row" id="rv">
+  <div class="w"><label for="mv">I want the probability of being</label><select id="mv">
+   <option value="lt">less than a value (&lt;)</option><option value="gt">greater than a value (&gt;)</option>
+   <option value="bt">between two values</option><option value="out">outside two values (two tails)</option></select></div>
+  <div><label for="x" id="xl">Value, <i class="m">x</i></label><input id="x" value="1"></div>
+  <div id="x2w" hidden><label for="x2" id="x2l">To</label><input id="x2" value="2"></div>
+ </div>
+ <div class="row" id="rp" hidden>
+  <div class="w"><label for="mp">I know the probability of</label><select id="mp">
+   <option value="lo">the bottom part (area to the left)</option><option value="hi">the top part (area to the right)</option>
+   <option value="mid">the middle part</option></select></div>
+  <div><label for="p">Probability, as a decimal</label><input id="p" inputmode="decimal" value="0.95"></div>
+ </div>
+</form>
+<p id="err" role="alert"></p>
+<style>
+.res{display:flex;flex-wrap:wrap;gap:6px 28px;align-items:baseline}
+#ans{font:400 clamp(26px,4.6vw,38px)/1.2 "STIX Two Text",Georgia,serif;margin:0}#ans b{color:var(--ask,var(--plum))}
+#say{margin:4px 0 0}
+svg{display:block;width:100%;height:340px;margin-top:10px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+#work{margin:12px 0 0;padding:0;list-style:none;font:400 19px/1.6 "STIX Two Text",Georgia,serif}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;width:fit-content}
+#ur{margin:0}#ur:empty{display:none}
+h2{font-size:16px;margin:14px 0 0}
+</style>
+<section class="card" aria-label="Answer" id="out">
+ <div class="res"><p id="ans" aria-live="polite"></p><span class="mute" id="two"></span></div>
+ <p id="say"></p>
+ <svg id="g" role="img" aria-labelledby="gd"></svg><p class="mute" id="gd"></p>
+ <h2>The work</h2><ul id="work"></ul>
+ <label class="chk" for="usual"><input type="checkbox" id="usual"> Show the usual range</label>
+ <p id="ur"></p>
+</section>
+<style>
+#ti ol{margin:10px 0 0;padding-left:1.4em}#ti li{margin:0 0 14px;max-width:80ch}
+#ti select{width:min(100%,340px)}#ti .mod{font-weight:700;display:block;margin:4px 0}
+.keys{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+kbd{font:700 13px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;border:1.5px solid var(--plum);border-bottom-width:2px;border-radius:7px;padding:2px 6px;background:var(--band);white-space:nowrap;vertical-align:1px}
+.keys kbd{font-size:16px;padding:5px 9px;border-bottom-width:3px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;list-style:none}summary::-webkit-details-marker{display:none}
+summary::before{content:'▸';margin-right:8px;color:var(--plum)}details[open]>summary::before{content:'▾'}
+</style>
+<details class="card" id="ti"><summary>How do I find this on my calculator?</summary>
+ <label class="mod" for="model">Which one do you have?</label>
+ <select id="model"><option value="36">TI-36X Pro</option><option value="84">TI-84 Plus or TI-84 Plus CE</option></select>
+ <div id="tis"></div>
+</details>
+<p class="mute" style="margin-top:16px">These answers are only as good as the model. Look at a histogram first: if the data isn't roughly bell-shaped, a normal distribution won't fit. See OpenStax <i>Introductory Statistics 2e</i>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/6-2-using-the-normal-distribution">section 6.2</a>.</p>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+// ---- the math: area to the left of z (West 2005, double precision) and its inverse (Acklam's start, then Newton steps) ----
+function cdf(z){const a=Math.abs(z);let c;
+ if(a>37)c=0;else{const e=Math.exp(-a*a/2);
+  if(a<7.07106781186547){
+   let b=3.52624965998911e-2*a+.700383064443688;b=b*a+6.37396220353165;b=b*a+33.912866078383;b=b*a+112.079291497871;b=b*a+221.213596169931;b=b*a+220.206867912376;c=e*b;
+   b=8.83883476483184e-2*a+1.75566716318264;b=b*a+16.064177579207;b=b*a+86.7807322029461;b=b*a+296.564248779674;b=b*a+637.333633378831;b=b*a+793.826512519948;b=b*a+440.413735824752;c/=b}
+  else{let b=a+.65;b=a+4/b;b=a+3/b;b=a+2/b;b=a+1/b;c=e/b/2.506628274631}}
+ return z>0?1-c:c}
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+function inv(p){if(p>.5)return -inv(1-p);let z;
+ if(p<.02425){const q=Math.sqrt(-2*Math.log(p));z=(((((-7.784894002430293e-3*q-.3223964580411365)*q-2.400758277161838)*q-2.549732539343734)*q+4.374664141464968)*q+2.938163982698783)/((((7.784695709041462e-3*q+.3224671290700398)*q+2.445134137142996)*q+3.754408661907416)*q+1)}
+ else{const q=p-.5,r=q*q;z=(((((-39.69683028665376*r+220.9460984245205)*r-275.9285104469687)*r+138.357751867269)*r-30.66479806614716)*r+2.506628277459239)*q/(((((-54.47609879822406*r+161.5858368580409)*r-155.6989798598866)*r+66.80131188771972)*r-13.28068155288572)*r+1)}
+ for(let i=0;i<3;i++)z-=(cdf(z)-p)/pdf(z);return z}
+// ---- reading and writing numbers ----
+const num=s=>{s=s.trim().replace(/[−–]/g,'-');return /^[-+]?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const neg=s=>String(s).replace('-','−'),T=v=>neg(+v.toFixed(10)),par=v=>v<0?`(${T(v)})`:T(v);
+const fx=(v,d)=>{let s=v.toFixed(d);if(+s===0)s=s.replace('-','');return neg(s)};
+const near=(v,d)=>Math.abs(v-+v.toFixed(d))<1e-10*Math.max(1,Math.abs(v))?'=':'≈';
+const show4=v=>v<.00005?['&lt;','0.0001']:v>.99995?['&gt;','0.9999']:[near(v,4),v.toFixed(4)];
+const pct=v=>v<.0001?'Less than 0.01%':v>.9999?'More than 99.99%':'About '+(+(v*100).toFixed(2))+'%';
+const val=v=>`${near(v,4)} <b>${fx(v,4)}</b>`,X='<i>X</i>',x_='<i>x</i>',z_='<i>z</i>',mu_='<i>μ</i>',sd_='<i>σ</i>';
+let last=null;
+function run(){
+ const byV=$('dv').checked,m=byV?$('mv').value:$('mp').value,mu=num($('mu').value),sd=num($('sd').value),x=num($('x').value),x2=num($('x2').value),p=num($('p').value),pair=m==='bt'||m==='out';
+ $('rv').hidden=!byV;$('rp').hidden=byV;$('x2w').hidden=!pair;
+ $('xl').innerHTML=m==='bt'?'From':m==='out'?'Below this':'Value, <i class="m">x</i>';$('x2l').textContent=m==='out'?'Or above this':'To';
+ let e='';
+ if(isNaN(mu))e='The mean should be a number.';
+ else if(!(sd>0))e='The standard deviation should be a number greater than 0.';
+ else if(byV){if(isNaN(x)||pair&&isNaN(x2))e='Each value should be a number.';else if(pair&&x2<=x)e='The second value should be greater than the first one.'}
+ else if(p>1&&p<100)e=`Enter percentages as decimals: ${p}% is ${+(p/100).toFixed(8)}.`;
+ else if(!(p>0&&p<1))e='The probability should be a decimal between 0 and 1.';
+ $('model0').innerHTML=isNaN(mu)||!(sd>0)?'':`${X} ~ <i>N</i>(${T(mu)}, ${T(sd)})`;
+ $('err').textContent=e;$('out').hidden=$('ti').hidden=!!e;if(e){last=null;return}
+ const Z=v=>(v-mu)/sd,std=mu===0&&sd===1;let a,b,A,W=[],shade;
+ const zl=(v,n='')=>`${z_}${n} = (${x_} − ${mu_})/${sd_} = (${T(v)} − ${par(mu)})/${T(sd)} ${near(Z(v),2)} ${fx(Z(v),2)}`;
+ if(byV){
+  a=Z(x);b=pair?Z(x2):null;const same=' One exact value has no area, so “or equal to” gives the same answer.';
+  // work in whichever tail is smaller, so far-away values stay accurate
+  A=m==='lt'?cdf(a):m==='gt'?cdf(-a):m==='bt'?(a>0?cdf(-a)-cdf(-b):cdf(b)-cdf(a)):cdf(a)+cdf(-b);
+  const ev=m==='lt'?`${X} &lt; ${T(x)}`:m==='gt'?`${X} &gt; ${T(x)}`:m==='bt'?`${T(x)} &lt; ${X} &lt; ${T(x2)}`:`${X} &lt; ${T(x)} or ${X} &gt; ${T(x2)}`,[g,t]=show4(A);
+  $('ans').innerHTML=`<i>P</i>(${ev}) ${g}\u00a0<b>${t}</b>`;$('two').textContent=/;/.test(g)?'':`${A.toFixed(2)} to two decimal places`;
+  $('say').textContent=`${pct(A)} of values are ${m==='lt'?'less than '+T(x):m==='gt'?'greater than '+T(x):m==='bt'?`between ${T(x)} and ${T(x2)}`:`below ${T(x)} or above ${T(x2)}`}.${same}`;
+  W=pair?[zl(x),zl(x2)]:[zl(x)];
+  if(m==='gt')W.push(`Area to the left ${show4(cdf(a)).join(' ')}, so the area to the right is 1 minus that.`);
+  if(m==='out')W.push(`Left tail ${show4(cdf(a)).join(' ')}, right tail ${show4(cdf(-b)).join(' ')}. Add them.`);
+  shade=m;
+ }else{
+  A=p;const q=T(p),bk=(z,n)=>`${x_} = ${mu_} + ${z_}${sd_} = ${T(mu)} + ${z<0?'('+fx(z,4)+')':fx(z,4)}(${T(sd)}) ≈ ${fx(mu+z*sd,2)}`;
+  if(m==='mid'){const t=(1-p)/2;b=-inv(t);a=-b;const v=mu+a*sd,w=mu+b*sd;
+   $('ans').innerHTML=`<b>${fx(v,4)}</b> to <b>${fx(w,4)}</b>`;$('two').textContent=`${fx(v,2)} to ${fx(w,2)} to two decimal places`;
+   $('say').textContent=`The middle ${T(p*100)}% of values are between ${fx(v,2)} and ${fx(w,2)}.`;
+   W=[`What's left over is 1 − ${q} = ${T(1-p)}, so each tail gets half: ${T(t)}.`,`${z_} ≈ ${fx(a,4)} and ${z_} ≈ ${fx(b,4)}`,bk(a),bk(b)];shade='bt'}
+  else{const hi=m==='hi';a=hi?-inv(p):inv(p);b=null;const v=mu+a*sd;
+   $('ans').innerHTML=`${x_} ${val(v)}`;$('two').textContent=`${fx(v,2)} to two decimal places`;
+   $('say').textContent=hi?`The top ${T(p*100)}% of values are above ${fx(v,2)}.`:`The bottom ${T(p*100)}% of values are below ${fx(v,2)}.`;
+   W=[hi?`Area to the left: 1 − ${q} = ${T(1-p)}`:`Area to the left: ${q}`,`${z_} ≈ ${fx(a,4)}`,bk(a)];shade=hi?'gt':'lt'}
+ }
+ if(std)W.push('This is the standard normal distribution, so <i>x</i> and <i>z</i> are the same.');
+ $('work').innerHTML=W.map(t=>`<li>${t.replace(/([≈=]) (?=[−\d.]+$)/,'$1\u00a0')}</li>`).join('');
+ const u=$('usual').checked;$('ur').innerHTML=u?`Usual range: ${mu_} ± 2${sd_}, from ${fx(mu-2*sd,2)} to ${fx(mu+2*sd,2)}. About 95% of values are in it.`:'';
+ last={mu,sd,a,b,A,shade,u,byV};draw();ti(mu,sd,m,x,x2,p,A,a,b);
+}
+// ---- the picture: everything is drawn on the z scale, and x labels sit on the same ticks ----
+function draw(){
+ if(!last)return;const {mu,sd,a,b,A,shade,u,byV}=last,s=$('g'),w=s.clientWidth||600,H=340,l=26,r=26,top=50,base=H-86;
+ s.setAttribute('viewBox',`0 0 ${w} ${H}`);
+ const far=Math.max(Math.abs(a),b===null?0:Math.abs(b)),R=Math.min(6,Math.max(3.6,far+.5)),Xc=z=>l+(z+R)/(2*R)*(w-l-r),Y=z=>base-(base-top)*Math.exp(-z*z/2),cl=z=>Math.max(-R,Math.min(R,z));
+ const area=(f,t)=>{f=cl(f);t=cl(t);if(t<=f)return'';let d=`M${Xc(f)} ${base}`;for(let i=0;i<=120;i++){const z=f+(t-f)*i/120;d+=`L${Xc(z).toFixed(1)} ${Y(z).toFixed(1)}`}return d+`L${Xc(t)} ${base}Z`};
+ // plum for the part that holds the mean, green for the part away from it; the stronger shade is the area asked about
+ const green=shade==='out'?a<=0&&b>=0:shade==='bt'?a>0||b<0:A<.5,ask=green?'--ok':'--plum',rest=green?'--bar':'--tail';$('out').style.setProperty('--ask',`var(${ask})`);
+ let h='';
+ if(u)h+=`<rect x="${Xc(-2)}" y="${top-8}" width="${Xc(2)-Xc(-2)}" height="${base-top+8}" fill="var(--band)"/><text x="${Xc(0)}" y="${top-14}" text-anchor="middle" font-size="13" fill="var(--plum)">usual range</text>`;
+ h+=`<path d="${area(-R,R)}" fill="var(${rest})"/>`;
+ const parts=shade==='lt'?[[-R,a]]:shade==='gt'?[[a,R]]:shade==='bt'?[[a,b]]:[[-R,a],[b,R]];
+ for(const q of parts)h+=`<path d="${area(...q)}" fill="var(${ask})"/>`;
+ let d='';for(let i=0;i<=240;i++){const z=-R+2*R*i/240;d+=`${i?'L':'M'}${Xc(z).toFixed(1)} ${Y(z).toFixed(1)}`}
+ h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line x1="${l}" x2="${w-r}" y1="${base}" y2="${base}" stroke="var(--ink)"/>`;
+ // the two number lines
+ const dec=v=>(String(v).split('.')[1]||'').length,dig=Math.max(Math.min(4,dec(mu)),Math.max(0,Math.min(6,2-Math.floor(Math.log10(sd))))),lab=k=>neg(+(mu+k*sd).toFixed(dig)),long=Math.max(...[-3,-2,-1,0,1,2,3].map(k=>lab(k).length))*7.4+10,st=Math.ceil(long/(Xc(1)-Xc(0)));
+ for(let k=-Math.floor(R);k<=R;k++){const X0=Xc(k);h+=`<line x1="${X0}" x2="${X0}" y1="${base}" y2="${base+6}" stroke="var(--ink)"/>`;
+  if(k%st===0&&Xc(k)-long/2>14&&Xc(k)+long/2<w+4)h+=`<text x="${X0}" y="${base+22}" text-anchor="middle" font-size="14" fill="var(--ink)">${lab(k)}</text>`;
+  if(Math.abs(k)<=R-.3)h+=`<line x1="${X0}" x2="${X0}" y1="${base+40}" y2="${base+46}" stroke="var(--plum)"/><text x="${X0}" y="${base+62}" text-anchor="middle" font-size="14" fill="var(--plum)">${neg(k)}</text>`}
+ h+=`<line x1="${l}" x2="${w-r}" y1="${base+40}" y2="${base+40}" stroke="var(--plum)"/>`;
+ for(const [t,y,c] of [['x',base+22,'--ink'],['z',base+62,'--plum']])h+=`<text x="4" y="${y}" font-size="17" font-style="italic" font-family="STIX Two Text,Georgia,serif" fill="var(${c})">${t}</text>`;
+ // boundary lines, labelled at the top in x
+ const B=b===null?[a]:[a,b],one=B.length===1;
+ B.forEach((z,i)=>{if(Math.abs(z)>R)return;const X0=Xc(z),t=byV?T(mu+z*sd):fx(mu+z*sd,2),len=t.length*8.6;let an=one?'middle':i?'start':'end',px=X0;
+  if(one)px=Math.max(len/2+2,Math.min(w-len/2-2,X0));else if(i)px=Math.min(X0-4,w-len-2);else px=Math.max(X0+4,len+2);
+  h+=`<line x1="${X0}" x2="${X0}" y1="26" y2="${base}" stroke="var(${byV?'--ink':ask})" stroke-width="2" stroke-dasharray="5 4"/><text x="${px}" y="18" text-anchor="${an}" font-size="16" font-weight="700" fill="var(${byV?'--ink':ask})">${t}</text>`});
+ // area label: beside a tail, or inside the middle when there is room
+ const [g,t]=byV?show4(A):['',T(A)],txt=(/;/.test(g)?g+' ':'')+t,pw=t.length*8.8+(/;/.test(g)?26:14);
+ const pill=(cx,cy,tx)=>{cx=Math.max(pw/2+2,Math.min(w-pw/2-2,cx));h+=`<rect x="${cx-pw/2}" y="${cy-14}" width="${pw}" height="26" rx="8" fill="var(--panel)" stroke="var(${ask})" stroke-width="1.5"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="16" font-weight="700" fill="var(${ask})">${tx}</text>`};
+ if(shade==='bt'){const x1=Xc(cl(a)),x3=Xc(cl(b));if(x3-x1>pw+8)pill((x1+x3)/2,base-46,txt)}
+ else if(shade!=='out'){const L=shade==='lt',e=Xc(cl(a)),room=L?e-l:w-r-e;const near0=pw/2+8,big=A>.5&&Math.abs(e-Xc(0))>near0;pill(big?Xc(0):L?e-Math.max(near0,Math.min(room/2,60)):e+Math.max(near0,Math.min(room/2,60)),Math.min(base-34,Math.abs(a)>1&&(L?a<0:a>0)?Y(a)-26:base-46),txt)}
+ s.innerHTML=h;
+ $('gd').textContent=`The ${green?'green':'plum'} area is ${byV?'the probability you asked for':'the probability you typed'}. The two number lines mark the same places: x in your units, z in standard deviations from the mean.`+(far>R?' Part of what you typed is too far out to show on the graph.':'');
+}
+// ---- calculator steps ----
+const K=t=>`<kbd>${t}</kbd>`,RA='<kbd aria-label="right arrow">►</kbd>';
+function ti(mu,sd,m,x,x2,p,A,a,b){
+ const is84=$('model').value==='84',M=T(mu),S=T(sd),nC=is84?'normalcdf':'Normalcdf',nI='invNorm',[g,t]=show4(A),eq=`${g} <b>${t}</b>`;
+ const open=(n,name)=>is84?`<div class="keys">${K('2nd')}${K('distr')}<span>then choose</span>${K(n+': '+name+'(')}</div>(<b>distr</b> is above the vars key.)`:`<div class="keys">${K('2nd')}${K('stat-reg/distr')}${RA}${K(n+': '+name)}</div>(<b>stat-reg/distr</b> is above the data key.)`;
+ const go=is84?` Then choose <b>Paste</b> and press ${K('enter')}.`:` Press ${K('enter')} after each one, and once more at the end.`,byV=$('dv').checked,NEG=(mu<0||byV&&(x<0||(m==='bt'||m==='out')&&x2<0||is84&&m==='lt'))?` For a negative number, use the ${K('(−)')} key, not the subtraction key.`:'';
+ let h='<ol>';
+ if($('dv').checked){
+  const lo=m==='lt'?null:T(x),up=m==='gt'?null:m==='lt'?T(x):T(x2);
+  h+=`<li>You have a value and want an area, so use <b>${nC}</b>. It finds the area between a lower and an upper number.${m==='lt'?' There is no lower number here, so use one that is very far to the left.':m==='gt'?' There is no upper number here, so use one that is very far to the right.':m==='out'?' You want the two tails, so find the middle and subtract it from 1.':''}</li>`;
+  h+=`<li>Open the menu.${open(2,nC)}</li>`;
+  h+=is84?`<li>Fill in the screen: lower ${K(lo??'−1E99')}, upper ${K(up??'1E99')}, μ ${K(M)}, σ ${K(S)}.${lo&&up?'':` To type E, press ${K('2nd')} ${K('EE')} (above the comma).`}${NEG}${go}</li>`
+   :`<li>Fill in the screen: mean ${K(M)}, sigma ${K(S)}, LOWERbnd ${lo?K(lo):'<b>−1E99</b> (already there, leave it)'}, UPPERbnd ${up?K(up):'<b>1E99</b> (already there, leave it)'}.${NEG}${go}</li>`;
+  if(m==='out'){const [g2,t2]=show4(1-A);h+=`<li>You should see about ${/;/.test(g2)?g2+' ':''}${t2}. Subtract it from 1: ${eq}</li>`}else h+=`<li>You should see ${eq.replace('≈','about').replace(/^= /,'')}${A<.001?', maybe in scientific notation':''}.</li>`;
+ }else{
+  const L=m==='lo'?[p]:m==='hi'?[1-p]:[(1-p)/2,1-(1-p)/2],v=[a,b].slice(0,L.length).map(z=>fx(mu+z*sd,4));
+  h+=`<li>You have an area and want a value, so use <b>${nI}</b>. It only understands <b>area to the left</b>.${m==='lo'?' That is what you have already.':m==='hi'?` The top ${T(p*100)}% has 1 − ${T(p)} = <b>${T(L[0])}</b> to its left.`:` The two tails share 1 − ${T(p)} = ${T(1-p)}, so the lower value has <b>${T(L[0])}</b> to its left and the upper value has <b>${T(L[1])}</b>.`}</li>`;
+  h+=`<li>Open the menu.${open(3,nI)}</li><li>Fill in the screen: area ${K(T(L[0]))}, ${is84?'μ':'mean'} ${K(M)}, ${is84?'σ':'sigma'} ${K(S)}.${is84?' If yours asks for a tail, choose <b>LEFT</b>.':''}${NEG}${go}</li><li>You should see about <b>${v[0]}</b>.</li>`;
+  if(L[1])h+=`<li>Do it all again with area ${K(T(L[1]))}. You should see about <b>${v[1]}</b>.</li>`;
+ }
+ $('tis').innerHTML=h+'</ol>';
+}
+$('f').addEventListener('submit',e=>e.preventDefault());
+for(const t of['input','change']){$('f').addEventListener(t,run);$('usual').addEventListener(t,run);$('model').addEventListener(t,run)}
+const ro=new ResizeObserver(draw);ro.observe($('g'));
+self.normalMath={cdf,inv};
+run();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,select').forEach(e=>{was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
