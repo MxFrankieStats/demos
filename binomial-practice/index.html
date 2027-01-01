@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probability and the binomial: practice</title>
+<meta name="claude:search" content="Unlimited practice with discrete probability for a statistics class: deciding whether a setting is binomial and which condition fails, finding binomial probabilities (exactly, at least, at most, more than, fewer than, between), the mean, standard deviation and usual range, and expected value from a probability table or a game. Every problem has fresh numbers, feedback on common slips, a worked example to look at first, and a worked solution with a bar graph.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* Same look as the normal distribution practice applet, and the same colors: plum = the part around the mean,
+   green = the part away from it; the stronger shade is what is asked about. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --ok:light-dark(#3f7f7a,#86c7bf);--okbg:light-dark(#e1f0ee,#1f3b39);
+ --no:light-dark(#9b3b57,#f0a3b8);--nobg:light-dark(#f8e6ec,#3a1f29);
+ --plum:light-dark(#5C374C,#d8b6c7);--plumbg:light-dark(#f3ecf0,#33242c);--rose:#CE6A85;--band:light-dark(#f3e1e8,#3d2a33);
+ --bar:light-dark(#b98fa3,#8a6076);--tail:light-dark(#a3cbc4,#3f6f69)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}a{color:var(--ok)}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em;white-space:nowrap}.wrap{white-space:normal}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+button{padding:8px 14px;cursor:pointer}
+:is(button,select,input,a,h2):focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.lab{font-weight:700;font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:14px 0 18px}
+.score{margin:0 0 0 auto;align-self:center;font-size:15px;color:var(--mute)}.score b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.score{margin-left:0}}
+.ctx{font-size:18px}.ask{font-size:18px;font-weight:700;margin:12px 0 0}
+#soft{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--plumbg)}#soft p{margin:0 0 4px}
+#soft table{border-collapse:collapse;margin-top:4px}#soft th,#soft td{text-align:left;padding:3px 26px 3px 0;font-variant-numeric:tabular-nums}
+#soft td{font-family:"STIX Two Text",Georgia,serif;font-size:18px}#soft th{font-size:14px}
+#fields{display:grid;gap:14px}#fields label{display:block;font-weight:700;margin-bottom:4px}
+.hint{font-weight:400;font-size:14px;color:var(--mute)}
+#fields input{width:min(100%,220px);padding:6px 10px}#fields select{width:min(100%,340px);padding:6px 10px}
+.pair{display:flex;flex-wrap:wrap;gap:10px 18px}.pair>div{flex:1 1 180px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.fb{margin:6px 0 0;padding:6px 10px;border-radius:8px;font-size:15px;max-width:60ch}.fb:empty{display:none}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}.fb.no{background:var(--nobg);border-left:4px solid var(--no)}
+#opts{display:grid;gap:8px;margin-top:8px}#opts button{text-align:left;line-height:1.35}
+.steps{margin-top:18px}.steps ol{margin:12px 0 0;padding-left:1.3em}.steps li{margin:0 0 12px;max-width:80ch}
+svg{display:block;width:100%;height:auto;margin:6px 0 4px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tbl{border-collapse:collapse;margin:6px 0 10px}.tbl th,.tbl td{border:1px solid var(--line);padding:5px 11px;text-align:center;font-variant-numeric:tabular-nums}
+.tbl th{background:var(--plumbg);font-size:15px}.tbl td{font-family:"STIX Two Text",Georgia,serif;font-size:18px}.scroll{overflow-x:auto}@media(max-width:480px){.tbl th,.tbl td{padding:5px 7px}.tbl td{font-size:16px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Probability and binomial practice</h1>
+<p>Practice as many as you like. Every problem has fresh numbers. If you'd rather see one worked out first, ask for an example, then come back and try yours.</p>
+
+<div class="top">
+ <div><span class="lab" id="tLab">Problem type</span><span class="seg" id="type" role="group" aria-labelledby="tLab">
+  <button data-v="mix" aria-pressed="true">Mixed</button><button data-v="set" aria-pressed="false">Is it binomial?</button>
+  <button data-v="prob" aria-pressed="false">Find a probability</button><button data-v="range" aria-pressed="false">Usual range</button>
+  <button data-v="ev" aria-pressed="false">Expected value</button></span></div>
+ <div id="techW"><span class="lab" id="hLab">Software output</span><span class="seg" id="tech" role="group" aria-labelledby="hLab">
+  <button data-v="given" aria-pressed="true">Give it to me</button><button data-v="find" aria-pressed="false">I'll use my calculator</button></span></div>
+ <button class="go" id="new">New problem</button>
+ <p class="score" id="score" aria-live="polite"></p>
+</div>
+
+<div class="grid">
+<section class="card" aria-labelledby="pTitle">
+ <h2 id="pTitle" tabindex="-1">The problem</h2>
+ <div class="ctx" id="ctx"></div>
+ <p class="ask" id="ask"></p>
+ <div id="soft"></div>
+</section>
+<section class="card" aria-labelledby="aTitle">
+ <h2 id="aTitle">Your answers</h2>
+ <div id="decide">
+  <p id="dq"></p>
+  <div id="opts" role="group" aria-labelledby="dq"></div>
+ </div>
+ <p class="fb" id="fb_dec" aria-live="polite" style="margin-bottom:12px"></p>
+ <form id="ans" autocomplete="off">
+  <div id="fields"></div>
+  <p class="fb" id="done" aria-live="polite" style="margin-top:14px"></p>
+ </form>
+ <div class="row2" id="acts"><button class="go" type="submit" form="ans" id="chk">Check my answers</button><button class="go" type="button" id="next" hidden>Next problem</button>
+ <button type="button" id="exb">Show me one like this first</button><button type="button" id="show" aria-expanded="false" aria-controls="steps">Show the worked solution</button></div>
+ <div id="exw" hidden><p>This is a worked example with different numbers. Read through the steps below, then try yours. Your problem is saved.</p><button class="go" type="button" id="back">Back to my problem</button></div>
+</section>
+</div>
+
+<section class="card steps" id="steps" hidden aria-labelledby="sTitle">
+ <h2 id="sTitle">Worked solution</h2>
+ <ol id="slist"></ol>
+ <svg id="pic" role="img" aria-labelledby="picT"></svg><p class="mute" id="picT"></p>
+ <button class="go" type="button" id="back2" hidden>Back to my problem</button>
+</section>
+
+<p class="mute" style="margin-top:18px">Every situation is made up for practice. Round to two decimal places. See OpenStax <i>Introductory Statistics 2e</i>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-1-probability-distribution-function-pdf-for-a-discrete-random-variable">section 4.1</a> for probability tables, <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-2-mean-or-expected-value-and-standard-deviation">section 4.2</a> for expected value and <a href="https://openstax.org/books/introductory-statistics-2e/pages/4-3-binomial-distribution">section 4.3</a> for the binomial.</p>
+</main>
+
+<script>
+{
+/*DATA: made-up situations. y = the outcome whose percent is given, n = the other one; 1 = said about a single item.
+ small, big = sample sizes for probability problems and usual range problems.*/
+const CTX=[
+ {tag:"flights",lead:p=>`Suppose an airline's flights are on time ${p}% of the time.`,draw:n=>`${n} of its flights are chosen at random.`,items:"flights",y:"are on time",y1:"is on time",n:"are not on time",n1:"is not on time",p:[.6,.85],small:[8,16],big:[80,400]},
+ {tag:"seeds",lead:p=>`Suppose ${p}% of one kind of seed will sprout.`,draw:n=>`${n} seeds are planted, far enough apart that they don't affect each other.`,items:"seeds",y:"sprout",y1:"sprouts",n:"don't sprout",n1:"doesn't sprout",p:[.7,.9],small:[7,15],big:[80,300]},
+ {tag:"jobs",lead:p=>`Suppose ${p}% of the students at a large college have a job.`,draw:n=>`${n} students are chosen at random.`,items:"students",y:"have a job",y1:"has a job",n:"don't have a job",n1:"doesn't have a job",p:[.4,.75],small:[6,16],big:[40,300]},
+ {tag:"packages",lead:p=>`Suppose ${p}% of the packages from a large online store arrive late.`,draw:n=>`${n} packages are chosen at random.`,items:"packages",y:"arrive late",y1:"arrives late",n:"don't arrive late",n1:"doesn't arrive late",p:[.08,.25],small:[8,20],big:[150,600]},
+ {tag:"quiz",lead:()=>`A student guesses on every question of a multiple-choice quiz. Each question has 4 choices, so each guess has a 25% chance of being right.`,draw:n=>`The quiz has ${n} questions.`,items:"answers",y:"are right",y1:"is right",n:"are wrong",n1:"is wrong",p:[.25,.25],small:[6,16],big:[40,100]},
+ {tag:"shots",lead:p=>`A basketball player makes ${p}% of her free throws, and one shot doesn't affect the next.`,draw:n=>`She takes ${n} free throws.`,items:"shots",y:"go in",y1:"goes in",n:"miss",n1:"misses",p:[.55,.85],small:[6,15],big:[60,250]},
+ {tag:"spinner",lead:p=>`A board game spinner lands on green ${p}% of the time.`,draw:n=>`It is spun ${n} times.`,items:"spins",y:"land on green",y1:"lands on green",n:"don't land on green",n1:"doesn't land on green",p:[.2,.45],small:[6,16],big:[50,200]},
+ {tag:"phones",lead:p=>`Suppose ${p}% of the phones from a large factory have a scratched screen.`,draw:n=>`${n} phones are chosen at random.`,items:"phones",y:"have a scratch",y1:"has a scratch",n:"don't have a scratch",n1:"doesn't have a scratch",p:[.05,.2],small:[10,20],big:[200,800]},
+ {tag:"bikes",lead:p=>`Suppose ${p}% of the adults in a large city know how to ride a bike.`,draw:n=>`${n} adults are chosen at random.`,items:"adults",y:"know how to ride",y1:"knows how to ride",n:"don't know how to ride",n1:"doesn't know how to ride",p:[.55,.85],small:[7,16],big:[60,400]}
+];
+/* settings that are NOT binomial. why: until = no fixed number, dep = not independent, diff = p changes, multi = more than two outcomes.
+ ask: the question used in Mixed (multi has none, because counting one outcome would make it binomial) */
+const NOT=[
+ {why:"until",tag:"flights",t:()=>`Suppose an airline's flights are late 20% of the time. You check its flights one at a time, at random, until you find a late one, and count how many you checked.`,ask:k=>`What is the probability that you check more than ${k} flights?`},
+ {why:"until",tag:"shots",t:()=>`A basketball player makes 30% of her three-point shots, and one shot doesn't affect the next. She keeps shooting until one goes in, and counts how many shots she took.`,ask:k=>`What is the probability that it takes her at least ${k} shots?`},
+ {why:"until",tag:"quiz",t:()=>`A student guesses on multiple-choice questions until one is right, and counts how many questions it took. Each question has 4 choices.`,ask:k=>`What is the probability that it takes at most ${k} questions?`},
+ {why:"until",tag:"spinner",t:()=>`A board game spinner lands on green 25% of the time. You spin until it lands on green, and count the spins.`,ask:k=>`What is the probability that it takes more than ${k} spins?`},
+ {why:"until",tag:"bikes",t:()=>`Suppose 15% of the adults in a large city don't know how to ride a bike. You ask adults at random until you find one who doesn't, and count how many you asked.`,ask:k=>`What is the probability that you ask at least ${k} adults?`},
+ {why:"dep",tag:"flu",t:n=>`${n} roommates share an apartment. Each has a 20% chance of bringing the flu home, and if one gets it, the others are likely to catch it. You count how many get the flu this winter.`,n:[4,7],ask:(k,n)=>`What is the probability that at least 2 of the ${n} roommates get the flu?`},
+ {why:"dep",tag:"storm",t:n=>`Flights from an airport are late 15% of the time. During one big snowstorm, when a delay on one flight holds up the next, you watch ${n} flights in a row and count the late ones.`,n:[8,14],ask:(k,n)=>`What is the probability that more than ${k} of the ${n} flights are late?`},
+ {why:"dep",tag:"friends",t:n=>`${n} friends always go to the movies together or not at all. On any weekend, each has a 40% chance of going. You count how many go this weekend.`,n:[5,8],ask:(k,n)=>`What is the probability that exactly 3 of the ${n} friends go?`},
+ {why:"dep",tag:"line",t:n=>`A machine ruins 5% of the chargers it makes. When it overheats, one ruined charger usually means the next few are ruined too. You test ${n} in a row and count the ruined ones.`,n:[10,15],ask:(k,n)=>`What is the probability that at least 2 of the ${n} chargers are ruined?`},
+ {why:"dep",tag:"power",t:n=>`In a windstorm, a house in this town has a 10% chance of losing power. You check ${n} houses on the same power line, where one broken wire puts out the whole street, and count how many lose power.`,n:[6,12],ask:(k,n)=>`What is the probability that at most ${k} of the ${n} houses lose power?`},
+ {why:"diff",tag:"shots",t:n=>`A basketball player makes 80% of her free throws and 10% of her shots from half court. She takes ${n} free throws and then ${n} shots from half court, and counts how many go in.`,n:[5,10],ask:k=>`What is the probability that at least ${k} of the shots go in?`},
+ {why:"diff",tag:"quiz",t:n=>`A student guesses on every question of a quiz with ${n} true or false questions and ${n} multiple-choice questions, each with 4 choices. The student counts how many are right.`,n:[5,10],ask:k=>`What is the probability that at least ${k} of the answers are right?`},
+ {why:"diff",tag:"seeds",t:n=>`You plant ${n} tomato seeds, which sprout 85% of the time, and ${n} lavender seeds, which sprout 40% of the time. You count how many sprout.`,n:[5,10],ask:k=>`What is the probability that more than ${k} of the seeds sprout?`},
+ {why:"diff",tag:"flights",t:n=>`One airline is on time 80% of the time and another 65%. You choose ${n} flights at random from each airline and count how many are on time.`,n:[5,9],ask:k=>`What is the probability that fewer than ${k} of the flights are on time?`},
+ {why:"multi",tag:"season",t:n=>`${n} people are chosen at random and asked for their favorite season. You record whether each one says winter, spring, summer or fall.`,n:[20,60]},
+ {why:"multi",tag:"stars",t:n=>`${n} customers are chosen at random and give a café 1, 2, 3, 4 or 5 stars. You record each rating.`,n:[12,40]},
+ {why:"multi",tag:"travel",t:n=>`${n} students are chosen at random. You record whether each one got to campus by car, by bus, by bike or on foot.`,n:[15,50]},
+ {why:"multi",tag:"apples",t:n=>`${n} apples are chosen at random from a large orchard. You sort each one as small, medium or large.`,n:[12,40]}
+];
+const TABLES=["the number of pets in a household in one town","the number of cars owned by a college student","the number of classes a student misses in a month","the number of cups of coffee a customer buys in a week","the number of siblings of a student at one school","the number of goals a soccer team scores in a game"];
+const GAMES=["A school carnival game pays out these prizes.","A raffle pays out these prizes.","A scratch-off ticket pays out these prizes.","A prize wheel at a fair pays out these prizes."];
+const APPLET="https://mxfrankiestats.github.io/demos/binomial-applet/";
+/*ENDDATA*/
+
+/* ---- the math ---- */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)],uni=(a,b)=>a+Math.random()*(b-a);
+const rnd=(x,d)=>{const t=+(+x).toFixed(10),s=Math.sign(t),v=s*Math.round(+(Math.abs(t)+"e"+d))*10**-d;return Number.isFinite(v)?+v.toFixed(d)||0:+t.toFixed(d)};
+const neg=s=>String(s).replace("-","−"),T=v=>neg(+(+v).toFixed(6)),f2=v=>neg(rnd(v,2).toFixed(2)),near=(a,b,t)=>Math.abs(a-b)<=t+1e-9;
+function pmf(n,p){let l=n*Math.log(1-p);const L=Math.log(p/(1-p)),a=[];for(let k=0;k<=n;k++){a.push(Math.exp(l));l+=Math.log((n-k)/(k+1))+L}return a}
+const sum=(a,i,j)=>{let s=0;for(let k=Math.max(0,i);k<=Math.min(a.length-1,j);k++)s+=a[k];return s};
+const P4=x=>rnd(x,4),$n=v=>"$"+Math.abs(v).toString().replace(/\B(?=(\d{3})+(?!\d))/g,",");
+const I=s=>`<i>${s}</i>`,X=I("X"),MU=I("μ"),SG=I("σ"),M=s=>`<span class="m">${s}</span>`,W=s=>`<span class="m wrap">${s}</span>`;
+const RT=s=>`√<span style="border-top:1.3px solid currentColor;padding:0 2px">${s}</span>`;
+
+/* ---- making problems. group: set, prob, range, ev, not; kind: the exact question ---- */
+const PK=["ge","ge","gt","lt","le","bt","ex"],GROUP={set:"set",not:"not",ex:"prob",ge:"prob",gt:"prob",le:"prob",lt:"prob",bt:"prob",range:"range",miss:"ev",game:"ev",valid:"ev"};
+function setting(big,avoid){const c=pick(CTX.filter(c=>c.tag!==avoid)),r=rnd(uni(...c.p),2),swap=Math.random()<.4,rg=big?c.big:c.small;
+ let n=ri(...rg);if(big)n=n>150?Math.round(n/10)*10:Math.round(n/5)*5;
+ return{c:CTX.indexOf(c),tag:c.tag,rate:r,swap,n,p:swap?rnd(1-r,2):r}}
+function probs(k,lo){for(;;){const w=Array.from({length:k},(_,i)=>uni(.4,1)*Math.exp(-((i-uni(.6,1.8))**2)/uni(2,5))),t=w.reduce((a,b)=>a+b),p=w.map(v=>rnd(v/t,2));p[1]=rnd(p[1]+1-p.reduce((a,b)=>a+b),2);if(Math.min(...p)>=lo&&near(p.reduce((a,b)=>a+b),1,1e-9))return p}}
+function make(kind,avoid,o={}){
+ for(;;){
+  const g=GROUP[kind];
+  if(kind==="not"){const L=NOT.map((x,i)=>i).filter(i=>NOT[i].tag!==avoid&&(!o.why||NOT[i].why===o.why)&&(!o.mixed||NOT[i].ask));
+   const why=o.why||pick([...new Set(L.map(i=>NOT[i].why))]),i=pick(L.filter(i=>NOT[i].why===why)),s=NOT[i],n=s.n?ri(...s.n):0;return{kind,group:g,i,tag:s.tag,why,n,k:why==="diff"?ri(4,n+2):ri(3,5),mixed:!!o.mixed}}
+  if(kind==="set")return{kind,group:g,...setting(Math.random()<.3,avoid)};
+  if(g==="prob"){
+   const p={kind,group:g,...setting(false,avoid)},a=pmf(p.n,p.p),m=p.n*p.p,s=Math.sqrt(m*(1-p.p));
+   let k=Math.round(m+uni(-1.7,1.7)*s),k2;if(kind==="bt"){k=Math.round(m-uni(.1,1.5)*s);k2=k+ri(2,Math.max(2,Math.round(2*s)))}
+   if(k<(kind==="ge"||kind==="ex"?1:kind==="lt"?2:1)||(k2||k)>p.n-1)continue;
+   p.k=k;if(k2)p.k2=k2;
+   [p.lo,p.hi]={ex:[k,k],ge:[k,p.n],gt:[k+1,p.n],le:[0,k],lt:[0,k-1],bt:[k,k2]}[kind];
+   const C=j=>j<0?0:P4(sum(a,0,j));p.ans=kind==="ex"?P4(a[k]):P4(C(p.hi)-C(p.lo-1));
+   // leave out answers that a common slip would also land on
+   if(p.ans<.04||p.ans>.96||near(p.ans,.5,.03)||a[k]<.03||(kind==="ex"&&near(sum(a,0,k),p.ans,.035))||(k2&&a[k2]<.03))continue;
+   const q=pmf(p.n,1-p.p);if(near(sum(q,p.lo,p.hi),p.ans,.03))continue;return p}
+  if(g==="range"){
+   const p={kind,group:g,...setting(true,avoid)};p.m=rnd(p.n*p.p,2);p.s=rnd(Math.sqrt(p.n*p.p*(1-p.p)),2);if(p.m<=8||p.n*(1-p.p)<=8)continue;
+   p.L=rnd(p.m-2*p.s,2);p.H=rnd(p.m+2*p.s,2);const z=Math.random()<.5?uni(.2,1.8):uni(2.2,3.4);p.obs=Math.round(p.m+(Math.random()<.5?-1:1)*z*p.s);
+   if(p.obs<1||p.obs>=p.n||Math.min(Math.abs(p.obs-p.L),Math.abs(p.obs-p.H))<.5)continue;
+   p.v=p.obs<p.L?"low":p.obs>p.H?"high":"in";return p}
+  if(kind==="game"){
+   const top=pick([20,50,100,200,500]),mid=pick([5,10]),pt=pick([.01,.02,.03,.04,.05]),pm=pick([.1,.12,.15,.2,.25]),x=[0,mid,top],pr=[rnd(1-pt-pm,2),pm,pt];
+   if(Math.random()<.5&&mid===10){x.splice(1,0,2);const e=pick([.1,.2]);pr[0]=rnd(pr[0]-e,2);pr.splice(1,0,e)}
+   const ev=rnd(x.reduce((s,v,i)=>s+v*pr[i],0),2),cost=Math.max(1,Math.round(ev+uni(-3,4)));if(near(ev,cost,.15))continue;
+   const i=ri(0,GAMES.length-1);if(avoid==="g"+i)continue;return{kind,group:g,i,tag:"g"+i,x,pr,ev,cost,net:rnd(ev-cost,2)}}
+  const i=ri(0,TABLES.length-1);if(avoid==="t"+i)continue;
+  const k=pick([4,5,5]),pr=probs(k,.04),x=pr.map((_,j)=>j),ev=rnd(x.reduce((s,v)=>s+v*pr[v],0),2),p={kind,group:g,i,tag:"t"+i,x,pr,ev};
+  if(near(ev,rnd(x.reduce((a,b)=>a+b)/k,2),.05))continue;
+  if(kind==="miss"){p.hole=ri(1,k-1);return p}
+  p.bad=o.bad||pick(["ok","ok","sum","neg"]);
+  if(p.bad==="sum"){const j=ri(0,k-1),d=pick([-.15,-.1,-.05,.05,.1,.15]);if(pr[j]+d<.03)continue;pr[j]=rnd(pr[j]+d,2)}
+  if(p.bad==="neg"){const j=ri(1,k-1),d=pick([.03,.05,.08,.1]),t=pr[j];pr[j]=-d;pr[0]=rnd(pr[0]+t+d,2)}
+  return p;
+ }
+}
+const at=(p)=>CTX[p.c],who=p=>/students|adults/.test(at(p).items)?"who":"that",V=p=>p.swap?at(p).n:at(p).y,V1=p=>p.swap?at(p).n1:at(p).y1,other=p=>p.swap?at(p).y:at(p).n,pct=v=>T(rnd(v*100,0));
+
+/* ---- a decision before the calculation. opts: [id, text]; yes = the right one ---- */
+const COND=[["yes","<b>Yes, it's binomial</b>"],["until","<b>No.</b> There's no fixed number of trials"],["multi","<b>No.</b> There are more than two outcomes"],["dep","<b>No.</b> The trials aren't independent"],["diff","<b>No.</b> The probability of success isn't the same every time"]];
+const WHY={until:"You don't know ahead of time how many trials there will be. They go on until something happens.",multi:"Each trial is sorted into more than two outcomes, so there's no single success and failure.",dep:"One result changes the chances for the others.",diff:"Some trials have a different probability of success from the rest."};
+function gateOf(p,type){
+ if(p.kind==="valid")return{q:"<b>First:</b> is this a valid probability distribution?",opts:[["ok","<b>Yes, it's valid</b>"],["sum","<b>No.</b> The probabilities don't add up to 1"],["neg","<b>No.</b> A probability can't be negative"]],right:p.bad,
+  yes:{ok:"Every probability is between 0 and 1, and they add up to 1.",sum:`They add up to ${T(rnd(p.pr.reduce((a,b)=>a+b),2))}.`,neg:"One of them is below 0. Every probability has to be between 0 and 1, even when they all add up to 1."}[p.bad],
+  slip:v=>v==="ok"?"Check both rules: every probability is between 0 and 1, and together they add up to 1.":v==="sum"?"Add them again. They do add up to 1.":"Look again. None of them is below 0."};
+ if(p.group==="ev"||type==="prob"||type==="range")return null;
+ const r=p.group==="not"?p.why:"yes",c=p.group==="not"?null:at(p);
+ return{q:`${type==="mix"?"<b>Before you calculate:</b> ":""}Is this a binomial setting?`,opts:COND,right:r,yes:r==="yes"?`There are ${p.n} trials, each one has two outcomes, one doesn't affect another, and the probability is the same every time.`:WHY[r],
+  slip:v=>{if(r==="yes")return{until:`The number of trials is set: there are ${p.n}.`,multi:`There are only two outcomes we care about: ${c.items} ${who(p)} ${c.y}, and ${c.items} ${who(p)} ${c.n}.`,dep:"Nothing here says that one result changes another.",diff:"Look at the percent. It's the same for every trial."}[v];
+   if(v==="yes")return"One of the four conditions fails here. Check them one at a time: a fixed number of trials, two outcomes, independent trials, the same probability every time.";
+   return{until:r==="until"?"":"The number of trials is set ahead of time here.",multi:"We're only counting one kind of outcome here, so it either happens or it doesn't.",dep:r==="diff"?"One result doesn't change another here. Look at the percents.":r==="until"?"One trial doesn't affect the next here. When do the trials stop?":"One answer doesn't change another here. What gets written down for each one?",diff:r==="dep"?"Look at how the results affect each other instead. What happens to the others after one success?":r==="until"?"The probability is the same each time here. When do the trials stop?":"Look at what gets written down for each one."}[v]}}}
+
+/* ---- answer boxes ---- */
+const PH={ex:p=>`exactly ${p.k}`,ge:p=>`at least ${p.k}`,gt:p=>`more than ${p.k}`,le:p=>`at most ${p.k}`,lt:p=>`fewer than ${p.k}`,bt:p=>`between ${p.k} and ${p.k2}`};
+const EV=p=>p.kind==="bt"?`${p.k} ≤ ${X} ≤ ${p.k2}`:`${X} ${{ex:"=",ge:"≥",gt:"&gt;",le:"≤",lt:"&lt;"}[p.kind]} ${p.k}`;
+const pField=(p)=>({id:"p",label:`Probability of success, ${I("p")}`,hint:"(a decimal)",prob:1,ok:v=>near(v,p.p,1e-6),yes:`We're counting ${at(p).items} ${who(p)} ${V(p)}, so that's the success.`,
+ slip:v=>v>1?"Write it as a decimal. 35% is 0.35.":near(v,1-p.p,1e-6)?`That's the probability for ${at(p).items} ${who(p)} ${other(p)}. We're counting the ones that <b>${V(p)}</b>.`:`Look for the percent in the problem, then check which outcome we're counting: ${at(p).items} ${who(p)} ${V(p)}.`});
+function loSlip(p,v){const k=p.k;
+ if(v===p.lo+1&&p.kind==="ge")return`“At least ${k}” includes ${k} itself.`;if(v===p.lo-1&&p.kind==="gt")return`“More than ${k}” doesn't include ${k}. Start at the next count.`;
+ if((p.kind==="le"||p.kind==="lt")&&v===1)return"Zero is a possible count too!";if(p.kind==="bt"&&v===k+1)return`${k} is included here.`;
+ if(p.kind==="le"||p.kind==="lt")return`“${p.kind==="le"?"At most":"Fewer than"} ${k}” goes all the way down. What's the smallest count possible?`;
+ return"Not quite. What's the smallest count that fits the words?"}
+function hiSlip(p,v){const k=p.k;
+ if(p.kind==="lt"&&v===k)return`“Fewer than ${k}” doesn't include ${k}. Stop at the count before it.`;if(p.kind==="le"&&v===k-1)return`“At most ${k}” includes ${k} itself.`;
+ if(p.kind==="bt"&&v===p.k2-1)return`${p.k2} is included here.`;if(p.kind==="ex")return`“Exactly ${k}” is just one count, so the smallest and largest are the same.`;
+ if(p.kind==="ge"||p.kind==="gt")return v>p.n?`There are only ${p.n} ${at(p).items}, so the count can't go past ${p.n}.`:`“${p.kind==="ge"?"At least":"More than"} ${k}” goes all the way up. What's the largest count possible?`;
+ return"Not quite. What's the largest count that fits the words?"}
+function aSlip(p,v){
+ if(v>1&&near(v/100,p.ans,.0101))return"Right idea! Write it as a decimal, not a percent.";if(v<0||v>1)return"A probability is always between 0 and 1.";
+ const a=pmf(p.n,p.p),C=j=>sum(a,0,j),k=p.k,S=(t,m)=>near(v,t,.0101)&&!near(t,p.ans,.02)?m:"",L=`${I("P")}(${X} ≤ `;let s="";
+ if(p.kind==="ge")s=S(1-C(k),`That's “more than ${k}”. You took away ${k} itself, but “at least ${k}” keeps it. Subtract ${M(L+(k-1)+")")}.`)||S(C(k),`That's ${M(L+k+")")}, “at most ${k}”. You want ${k} and up.`)||S(C(k-1),"That's the part you don't want. Take it away from 1.")||S(a[k],`That's only exactly ${k}. Keep going up to ${p.n}.`);
+ if(p.kind==="gt")s=S(1-C(k-1),`That still includes ${k}. “More than ${k}” starts at ${k+1}, so subtract ${M(L+k+")")}.`)||S(C(k),"That's the part you don't want. Take it away from 1.")||S(C(k-1),"That's the other side. You want the counts above it.");
+ if(p.kind==="le")s=S(C(k-1),`That stops at ${k-1}. “At most ${k}” includes ${k}.`)||S(1-C(k),`That's “more than ${k}”. You want ${k} and down.`)||S(a[k],`That's only exactly ${k}. Add the counts below it too.`)||S(1-C(k-1),"That's the other side. You want the counts from 0 up.");
+ if(p.kind==="lt")s=S(C(k),`That includes ${k}. “Fewer than ${k}” stops at ${k-1}, so use ${M(L+(k-1)+")")}.`)||S(1-C(k-1),`That's “at least ${k}”. You want the counts below ${k}.`)||S(a[k-1],`That's only exactly ${k-1}. Add the counts below it too.`);
+ if(p.kind==="ex")s=S(C(k),`That adds up every count from 0 to ${k}. You want just the one bar at ${k}.`)||S(1-C(k-1),`That's ${k} or more. You want just the one bar at ${k}.`);
+ if(p.kind==="bt")s=S(C(p.k2)-C(k),`That leaves out ${k}. To keep it, subtract ${M(L+(k-1)+")")}.`)||S(C(p.k2),`That's every count from 0 to ${p.k2}. Take away the counts below ${k}.`)||S(1-p.ans,"That's everything outside. You want the part between them.")||S(C(p.k2-1)-C(k-1),`That leaves out ${p.k2}.`)||S(C(p.k2-1)-C(k),"That leaves out both ends. Keep them.");
+ return s||S(sum(pmf(p.n,1-p.p),p.lo,p.hi),`Check your success. We're counting ${at(p).items} ${who(p)} ${V(p)}, so ${M(I("p")+" = "+T(p.p))}.`)||`Not quite. You want the counts from ${p.lo} to ${p.hi}. Software adds from 0 up, so take away what you don't need.`}
+function fieldsOf(p){
+ const H="(two decimal places)",num2=(id,label,ans,tol,slip,x={})=>({id,label,hint:H,ok:v=>near(v,ans,tol),yes:`${M(f2(ans))}.`,slip,...x});
+ if(p.kind==="set")return[{id:"n",pair:1,label:`Number of trials, ${I("n")}`,ok:v=>v===p.n,yes:`There are ${p.n} trials.`,slip:()=>`How many ${at(p).items} are there?`},{...pField(p),pair:1,yes:`We're counting ${at(p).items} ${who(p)} ${V(p)}. So ${M(`${X} ~ ${I("B")}(${p.n}, ${f2(p.p)})`)}.`}];
+ if(p.group==="prob")return[pField(p),
+  {id:"lo",pair:1,label:"Smallest count you want",ok:v=>v===p.lo,yes:`Starts at ${p.lo}.`,slip:v=>loSlip(p,v)},{id:"hi",pair:1,label:"Largest count you want",ok:v=>v===p.hi,yes:`Ends at ${p.hi}.`,slip:v=>hiSlip(p,v)},
+  {id:"pr",label:"Probability",hint:"(a decimal, two places)",prob:1,ok:v=>near(v,p.ans,.0101),yes:`${M(I("P")+"("+EV(p)+") = "+p.ans.toFixed(4))}, which rounds to ${M(f2(p.ans))}.`,slip:v=>aSlip(p,v)}];
+ if(p.kind==="range"){const {n,m,s}=p,q=1-p.p,end=(id,label,ans,sg)=>num2(id,label,ans,.021,v=>near(v,m+sg*s,.02)?"That's only 1 standard deviation from the mean. Go 2.":near(v,m-sg*2*s,.03)?"That's the other end. These two are switched.":near(v,m+sg*3*s,.05)?"That's 3 standard deviations. The usual range goes 2.":near(v,m+sg*2*n*p.p*q,.05)?"That uses the variance. Use the standard deviation.":`Not quite. Start at the mean and go ${sg<0?"down":"up"} 2 standard deviations: ${M(`${MU} ${sg<0?"−":"+"} 2${SG}`)}.`,{pair:1});
+  return[num2("m",`Mean, ${MU}`,m,.011,v=>near(v,n*q,.02)?`That's the mean for ${at(p).items} ${who(p)} ${other(p)}. We're counting the ones that <b>${V(p)}</b>.`:near(v,n*p.p*100,1)?"Write the percent as a decimal first.":`Not quite. ${M(MU+" = "+I("np"))}.`,{pair:1}),
+   num2("s",`Standard deviation, ${SG}`,s,.011,v=>near(v,n*p.p*q,.03)?`That's ${M(I("npq"))}, the variance. Now take the square root.`:near(v,Math.sqrt(n*p.p),.011)?`That's ${M(RT(I("np")))}. Multiply by ${M(I("q"))} too, before the square root.`:near(v,Math.sqrt(p.p*q/n),.006)||near(v,Math.sqrt(p.p*q),.006)?`Multiply by ${M(I("n"))} under the square root: ${M(RT(I("npq")))}.`:near(v,n*Math.sqrt(p.p*q),.05)?`${M(I("n"))} goes under the square root too: ${M(RT(I("npq")))}.`:`Not quite. ${M(SG+" = "+RT(I("npq")))}, with ${M(I("q")+" = 1 − "+I("p"))}.`,{pair:1}),
+   end("L","Lower end",p.L,-1),end("H","Upper end",p.H,1),
+   {id:"v",label:`Is ${p.obs} unusual?`,opts:[["low","Yes, it's unusually low"],["in","No, it's in the usual range"],["high","Yes, it's unusually high"]],ok:v=>v===p.v,yes:p.v==="in"?`${p.obs} is between ${f2(p.L)} and ${f2(p.H)}.`:`${p.obs} is ${p.v==="low"?"below":"above"} the usual range. That doesn't make it impossible, but it's worth asking why.`,slip:()=>`Compare ${p.obs} with the two ends of the usual range. Unusual means it's outside.`}]}
+ const flat=p.x&&p.x.reduce((a,b)=>a+b)/p.x.length,evS=v=>near(v,flat,.011)?"That's the plain average of the values. Weight each one by its probability: multiply, then add.":p.x.length&&near(v,p.ev/p.x.length,.011)?"Don't divide at the end. The probabilities have already done the weighting.":p.pr.some((q,i)=>q===Math.max(...p.pr)&&near(v,p.x[i],1e-9))?"That's the most likely value. The expected value is the long-run average.":"Not quite. Multiply each value by its probability, then add them all up.";
+ if(p.kind==="miss"){const h=p.pr[p.hole];return[{id:"h",label:`Missing probability, ${M(`${I("P")}(${p.hole})`)}`,hint:H,prob:1,ok:v=>near(v,h,1e-6),yes:"Now they add up to 1.",slip:v=>near(v,1-h,1e-6)?"That's what the others add up to. What's left, to get to 1?":"Not quite. All the probabilities add up to 1."},num2("e",`Expected value, ${MU}`,p.ev,.011,evS)]}
+ if(p.kind==="game")return[num2("e","Expected value of the prize",p.ev,.011,evS,{hint:"(in dollars)"}),num2("w",`Average result per play, after paying ${$n(p.cost)}`,p.net,.011,v=>near(v,-p.net,.011)?`Check the sign. It's the prize minus the cost, so a loss is negative.`:near(v,p.ev,.011)?`That's before you pay. Take away the ${$n(p.cost)} it costs to play.`:near(v,p.ev+p.cost,.011)?"Subtract the cost instead of adding it. You pay it every time.":"Not quite. Take the expected value of the prize and subtract the cost to play.",{hint:"(negative if you lose money)",yes:`${M(f2(p.net))}. Over many, many plays, you'd ${p.net<0?"lose":"come out ahead by"} about ${$n(0).slice(0,1)+f2(Math.abs(p.net))} per play, on average.`})];
+ return[num2("e",`Expected value, ${MU}`,p.ev,.011,evS)]}
+function num(s){let t=String(s).trim().replace(/[−–]/g,"-").replace(/[,\s$]/g,"");const pc=/%$/.test(t);t=t.replace(/%$/,"");return/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)?(pc?+t/100:+t):null}
+
+/* ---- words ---- */
+const tab=(h,a,h2,b)=>`<div class="scroll"><table class="tbl"><tr><th scope="row">${h}</th>${a.map(v=>`<td>${v}</td>`).join("")}</tr><tr><th scope="row">${h2}</th>${b.map(v=>`<td>${v}</td>`).join("")}</tr></table></div>`;
+function words(p){
+ if(p.kind==="not"){const s=NOT[p.i];return[`<p>${s.t(p.n)}</p>`,p.mixed?s.ask(p.k,p.n):"Is this a binomial setting?"]}
+ if(p.group==="ev"){const pr=p.pr.map((v,i)=>p.kind==="miss"&&i===p.hole?"?":f2(v));
+  if(p.kind==="game")return[`<p>${GAMES[p.i]}</p>${tab("Prize",p.x.map($n),"Probability",pr)}`,`What is the expected value of the prize? If it costs ${$n(p.cost)} to play, how does a player do on average, over many plays?`];
+  return[`<p>${M(X)} is ${TABLES[p.i]}.</p>${tab(I("x"),p.x,`${I("P")}(${I("x")})`,pr)}`,p.kind==="miss"?"One probability is missing. Find it, then find the expected value.":"Is this a valid probability distribution? If it is, find the expected value."]}
+ const c=at(p),a=`<p>${c.lead(pct(p.rate))} ${c.draw(p.n)}</p>`;
+ if(p.kind==="set")return[a+`<p>${M(X)} is the number of ${c.items} ${who(p)} ${V(p)}.</p>`,"Is this a binomial setting? If it is, write its model."];
+ if(p.kind==="range")return[a,`What is the usual range for the number of ${c.items} ${who(p)} ${V(p)}? Would it be unusual if that number were ${p.obs}?`];
+ const one=p.k===1&&p.kind!=="bt";return[a,`What is the probability that ${PH[p.kind](p)} of the ${p.n} ${c.items} ${one?V1(p):V(p)}?${p.kind==="bt"?` Include both ${p.k} and ${p.k2}.`:""}`]}
+function rows(p){const s=new Set;for(const k of[p.lo-2,p.lo-1,p.lo,p.lo+1,p.hi-1,p.hi,p.hi+1])if(k>=0&&k<=p.n&&!(k>p.k+2&&p.hi===p.n)&&!(k<p.k-3&&p.lo===0))s.add(k);return[...s].sort((a,b)=>a-b)}
+function soft(p,tech){
+ if(p.group!=="prob")return"";
+ if(tech==="find")return`<p>Use your calculator or the <a href="${APPLET}" target="_blank" rel="noopener">binomial applet</a>, which also shows you which calculator keys to press.</p>`;
+ const a=pmf(p.n,p.p);return`<p><b>Software reports these probabilities</b> for this situation. You won't need all of them.</p><table><thead><tr><th>${I("x")}</th><th>${I("P")}(${X} = ${I("x")})</th><th>${I("P")}(${X} ≤ ${I("x")})</th></tr></thead><tbody>${rows(p).map(k=>`<tr><td>${k}</td><td>${P4(a[k]).toFixed(4)}</td><td>${P4(sum(a,0,k)).toFixed(4)}</td></tr>`).join("")}</tbody></table>`}
+function stepsOf(p,tech,type){
+ const L=(b,t)=>`<li><b>${b}</b> ${t}</li>`,eq=(x)=>near(rnd(x,2),x,1e-9)?"=":"≈",got=tech==="find"?"Your calculator gives":"Software gives";
+ if(p.kind==="not"){const r=p.why,fix=[["until","A fixed number of trials?"],["multi","Two outcomes?"],["dep","Independent trials?"],["diff","The same probability every time?"]];
+  const i=fix.findIndex(f=>f[0]===r);return fix.slice(0,i+1).map(([k,q])=>L(q,k===r?`No. ${WHY[r]}`:"Yes.")).join("")+L("So it isn't binomial.",r==="multi"?"If you picked one outcome and counted it, like “how many said summer”, then it would be.":p.mixed?"We can stop here. The binomial would give you a number, but you couldn't trust it.":"One condition is enough to rule it out.")}
+ if(p.group==="ev"){
+  const bits=p.x.map((v,i)=>`${p.kind==="game"?v:v}(${f2(p.pr[i])})`).join(" + ");let h="";
+  if(p.kind==="valid"){const s=rnd(p.pr.reduce((a,b)=>a+b),2);h+=L("Is each probability between 0 and 1?",p.bad==="neg"?`No. ${f2(Math.min(...p.pr))} is negative, so this isn't a probability distribution.`:"Yes.");if(p.bad==="neg")return h;h+=L("Do they add up to 1?",p.bad==="sum"?`No. They add up to ${f2(s)}, so this isn't a probability distribution.`:"Yes, so it's valid.");if(p.bad==="sum")return h}
+  if(p.kind==="miss"){const o=p.pr.filter((_,i)=>i!==p.hole);h+=L("Find what's missing.",`The others add up to ${W(o.map(f2).join(" + ")+" = "+f2(o.reduce((a,b)=>a+b)))}. They all have to add up to 1, so ${W(`${I("P")}(${p.hole}) = 1 − ${f2(o.reduce((a,b)=>a+b))} = ${f2(p.pr[p.hole])}`)}.`)}
+  h+=L("Multiply each value by its probability, then add.",`${W(`${MU} = ${bits} = ${f2(p.ev)}`)}`);
+  if(p.kind==="game")return h+L("Take away the cost.",`${W(`${f2(p.ev)} − ${p.cost} = ${f2(p.net)}`)}. You pay ${$n(p.cost)} every time, win or lose.`)+L("Say what it means.",`Over many, many plays, a player ${p.net<0?"loses":"comes out ahead by"} about $${f2(Math.abs(p.net))} per play, on average. The Law of Large Numbers is why this is about the long run. Any one play can go differently.`);
+  return h+L("Say what it means.",`It's the long-run average${Number.isInteger(p.ev)?"":`, so it doesn't have to be a value that ${M(X)} can take`}. It isn't a prediction for the next one.`)}
+ const c=at(p),q=rnd(1-p.p,2),succ=L("What are we counting?",`${c.items[0].toUpperCase()+c.items.slice(1)} ${who(p)} <b>${V(p)}</b>, so that's the success. ${p.swap?`The problem gives the percent that ${c.y}, so ${W(`${I("p")} = 1 − ${f2(p.rate)} = ${f2(p.p)}`)}.`:`${M(`${I("p")} = ${f2(p.p)}`)}.`}`),mod=`${X} ~ ${I("B")}(${p.n}, ${f2(p.p)})`;
+ const chk=type==="set"||type==="mix"?L("Is it binomial?",`Yes. There are ${p.n} trials, two outcomes, independent trials, and the same probability every time.`):"";
+ if(p.kind==="set")return chk+succ+L("Write the model.",`${M(mod)}.`);
+ if(p.kind==="range")return chk+succ+L("Mean.",`${W(`${MU} = ${I("np")} = ${p.n}(${f2(p.p)}) = ${f2(p.m)}`)}`)+L("Standard deviation.",`${W(`${SG} = ${RT(I("npq"))} = ${RT(`${p.n}(${f2(p.p)})(${f2(q)})`)} ${eq(Math.sqrt(p.n*p.p*q))} ${f2(p.s)}`)}`)+L("Usual range.",`Go 2 standard deviations each way: ${W(`${f2(p.m)} − 2(${f2(p.s)}) = ${f2(p.L)}`)} and ${W(`${f2(p.m)} + 2(${f2(p.s)}) = ${f2(p.H)}`)}. This works because ${W(`${I("np")} = ${T(rnd(p.n*p.p,2))}`)} and ${W(`${I("nq")} = ${T(rnd(p.n*q,2))}`)} are both more than 5, so the bars are roughly bell-shaped.`)+L("Unusual?",p.v==="in"?`No. ${p.obs} is between ${f2(p.L)} and ${f2(p.H)}.`:`Yes. ${p.obs} is ${p.v==="low"?"below "+f2(p.L):"above "+f2(p.H)}. It isn't impossible, but it's worth asking why.`);
+ const a=pmf(p.n,p.p),C=j=>P4(sum(a,0,j)).toFixed(4),Pl=j=>`${I("P")}(${X} ≤ ${j})`,k=p.k,end=`so the probability is about <b>${f2(p.ans)}</b>.`;
+ const inc={ex:`Just ${k}.`,ge:`“At least ${k}” includes ${k}: ${k} up to ${p.n}.`,gt:`“More than ${k}” leaves ${k} out: ${p.lo} up to ${p.n}.`,le:`“At most ${k}” includes ${k}: 0 up to ${k}.`,lt:`“Fewer than ${k}” leaves ${k} out: 0 up to ${p.hi}.`,bt:`${k} up to ${p.k2}, with both ends included.`}[p.kind].replace(`${p.n} up to ${p.n}`,`just ${p.n}`).replace("0 up to 0","just 0");
+ let fin=p.kind==="ex"?L("Find it.",`${got} ${W(`${I("P")}(${X} = ${k}) = ${p.ans.toFixed(4)}`)}, ${end}`):p.lo===0?L("Find it.",`Software adds from 0 up, which is just what you want. ${got} ${W(`${Pl(p.hi)} = ${C(p.hi)}`)}, ${end}`):p.hi===p.n?L("Find the part you don't want.",`Software adds from 0 up. The counts you don't want stop at ${p.lo-1}: ${W(`${Pl(p.lo-1)} = ${C(p.lo-1)}`)}.`)+L("Take it away from 1.",`${W(`1 − ${C(p.lo-1)} = ${p.ans.toFixed(4)}`)}, ${end}`):L("Add from 0 up to the largest count.",`${W(`${Pl(p.hi)} = ${C(p.hi)}`)}`)+L("Take away the counts below the smallest one.",`They stop at ${p.lo-1}, because ${p.lo} stays in: ${W(`${C(p.hi)} − ${C(p.lo-1)} = ${p.ans.toFixed(4)}`)}, ${end}`);
+ return chk+succ+L("Write the model.",`${M(mod)}.`)+L("Which counts?",inc)+fin}
+/*ENDCORE*/
+if(typeof document==="undefined"){globalThis.BP={make,fieldsOf,stepsOf,gateOf,words,soft,rows,pmf,sum,num,rnd,CTX,NOT,PK,near}}
+else{
+const $=i=>document.getElementById(i);
+let S={type:"mix",tech:"given",p:null,decided:false,tried:false,solved:false,seen:false,miss:false,n:0,k:0},ex=null,shown=false;
+const fb=(id,ok,h)=>{const e=$(id);e.className="fb "+(ok?"ok":"no");e.innerHTML=h};
+const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+const scoreLine=()=>{$("score").innerHTML=S.n?`Solved on your own: <b>${S.k}</b> of <b>${S.n}</b>`:""};
+const count=()=>{if(!S.tried){S.tried=true;S.n++}};
+const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+const go=()=>{$("pTitle").focus({preventScroll:true});$("pTitle").scrollIntoView({behavior:smooth(),block:"center"})};
+const gateOnly=p=>p.kind==="not"||(p.kind==="valid"&&p.bad!=="ok");
+
+function face(p,hide){const [a,b]=words(p);$("ctx").innerHTML=a;$("ask").innerHTML=b;const s=hide?"":soft(p,S.tech);$("soft").innerHTML=s;$("soft").hidden=!s}
+function buildFields(){
+ const box=f=>`<div><label for="${f.id}">${f.label}${f.hint?` <span class="hint">${f.hint}</span>`:""}</label>${f.opts?`<select id="${f.id}" aria-describedby="fb_${f.id}"><option value="">Choose</option>${f.opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select>`:`<input id="${f.id}" type="text" aria-describedby="fb_${f.id}">`}<p class="fb" id="fb_${f.id}" aria-live="polite"></p></div>`;
+ let h="",run=[];const flush=()=>{if(run.length)h+=`<div class="pair">${run.join("")}</div>`;run=[]};
+ if(!gateOnly(S.p))fieldsOf(S.p).forEach(f=>{if(f.pair){run.push(box(f));if(run.length===2)flush()}else{flush();h+=box(f)}});flush();$("fields").innerHTML=h;
+ const g=gateOf(S.p,S.type);if(g){$("dq").innerHTML=g.q;$("opts").innerHTML=g.opts.map(([v,t])=>`<button type="button" data-g="${v}">${t}</button>`).join("")}}
+function view(){
+ const e=!!ex,open=S.decided,only=gateOnly(S.p);
+ $("pTitle").textContent=e?"Worked example":"The problem";$("aTitle").textContent=e?"Look at this one first":"Your answers";
+ face(e?ex:S.p,!e&&!open);
+ $("exw").hidden=!e;$("acts").hidden=e;$("back2").hidden=!e;$("ans").hidden=e||!open;$("decide").hidden=e||open;$("fb_dec").hidden=e;
+ $("chk").hidden=!open||only;$("next").hidden=!S.solved;
+ const on=e||shown;$("steps").hidden=!on;$("show").setAttribute("aria-expanded",shown);$("show").textContent=shown?"Hide the worked solution":"Show the worked solution";
+ $("sTitle").textContent=e?"How it's done":"Worked solution";
+ if(on){$("slist").innerHTML=stepsOf(e?ex:S.p,S.tech,S.type);draw()}
+ $("techW").hidden=!(S.type==="mix"||S.type==="prob")}
+function kindFor(type){return type==="set"?pick(["set","not"]):type==="prob"?pick(PK):type==="range"?"range":type==="ev"?pick(["miss","game","valid"]):pick(["prob","prob","range","range","ev","not"])}
+function fresh(){
+ let k=kindFor(S.type);if(k==="prob"||k==="ev")k=kindFor(k);
+ S.p=make(k,S.p&&S.p.tag,{mixed:S.type==="mix"});S.decided=!gateOf(S.p,S.type);S.tried=S.solved=S.seen=S.miss=false;ex=null;shown=false;
+ $("fb_dec").innerHTML="";$("done").innerHTML="";buildFields();view()}
+function win(){if(!S.solved){S.solved=true;if(!S.seen)S.k++}}
+function check(e){
+ e.preventDefault();if(gateOnly(S.p))return;let all=true,any=false;
+ for(const f of fieldsOf(S.p)){const raw=$(f.id).value,v=f.opts?raw||null:num(raw);
+  if(v===null){all=false;fb("fb_"+f.id,false,f.opts?"Choose one.":raw.trim()?"Type just a number, like 1.25.":"Type a number.");continue}
+  any=true;if(f.ok(v))fb("fb_"+f.id,true,"<b>Right.</b> "+f.yes);else{all=false;fb("fb_"+f.id,false,f.slip(v))}}
+ if(any)count();if(all)win();
+ if(all)fb("done",true,"<b>That's all of it!</b>");else $("done").innerHTML="";
+ $("next").hidden=!S.solved;scoreLine()}
+
+/* ---- the picture: bars for the model or the table ---- */
+let lastW=0;
+function draw(){
+ const p=ex||S.p,s=$("pic"),none=p.kind==="not"||p.kind==="game"||(p.kind==="valid"&&p.bad!=="ok");s.style.display=none?"none":"";$("picT").textContent="";if($("steps").hidden||none)return;
+ const w=Math.max(300,Math.round(s.clientWidth||600)),H=270,l=14,rr=14,base=H-58,top=46;lastW=w;s.setAttribute("viewBox",`0 0 ${w} ${H}`);
+ let xs,ps,lo=0,hi,mean,col,cap="",h="";
+ if(p.group==="ev"){xs=p.x;ps=p.pr;mean=p.ev;col=()=>"--bar"}
+ else{const a=pmf(p.n,p.p);mean=p.n*p.p;const sd=Math.sqrt(mean*(1-p.p)),wide=p.n>24;lo=wide?Math.max(0,Math.floor(Math.min(mean-4*sd,(p.obs??1e9)-sd))):0;hi=wide?Math.min(p.n,Math.ceil(Math.max(mean+4*sd,(p.obs??0)+sd))):p.n;
+  xs=[];ps=[];for(let k=lo;k<=hi;k++){xs.push(k);ps.push(a[k])}
+  if(p.group==="prob"){const green=mean<p.lo-.5||mean>p.hi+.5;col=k=>k>=p.lo&&k<=p.hi?(green?"--ok":"--plum"):(green?"--bar":"--tail");cap=`The dark ${green?"green":"plum"} ${p.lo===p.hi?"bar is the count":"bars are the counts"} in the question. Together they make ${p.ans.toFixed(4)}.`}
+  else if(p.kind==="range"){col=k=>k<p.L||k>p.H?"--ok":"--bar";cap=`Plum is the usual range, from ${f2(p.L)} to ${f2(p.H)}. Green is unusual. The dashed line marks ${p.obs}.`}
+  else{col=()=>"--bar";cap=`The model, with each bar showing the probability of that count.`}}
+ const n=xs.length,st=(w-l-rr)/n,mx=Math.max(...ps),Xc=v=>l+(v-xs[0]+.5)*st,Y=v=>base-(base-top)*v/mx,bw=Math.max(1,st*(st>6?.78:1));
+ xs.forEach((x,i)=>{h+=`<rect x="${(Xc(x)-bw/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${Y(ps[i]).toFixed(1)}" height="${Math.max(0,base-Y(ps[i])).toFixed(1)}" fill="var(${col(x)})"/>`});
+ h+=`<line x1="${l}" x2="${w-rr}" y1="${base}" y2="${base}" stroke="var(--ink)" stroke-width="2"/>`;
+ const tx=(x,t,o="")=>`<text x="${Math.max(t.length*4+2,Math.min(w-t.length*4-2,Xc(x)))}" text-anchor="middle" font-size="14" fill="var(--ink)" ${o}>${t}</text>`;
+ if(p.kind==="range"){for(const[v,t]of[[p.L,"μ − 2σ"],[p.m,"μ"],[p.H,"μ + 2σ"]])h+=`<line x1="${Xc(v)}" x2="${Xc(v)}" y1="${base}" y2="${base+7}" stroke="var(--ink)" stroke-width="2"/>`+tx(v,f2(v),`y="${base+24}"`)+tx(v,t,`y="${base+43}" font-style="italic"`);
+  h+=`<line x1="${Xc(p.obs)}" x2="${Xc(p.obs)}" y1="28" y2="${base}" stroke="var(--ink)" stroke-width="2" stroke-dasharray="5 4"/>`+tx(p.obs,String(p.obs),`y="20" font-weight="700" stroke="var(--panel)" stroke-width="4" paint-order="stroke"`)}
+ else{const ev=Math.max(1,Math.ceil(28/st));xs.forEach((x,i)=>{const b=p.group==="prob"&&(x===p.lo||x===p.hi);if((x%ev===0&&!(p.group==="prob"&&[p.lo,p.hi].some(q=>q!==x&&Math.abs(q-x)<ev)))||b)h+=tx(x,String(x),`y="${base+20}"${b?' font-weight="700"':""}`);if(st>46)h+=tx(x,p.group==="ev"?f2(ps[i]):ps[i].toFixed(3),`y="${Y(ps[i])-6}"`)});
+  if(p.group==="ev"){const x=Xc(mean);h+=`<path d="M${x} ${base+25}l9 14h-18z" fill="var(--plum)"/>`+`<text x="${x+15}" y="${base+39}" font-size="15" font-weight="700" fill="var(--plum)"><tspan font-style="italic">μ</tspan> = ${f2(mean)}</text>`;cap="Each bar is a probability from the table. The triangle marks the expected value, the point where the bars would balance."}}
+ s.innerHTML=h;$("picT").textContent=cap}
+new ResizeObserver(()=>{if(!$("steps").hidden&&Math.abs(($("pic").clientWidth||0)-lastW)>4&&$("pic").clientWidth)draw()}).observe($("pic"));
+
+$("type").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.type=b.dataset.v;press("type",S.type);fresh()}});
+$("tech").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.tech=b.dataset.v;press("tech",S.tech);view()}});
+$("new").addEventListener("click",fresh);
+$("next").addEventListener("click",()=>{fresh();go()});
+$("opts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=gateOf(S.p,S.type),v=b.dataset.g;
+ if(v===g.right){S.decided=true;const only=gateOnly(S.p);if(only){count();if(S.miss)S.seen=true;win();scoreLine()}
+  fb("fb_dec",true,`<b>Right.</b> ${g.yes}${only&&S.type==="mix"&&S.p.kind==="not"?" So we stop here, because the binomial doesn't fit.":""}`);view();const f=$("fields").querySelector("input");if(f)f.focus({preventScroll:true});else $("next").focus({preventScroll:true})}
+ else{S.miss=true;fb("fb_dec",false,"Not this one. "+g.slip(v))}});
+$("ans").addEventListener("submit",check);
+$("show").addEventListener("click",()=>{shown=!shown;if(shown&&!S.solved){S.seen=true;count();scoreLine()}view();if(shown)$("steps").scrollIntoView({behavior:smooth(),block:"start"})});
+$("exb").addEventListener("click",()=>{const p=S.p;ex=make(p.kind,p.tag,{why:p.why,mixed:p.mixed,bad:p.bad});view();go()});
+const back=()=>{ex=null;view();go()};$("back").addEventListener("click",back);$("back2").addEventListener("click",back);
+/* keep the problem and typed answers if the page reloads itself */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,shown,vals:[...document.querySelectorAll("#fields input,#fields select")].map(e=>[e.id,e.value])}));
+function boot(d){if(d&&d.S&&d.S.p){S=d.S;shown=!!d.shown;press("type",S.type);press("tech",S.tech);buildFields();(d.vals||[]).forEach(([i,v])=>{if($(i))$(i).value=v});view();scoreLine()}else fresh()}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+self.BP={get S(){return S},set(type,p){S.type=type;press("type",type);S.p=p;S.decided=!gateOf(p,type);S.solved=S.seen=S.tried=S.miss=false;shown=false;ex=null;$("fb_dec").innerHTML=$("done").innerHTML="";buildFields();view()},make,fieldsOf,gateOf,stepsOf};
+}
+}
+</script>
+</body>
+</html>
