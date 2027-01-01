@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One person or a sample? Practice</title>
+<meta name="claude:search" content="An unlimited practice applet for sampling distributions and the Central Limit Theorem. Students decide whether a question is about one person, a sample mean or a sample proportion, choose the right spread, find standard errors, and work full mixed problems, some of which fail the conditions. Each problem gives fresh numbers, feedback on common slips, and a worked solution with a shaded curve. Like a flashcard drill for statistics homework.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* Sister page to "The Empirical Rule and outlier fences": same type, layout and voice (calm, unlimited tries).
+   COLOUR: term palette (Winter 2027, #CE6A85 #985277 #5C374C) on warm paper. On curves, plum is the part around the
+   mean and green is the part away from it, as in the normal and binomial applets. Every area also carries a word label. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --ok:light-dark(#3f7f7a,#86c7bf);--okbg:light-dark(#e1f0ee,#1f3b39);
+ --no:light-dark(#9b3b57,#f0a3b8);--nobg:light-dark(#f8e6ec,#3a1f29);
+ --plum:light-dark(#5C374C,#d8b6c7);--plumbg:light-dark(#f3ecf0,#33242c);
+ --mid:light-dark(#b98fa3,#80596c);--tail:light-dark(#3f7f7a,#86c7bf)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}a{color:inherit}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em;white-space:nowrap}
+button,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+button{padding:8px 14px;cursor:pointer}:is(button,input):focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="band">
+<h1>One person or a sample?</h1>
+<p>Practice as many as you like. Each problem gives you fresh numbers. Start with “Set it up” until choosing the right spread feels easy, then move on.</p>
+
+<style>
+.top{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:14px 0 18px}
+.lab{font-weight:700;font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.score{margin:0 0 0 auto;align-self:center;font-size:15px;color:var(--mute)}.score b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.score{margin-left:0}}
+.ctx{font-size:18px;margin:0 0 10px}.ask{font-size:18px;font-weight:700;margin:12px 0 0}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.ex{margin:0 0 18px;background:var(--plumbg)}.ex ol,.steps ol{margin:10px 0 0;padding-left:1.3em}.ex li,.steps li{margin:0 0 10px;max-width:80ch}
+</style>
+<div class="top">
+ <div><span class="lab" id="mLab">Practice</span><span class="seg" id="mode" role="group" aria-labelledby="mLab">
+  <button data-v="setup" aria-pressed="true">1. Set it up</button>
+  <button data-v="se" aria-pressed="false">2. Standard error</button>
+  <button data-v="full" aria-pressed="false">3. Full problems</button>
+ </span></div>
+ <button class="go" id="new">New problem</button>
+ <p class="score" id="score" aria-live="polite">Checked: <b>0</b> · All right: <b>0</b></p>
+</div>
+<div id="typeWrap" hidden style="margin:-6px 0 18px"><span class="lab" id="tLab">Problem type</span><span class="seg" id="type" role="group" aria-labelledby="tLab"></span></div>
+
+<section class="card ex" id="ex" hidden aria-labelledby="exT">
+ <h2 id="exT">A worked example, then you try one like it</h2>
+ <div id="exBody"></div>
+ <div class="row2"><button type="button" id="exHide">Hide the example</button></div>
+</section>
+
+<div class="grid">
+<section class="card" aria-labelledby="pTitle">
+ <h2 id="pTitle">The problem</h2>
+ <p class="ctx" id="ctx"></p>
+ <p class="ask" id="ask"></p>
+ <div class="row2"><button type="button" id="like">Show me an example like this one</button></div>
+</section>
+<style>
+form.ans{display:grid;gap:14px}.ans fieldset{border:0;padding:0;margin:0 0 14px}.ans legend,.ans label{display:block;font-weight:700;margin-bottom:6px;padding:0}
+.ans .hint{font-weight:400;font-size:14px;color:var(--mute)}.ans input{width:min(100%,220px);padding:6px 10px}
+.ans .seg button[aria-pressed=true]{background:var(--plumbg);color:var(--ink);border-color:var(--plum);border-width:2.5px;font-weight:700}
+.pair{display:flex;flex-wrap:wrap;gap:10px 18px}.pair>div{flex:1 1 180px}
+.fb{margin:6px 0 0;padding:6px 10px;border-radius:8px;font-size:15px;max-width:60ch}.fb:empty{display:none}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}.fb.no{background:var(--nobg);border-left:4px solid var(--no)}
+</style>
+<section class="card" aria-labelledby="aTitle">
+ <h2 id="aTitle">Your answers</h2>
+ <form class="ans" id="ans" autocomplete="off">
+  <div id="fields"></div>
+  <div class="row2" style="margin-top:0"><button class="go" type="submit">Check my answers</button><button type="button" id="show" aria-expanded="false">Show the worked solution</button></div>
+ </form>
+</section>
+</div>
+<style>
+.steps{margin-top:18px}svg.pic{display:block;width:100%;height:auto;margin:6px 0 4px;font-family:"STIX Two Text",Georgia,serif}
+svg.pic .w{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+</style>
+<section class="card steps" id="steps" hidden aria-labelledby="sTitle">
+ <h2 id="sTitle">Worked solution</h2>
+ <ol id="slist"></ol>
+ <svg class="pic" id="pic" role="img" aria-labelledby="picDesc"><desc id="picDesc"></desc></svg>
+</section>
+
+<p class="mute" style="margin-top:18px">Every situation is made up for practice. For full problems, use your calculator or the <a href="https://mxfrankiestats.github.io/demos/normal-applet/">normal applet</a>, and type the standard error in for <span class="m"><i>σ</i></span>. Methods follow OpenStax <i>Introductory Statistics 2e</i>, sections <a href="https://openstax.org/books/introductory-statistics-2e/pages/7-1-the-central-limit-theorem-for-sample-means-averages">7.1</a>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/7-3-using-the-central-limit-theorem">7.3</a> and <a href="https://openstax.org/books/introductory-statistics-2e/pages/8-3-a-population-proportion">8.3</a>.</p>
+</main>
+
+<script>
+{
+/*DATA: made-up situations. shape "n" = normally distributed, "s" = skewed right.*/
+const MEANS=[
+ {shape:"n",pop:"Scores on a placement test",who:"student",many:"students",one:"this student's score",avg:"their mean score",things:"scores",unit:"points",mu:[480,520],sd:[80,110],dp:0},
+ {shape:"n",pop:"Heights of adult women in a health survey",who:"woman",many:"women",one:"her height",avg:"their mean height",things:"heights",unit:"inches",mu:[63.5,65.5],sd:[2.5,3.2],dp:1},
+ {shape:"n",pop:"Reaction times of drivers in a lab study",who:"driver",many:"drivers",one:"this driver's reaction time",avg:"their mean reaction time",things:"reaction times",unit:"milliseconds",mu:[240,270],sd:[25,40],dp:0},
+ {shape:"n",pop:"Body masses of Gentoo penguins at a research station",who:"penguin",many:"penguins",one:"this penguin's body mass",avg:"their mean body mass",things:"body masses",unit:"grams",mu:[4950,5150],sd:[460,540],dp:0},
+ {shape:"n",pop:"Resting heart rates of adults at a health fair",who:"adult",many:"adults",one:"this adult's heart rate",avg:"their mean heart rate",things:"heart rates",unit:"beats per minute",mu:[68,74],sd:[7,10],dp:1},
+ {shape:"s",pop:"Daily screen times of students at a college",who:"student",many:"students",one:"this student's screen time",avg:"their mean screen time",things:"screen times",unit:"minutes",mu:[250,310],sd:[100,140],dp:0},
+ {shape:"s",pop:"Commute times of workers in a city",who:"worker",many:"workers",one:"this worker's commute",avg:"their mean commute",things:"commute times",unit:"minutes",mu:[24,32],sd:[12,18],dp:1},
+ {shape:"s",pop:"Wait times of customers at a coffee shop",who:"customer",many:"customers",one:"this customer's wait",avg:"their mean wait",things:"wait times",unit:"minutes",mu:[6,10],sd:[4,7],dp:1},
+ {shape:"s",pop:"Yearly costs of car insurance policies in a state",who:"policy",many:"policies",one:"the cost of this policy",avg:"their mean cost",things:"costs",unit:"dollars",mu:[1000,1400],sd:[220,380],dp:0},
+ {shape:"s",pop:"Sale prices of bikes in an online marketplace",who:"bike",many:"bikes",one:"the price of this bike",avg:"their mean price",things:"prices",unit:"dollars",mu:[180,260],sd:[90,150],dp:0}
+];
+const PROPS=[
+ {many:"students",who:"students at a college",does:"take the bus to campus",p:[.15,.4]},
+ {many:"adults",who:"adults in a city",does:"know how to ride a bike",p:[.55,.8]},
+ {many:"students",who:"students at a college",does:"have a job",p:[.5,.75]},
+ {many:"households",who:"households in a town",does:"have a pet",p:[.5,.7]},
+ {many:"adults",who:"adults in a survey",does:"drink coffee every day",p:[.45,.7]},
+ {many:"drivers",who:"drivers in a state",does:"know how to drive a stick shift",p:[.15,.35]},
+ {many:"students",who:"students at a college",does:"speak more than one language",p:[.2,.45]}
+];
+const RARE=[
+ {many:"phones",who:"phones from a factory",does:"have a cracked screen",p:[.01,.04]},
+ {many:"packages",who:"packages from a store",does:"arrive on time",p:[.95,.98]},
+ {many:"flights",who:"flights from an airport",does:"get canceled",p:[.01,.04]}
+];
+/*ENDDATA*/
+
+/*CORE: arithmetic and problem making, testable outside the page*/
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[Math.floor(Math.random()*a.length)];
+const rnd=(x,d)=>Math.round(x*10**d+1e-9)/10**d,rr=(r,d)=>rnd(r[0]+Math.random()*(r[1]-r[0]),d);
+const fmt=(x,d)=>(d==null?String(+(+x).toFixed(4)):(+x).toFixed(d)).replace("-","−");
+const big=(x,d)=>{const s=(+x).toFixed(d).split(".");s[0]=s[0].replace(/\B(?=(\d{3})+$)/g,",");return s.join(".").replace("-","−")};
+function erfc(x){const z=Math.abs(x),t=1/(1+.5*z),r=t*Math.exp(-z*z-1.26551223+t*(1.00002368+t*(.37409196+t*(.09678418+t*(-.18628806+t*(.27886807+t*(-1.13520398+t*(1.48851587+t*(-.82215223+t*.17087277)))))))));return x>=0?r:2-r}
+const cdf=z=>.5*erfc(-z/Math.SQRT2);
+function inv(p){let a=-8,b=8;for(let i=0;i<60;i++){const m=(a+b)/2;cdf(m)<p?a=m:b=m}return(a+b)/2}
+function binTail(n,p,t,dir){ // exact P(count/n < t) or > t
+ let l=n*Math.log(1-p),s=0;const L=Math.log(p/(1-p));
+ for(let k=0;k<=n;k++){if(dir==="less"?k<t*n-1e-9:k>t*n+1e-9)s+=Math.exp(l);l+=Math.log((n-k)/(k+1))+L}
+ return s}
+const area=(q,c,sd)=>q.type==="less"?cdf((q.a-c)/sd):q.type==="more"?1-cdf((q.a-c)/sd):cdf((q.b-c)/sd)-cdf((q.a-c)/sd);
+function reason(p){
+ if(p.kind==="prop"){const a=p.n*p.p,b=p.n*(1-p.p),t=`np = ${fmt(a,1).replace(/\.0$/,"")} and nq = ${fmt(b,1).replace(/\.0$/,"")}`;
+  return p.valid?`${t}, and both are more than 5.`:`${t}. ${a<=5?"np":"nq"} is not more than 5, so the sample is too small.`}
+ if(p.kind==="one")return p.valid?"The population is normally distributed.":"The population is skewed, and one value follows that same skewed shape. The “more than 30” rule is only for sample means.";
+ if(p.ctx.shape==="n")return p.n>30?"The population is normally distributed, and the sample is large too.":`The population is normally distributed, so even samples of ${p.n} work.`;
+ return p.valid?`The population is skewed, but the sample size, ${p.n}, is more than 30.`:`The population is skewed, and the sample size, ${p.n}, is not more than 30.`}
+// kind: one | mean | prop | mix. level: setup | se | full
+function make(level,kind,force){
+ for(let tries=0;tries<4000;tries++){
+  const k=!kind||kind==="mix"?(level==="se"?pick(["mean","mean","prop"]):pick(["one","one","mean","mean","prop"])):kind;
+  const bad=force&&force.valid!=null?!force.valid:level!=="se"&&Math.random()<(level==="setup"?.35:.2);
+  let p;
+  if(k==="prop"){
+   const c=bad?pick(RARE):pick(PROPS),pp=rr(c.p,2),n=bad?ri(4,12)*10:level==="full"?ri(8,30)*25:ri(4,30)*10;
+   const lo=Math.min(n*pp,n*(1-pp)),valid=lo>5;if(valid===bad||(valid&&lo<(level==="full"?15:8))||(!valid&&lo>4.5))continue;
+   p={kind:k,ctx:c,p:pp,n,valid,c:pp,sd:Math.sqrt(pp*(1-pp)/n),dp:2};
+  }else{
+   const shape=k==="one"?(bad?"s":"n"):bad?"s":pick(["n","s","s"]),c=pick(MEANS.filter(x=>x.shape===shape));
+   const mu=rr(c.mu,c.dp),s=rr(c.sd,c.dp),n=k==="one"?ri(12,90):bad?ri(6,24):shape==="n"?pick([ri(5,25),ri(5,25),ri(36,90)]):ri(36,120);
+   p={kind:k,ctx:c,mu,s,n,valid:!bad,c:mu,sd:k==="one"?s:s/Math.sqrt(n),dp:c.dp,listed:k==="one"&&Math.random()<.5};
+  }
+  if(level!=="se"){
+   const T=force&&force.type||pick(level==="setup"||bad?["less","more","between"]:["less","more","between","between","middle"]),d=p.dp,q={type:T};
+   if(T==="middle"){q.P=pick([50,80,90,95]);const z=inv((1+q.P/100)/2);q.a=p.c-z*p.sd;q.b=p.c+z*p.sd;if(p.kind==="prop"&&(q.a<0||q.b>1))continue}
+   else{
+    const z=()=>(Math.random()<.5?-1:1)*(.3+Math.random()*1.7),v=()=>rnd(p.c+z()*p.sd,d);
+    q.a=v();if(T==="between"){q.b=v();if(q.b<q.a)[q.a,q.b]=[q.b,q.a];if(q.b-q.a<.7*p.sd)continue;const A=Math.abs(q.a-p.c),B=Math.abs(q.b-p.c);if(Math.abs(A-B)<.15*p.sd)continue}
+    if(q.a<=0||(k==="prop"&&(q.b||q.a)>=1)||Math.abs(q.a-p.c)<.15*p.sd)continue;
+    q.ans=area(q,p.c,p.sd);if(q.ans<.03||q.ans>.97||Math.abs(q.ans-.5)<.02)continue;
+    if(p.kind!=="prop"&&p.valid&&Math.abs(q.ans-area(q,p.c,p.kind==="one"?p.s/Math.sqrt(p.n):p.s))<.04)continue;
+    if(p.kind==="prop"&&p.valid&&level==="full"){const ex=T==="between"?1-binTail(p.n,p.p,q.a,"less")-binTail(p.n,p.p,q.b,"more"):binTail(p.n,p.p,q.a,T);if(Math.abs(ex-q.ans)>.02)continue}
+   }
+   p.q=q;
+  }
+  return p;
+ }
+ throw new Error("no problem")}
+function num(s){let t=String(s).trim().replace(/[,\s$]/g,"").replace("−","-");const pc=/%$/.test(t);t=t.replace(/%$/,"");if(t===""||isNaN(+t))return null;return pc?+t/100:+t}
+const near=(a,b,t)=>Math.abs(a-b)<=t;
+function checkSE(p,v){ // {ok,msg}
+ const A=p.sd;
+ if(p.kind==="mean"){
+  const t=Math.max(.011,A*.002),S=p.s,n=p.n;
+  if(near(v,A,t))return{ok:1};
+  if(near(v,S,t))return{msg:`That's σ, the spread for one ${p.ctx.who}. Sample means vary less: divide σ by √n.`};
+  if(near(v,S/n,t))return{msg:"You divided by n. Divide by the square root of n."};
+  if(near(v,Math.sqrt(S/n),t))return{msg:"Only n goes under the square root, not σ."};
+  if(near(v,S*S/n,Math.max(t,S*S/n*.002)))return{msg:"That's the variance of the sample mean. Take the square root, or just use σ/√n."};
+  if(near(v,S*Math.sqrt(n),Math.max(t,S*Math.sqrt(n)*.002)))return{msg:"You multiplied by √n. Divide by it: means vary less than individuals do."};
+  if(near(v,S/Math.sqrt(n-1),t))return{msg:"Divide by √n, not √(n − 1). That adjustment belongs to the sample standard deviation s."};
+  return{msg:"Not quite. For a mean, the standard error is σ/√n."}}
+ const P=p.p,Q=1-P,n=p.n;
+ if(near(v,A,.00006)||near(v,rnd(A,3),1e-9))return{ok:1};
+ if(near(v,rnd(A,2),1e-9))return{ok:1,note:`Keep more places, ${fmt(A,4)}, if you use it in another calculation.`};
+ const T=.0004;
+ if(near(v,P*Q/n,.00006))return{msg:"Almost: that's pq/n. Take the square root."};
+ if(near(v,Math.sqrt(P*Q),T*3))return{msg:"Don't forget to divide by n, inside the square root."};
+ if(near(v,Math.sqrt(P*Q)/n,T/4))return{msg:"n goes inside the square root too: √(pq/n)."};
+ if(near(v,Math.sqrt(P/n),T))return{msg:"Multiply p by q first. q = 1 − p."};
+ if(near(v,P/Math.sqrt(n),T))return{msg:"For a proportion, the spread comes from √(pq/n), not p/√n."};
+ if(near(v/100,A,.0006))return{msg:"Use proportions, not percents: write p as a decimal first."};
+ return{msg:"Not quite. For a proportion, the standard error is √(pq/n), with q = 1 − p."}}
+function checkProb(p,v){
+ const q=p.q,A=q.ans,t=.0115;
+ if(near(v,A,t))return{ok:1};
+ if(v>1||v<0)return{msg:"A probability is between 0 and 1. Write a percent as a decimal: 34% is 0.34."};
+ const T=.006,say=m=>({msg:m});
+ if(p.kind==="mean"&&near(v,area(q,p.c,p.s),T))return say(`You used σ = ${big(p.s,p.dp)}, but this question is about the mean of ${p.n} ${p.ctx.many}. Use the standard error, σ/√n.`);
+ if(p.kind==="one"&&near(v,area(q,p.c,p.s/Math.sqrt(p.n)),T))return say(`You used the standard error, but this question is about one ${p.ctx.who}. Use σ. The ${p.n} doesn't matter here.`);
+ if(q.type!=="between"&&near(v,1-A,t))return say(`That's the other side. The question asks for ${q.type} than the value.`);
+ if(q.type==="between"){
+  if(near(v,1-A,T))return say("That's everything outside the two values. The question asks for the part between them.");
+  const L=cdf((q.a-p.c)/p.sd),H=cdf((q.b-p.c)/p.sd);
+  if(near(v,H,T))return say("That's everything below the larger value. Subtract the area below the smaller one.");
+  if(near(v,L,T))return say("That's only the area below the smaller value. Find the area between the two.");
+  if(near(v,1-L,T)||near(v,1-H,T))return say("That's the area above just one of the values. Find the area between the two.")}
+ if(p.kind==="prop"&&near(v,area(q,p.c,Math.max(.01,rnd(p.sd,2))),T))return say(`So close! You rounded the standard error to ${fmt(p.sd,2)} too early. Use ${fmt(p.sd,4)}.`);
+ if(p.kind==="prop"&&near(v,area(q,p.c,Math.sqrt(p.p*(1-p.p))),T))return say("Divide by n inside the square root: √(pq/n).");
+ return say("Not quite. Check the center, the spread, and which side you need.")}
+function checkMid(p,v,side){
+ const q=p.q,A=side<0?q.a:q.b,t=Math.max(.02*p.sd,p.kind==="prop"?.0051:p.dp?.051:.51);
+ if(near(v,A,t))return{ok:1};
+ const z=inv((1+q.P/100)/2),T=Math.max(.02*p.sd,p.kind==="prop"?.0015:.02);
+ if(p.kind==="prop"&&near(v/100,A,.006))return{msg:"Write it as a proportion: 63% is 0.63."};
+ if(p.kind==="mean"&&near(v,p.c+side*z*p.s,.02*p.s))return{msg:`You used σ. These are means of ${p.n} ${p.ctx.many}, so use the standard error, σ/√n.`};
+ if(p.kind==="one"&&near(v,p.c+side*z*p.s/Math.sqrt(p.n),T))return{msg:"You used the standard error, but this is about individuals. Use σ."};
+ if(q.P!==50&&near(v,p.c+side*Math.abs(inv(q.P/100))*p.sd,T))return{msg:`Split what's left between two tails: ${fmt((100-q.P)/2)}% in each.`};
+ if(near(v,side<0?q.b:q.a,t))return{msg:"These two look switched."};
+ return{msg:`Not quite. The middle ${q.P}% leaves ${fmt((100-q.P)/2)}% in each tail.`}}
+/*ENDCORE*/
+if(typeof document==="undefined"){globalThis.PP={make,area,cdf,inv,checkSE,checkProb,checkMid,reason,num,binTail,rnd}}
+else{
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const M=s=>`<span class="m">${s}</span>`,MU=M("<i>μ</i>"),SG="<i>σ</i>",RT=s=>`√<span style="border-top:1.3px solid currentColor;padding:0 2px">${s}</span>`;
+// italicize the math in plain feedback text
+const math=s=>esc(s).replace(/√\(pq\/n\)/g,M(RT("<i>pq</i>/<i>n</i>"))).replace(/σ\/√n/g,M("<i>σ</i>/√<i>n</i>")).replace(/√n/g,M("√<i>n</i>")).replace(/p\/√n/g,M("<i>p</i>/√<i>n</i>")).replace(/pq\/n/g,M("<i>pq</i>/<i>n</i>")).replace(/σ(?![<\/])/g,M("<i>σ</i>")).replace(/(^|[ (])(np|nq|n|p|q|s)(?=[ .,)]|$)/g,(x,a,b)=>a+M(`<i>${b}</i>`));
+const SPREAD={one:M("<i>σ</i>"),mean:M("<i>σ</i>/√<i>n</i>"),prop:M(RT("<i>pq</i>/<i>n</i>"))};
+const TYPES={setup:null,se:[["mix","Mixed"],["mean","Means"],["prop","Proportions"]],full:[["mix","Mixed"],["one","One person or thing"],["mean","Sample mean"],["prop","Sample proportion"]]};
+let st={mode:"setup",type:"mix",prob:null,seen:{},score:{c:0,r:0},ans:{},shown:false,ex:null};
+const u=(p,x)=>p.kind==="prop"?fmt(x*100,0)+"%":big(x,p.dp)+" "+p.ctx.unit;
+
+function story(p){ // {ctx,ask}
+ const c=p.ctx,q=p.q;
+ if(p.kind==="prop"){
+  const ctx=`Suppose ${M(fmt(p.p*100,0)+"%")} of ${esc(c.who)} ${esc(c.does)}.`;
+  if(!q)return{ctx:ctx+` You draw random samples of ${M(p.n)} ${c.many} and find the proportion in each sample ${/house/.test(c.many)?"that":"who"} ${esc(c.does)}.`,ask:"Find the center and the standard error of the sample proportion."};
+  if(q.type==="middle")return{ctx:ctx+` Imagine drawing many random samples of ${M(p.n)} ${c.many}.`,ask:`The middle ${q.P}% of the sample proportions are between what two values?`};
+  const w=q.type==="between"?`between ${M(u(p,q.a))} and ${M(u(p,q.b))}`:`${q.type} than ${M(u(p,q.a))}`;
+  return{ctx:ctx+` A random sample of ${M(p.n)} ${c.many} is drawn.`,ask:`What is the probability that ${w} of the sample ${esc(c.does)}?`}}
+ const base=`${esc(c.pop)} are ${c.shape==="n"?"normally distributed":"skewed right"}, with ${M("<i>μ</i> = "+big(p.mu,p.dp))} and ${M("<i>σ</i> = "+big(p.s,p.dp))} ${esc(c.unit)}.`;
+ if(!q)return{ctx:base+` You draw random samples of ${M(p.n)} ${c.many} and find each sample's mean.`,ask:"Find the center and the standard error of the sample mean."};
+ const w=q.type==="between"?`between ${M(big(q.a,p.dp))} and ${M(big(q.b,p.dp))} ${esc(c.unit)}`:q.type!=="middle"?`${q.type} than ${M(big(q.a,p.dp))} ${esc(c.unit)}`:"";
+ if(p.kind==="one"){
+  if(q.type==="middle")return{ctx:base,ask:`The middle ${q.P}% of these ${esc(c.things)} are between what two values?`};
+  return{ctx:base+(p.listed?` A researcher has a random sample of ${M(p.n)} ${c.many} and picks one of them at random.`:` One ${c.who} is chosen at random.`),ask:`What is the probability that ${esc(c.one)} is ${w}?`}}
+ if(q.type==="middle")return{ctx:base+` Imagine drawing many random samples of ${M(p.n)} ${c.many}.`,ask:`The middle ${q.P}% of the sample means are between what two values?`};
+ return{ctx:base+` A random sample of ${M(p.n)} ${c.many} is drawn.`,ask:`What is the probability that ${esc(c.avg)} is ${w}?`}}
+
+const KIND=p=>p.kind==="one"?`one ${p.ctx.who}`:p.kind==="mean"?"a sample mean":"a sample proportion";
+const sdT=p=>p.kind==="prop"?fmt(p.sd,4):p.kind==="one"?big(p.s,p.dp):big(p.sd,2);
+function steps(p){
+ const c=p.ctx,q=p.q,o=[];
+ o.push(`<b>What is it about?</b> ${p.kind==="one"?`One ${c.who}${p.listed?`. The ${p.n} is extra information`:""}.`:p.kind==="mean"?`The mean of a sample of ${p.n} ${c.many}.`:`The proportion of a sample of ${p.n} ${c.many}.`}`);
+ if(q)o.push(`<b>Can we use a normal model?</b> ${p.valid?"Yes.":"No."} ${math(reason(p))}`);
+ const sp=p.kind==="one"?M(`<i>σ</i> = ${big(p.s,p.dp)}`):p.kind==="mean"?M(`<i>σ</i>/√<i>n</i> = ${big(p.s,p.dp)}/√${p.n} = ${big(p.sd,2)}`):M(`${RT("<i>pq</i>/<i>n</i>")} = ${RT(`${fmt(p.p,2)} × ${fmt(1-p.p,2)}/${p.n}`)} = ${fmt(p.sd,4)}`);
+ o.push(`<b>Center and spread.</b> The center is ${p.kind==="prop"?M("<i>p</i> = "+fmt(p.p,2)):M("<i>μ</i> = "+big(p.mu,p.dp))}. The ${p.kind==="one"?"spread is":"standard error is"} ${sp}.`);
+ if(!q||st.mode==="setup"||!p.valid){if(q&&!p.valid&&st.mode!=="setup")o.push("<b>Stop here.</b> A normal model would give you a number, but you couldn't trust it.");return o}
+ const V=p.kind==="one"?"<i>X</i>":p.kind==="mean"?"<i>X̄</i>":"<i>P′</i>",cT=p.kind==="prop"?fmt(p.p,2):big(p.mu,p.dp),x=v=>p.kind==="prop"?fmt(v,2):big(v,p.dp),Z=v=>fmt((v-p.c)/p.sd,2);
+ o.push(`<b>Write the model.</b> ${M(`${V} ~ <i>N</i>(${cT}, ${sdT(p)})`)}. In the applet, type ${sdT(p)} for ${M(SG)}.`);
+ if(q.type==="middle"){const z=inv((1+q.P/100)/2),t=(100-q.P)/2,d=p.kind==="prop"?4:2;
+  o.push(`<b>Split the tails.</b> The middle ${q.P}% leaves ${fmt(t)}% in each tail, so ${M(`<i>z</i> = ±${fmt(z,2)}`)}.`);
+  o.push(`<b>Go out from the center.</b> ${M(`${cT} ± ${fmt(z,2)} × ${sdT(p)}`)}: from about <b>${big(q.a,d)}</b> to <b>${big(q.b,d)}</b>.`)}
+ else{o.push(`<b>How far out?</b> ${(q.type==="between"?[q.a,q.b]:[q.a]).map(v=>M(`<i>z</i> = (${x(v)} − ${cT})/${sdT(p)} = ${Z(v)}`)).join(" and ")}.`);
+  o.push(`<b>Find the area.</b> ${M(`<i>P</i>(${q.type==="between"?`${x(q.a)} &lt; ${V} &lt; ${x(q.b)}`:`${V} ${q.type==="less"?"&lt;":"&gt;"} ${x(q.a)}`}) = ${fmt(q.ans,4)}`)}, or about <b>${fmt(q.ans,2)}</b>.`)}
+ return o}
+
+const seg=(id,leg,opts)=>`<fieldset><legend id="l_${id}">${leg}</legend><div class="seg" data-g="${id}" role="group" aria-labelledby="l_${id}">${opts.map(([v,t])=>`<button type="button" data-v="${v}" aria-pressed="${st.ans[id]===v}">${t}</button>`).join("")}</div><p class="fb" id="fb_${id}" aria-live="polite"></p></fieldset>`;
+const inp=(id,l,h)=>`<div><label for="${id}">${l}${h?` <span class="hint">${h}</span>`:""}</label><input id="${id}" inputmode="decimal" value="${esc(st.ans[id]??"")}"><p class="fb" id="fb_${id}" aria-live="polite"></p></div>`;
+function render(){
+ const p=st.prob,s=story(p),md=st.mode;
+ document.querySelectorAll("#mode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===md));
+ const T=TYPES[md];$("typeWrap").hidden=!T;if(T)$("type").innerHTML=T.map(([v,t])=>`<button data-v="${v}" aria-pressed="${v===st.type}">${t}</button>`).join("");
+ $("ctx").innerHTML=s.ctx;$("ask").innerHTML=s.ask;
+ if(md==="setup")$("fields").innerHTML=seg("kind","What is the question about?",[["one","One person or thing"],["mean","A sample mean"],["prop","A sample proportion"]])+seg("spread","Which spread would you use?",[["one",SPREAD.one],["mean",SPREAD.mean],["prop",SPREAD.prop]])+seg("ok","Can we use a normal model?",[["yes","Yes"],["no","No"]])+`<p class="mute">No calculating needed!</p>`;
+ else if(md==="se")$("fields").innerHTML=`<div class="pair">${inp("cen","Center")}${inp("sev","Standard error",p.kind==="prop"?"(four decimal places)":"(two decimal places)")}</div>`;
+ else $("fields").innerHTML=seg("ok","Can we use a normal model?",[["yes","Yes"],["no","No"]])+`<div id="calc"${st.ans.ok==="no"?" hidden":""}>${p.q.type==="middle"?`<div class="pair">${inp("lo","Lower value")}${inp("hi","Upper value")}</div>`:inp("pr","Probability","(two decimal places)")}</div>`;
+ showSteps(st.shown);renderEx();scoreLine()}
+function scoreLine(){$("score").innerHTML=`Checked: <b>${st.score.c}</b> · All right: <b>${st.score.r}</b>`}
+function renderEx(){$("ex").hidden=!st.ex;if(st.ex){const s=story(st.ex);$("exBody").innerHTML=`<p class="ctx">${s.ctx}</p><p class="ask" style="margin-bottom:10px">${s.ask}</p><ol>${steps(st.ex).map(x=>`<li>${x}</li>`).join("")}</ol>`}}
+function example(){const p=st.prob;for(let i=0;i<60;i++){const e=make(st.mode,p.kind,{valid:p.valid,type:p.q&&p.q.type});if(e.ctx.pop!==p.ctx.pop||e.ctx.who!==p.ctx.who){st.ex=e;return}}st.ex=make(st.mode,p.kind,{valid:p.valid,type:p.q&&p.q.type})}
+function fresh(){st.ans={};st.shown=false;st.ex=null;st.prob=make(st.mode,st.type);
+ if(!st.seen[st.mode]){st.seen[st.mode]=1;if(!st.prob.valid)st.prob=make(st.mode,st.type,{valid:true});example()}
+ render()}
+const fb=(id,ok,h)=>{const e=$("fb_"+id);if(e){e.className="fb "+(ok?"ok":"no");e.innerHTML=h}};
+const clear=id=>{const e=$("fb_"+id);if(e){e.className="fb";e.innerHTML=""}};
+
+function check(e){
+ e.preventDefault();const p=st.prob,a=st.ans;let ok=true;const no=(id,h)=>{fb(id,false,h);ok=false};
+ const model=()=>{if(!a.ok)return no("ok","Choose yes or no.");if((a.ok==="yes")===p.valid)fb("ok",true,`<b>Right.</b> ${math(reason(p))}`);else no("ok",(p.valid?"We can. ":"Look again. ")+math(reason(p)))};
+ if(st.mode==="setup"){
+  const W={one:`one ${p.ctx.who}`,mean:"the mean of a whole sample",prop:"the percent of a sample that does something"};
+  if(!a.kind)no("kind","Choose one.");else if(a.kind===p.kind)fb("kind",true,`<b>Right.</b> It's about ${W[p.kind]}.${p.listed&&p.kind==="one"?` The ${p.n} is extra information.`:""}`);
+  else no("kind",p.kind==="one"?`Read the last sentence again. How many ${p.ctx.many} is the probability about?`:p.kind==="mean"?(a.kind==="one"?`Read the last sentence again. Is it about one ${p.ctx.who}, or all ${p.n} together?`:"A proportion counts how many people do something. Here, every one of them gives a number, and we average the numbers."):(a.kind==="one"?`Read the last sentence again. Is it about one of them, or all ${p.n} together?`:"There's no average here. We're finding what percent of the sample does something."));
+  if(!a.spread)no("spread","Choose one.");else if(a.spread===p.kind)fb("spread",true,`<b>Right.</b> ${p.kind==="one"?"Individuals vary by "+M(SG)+".":"That's the standard error."}`);
+  else no("spread",p.kind==="one"?`${SPREAD[a.spread]} is for a whole sample. One ${p.ctx.who} varies by more than that.`:p.kind==="mean"?(a.spread==="one"?`${SPREAD.one} is the spread for one ${p.ctx.who}. Averages vary less.`:`${SPREAD.prop} needs a proportion ${M("<i>p</i>")}, and this situation gives ${M("<i>μ</i>")} and ${M("<i>σ</i>")}.`):`This situation gives a proportion, and there is no ${M("<i>σ</i>")} in it. Which spread is built from ${M("<i>p</i>")}?`);
+  model()}
+ else if(st.mode==="se"){
+  const c=num(a.cen??""),v=num(a.sev??"");
+  if(c===null)no("cen","Type a number.");else if(near(c,p.c,1e-6))fb("cen",true,`<b>Right.</b> Centered at ${p.kind==="prop"?M("<i>p</i>"):M("<i>μ</i>")}.`);
+  else no("cen",p.kind==="prop"&&near(c,p.p*100,1e-6)?"Write it as a decimal: "+fmt(p.p*100,0)+"% is "+fmt(p.p,2)+".":p.kind==="prop"&&near(c,p.p*p.n,.6)?"That's the expected count, "+M("<i>np</i>")+". Sample proportions are centered at "+M("<i>p</i>")+".":`Sample ${p.kind==="prop"?"proportions are":"means are"} centered at the population ${p.kind==="prop"?"proportion, "+M("<i>p</i>"):"mean, "+M("<i>μ</i>")}.`);
+  if(v===null)no("sev","Type a number.");else{const r=checkSE(p,v);r.ok?fb("sev",true,"<b>Right.</b>"+(r.note?" "+math(r.note):"")):no("sev",math(r.msg))}}
+ else{
+  model();
+  if(a.ok==="yes"&&p.valid){
+   if(p.q.type==="middle")for(const[id,s]of[["lo",-1],["hi",1]]){const v=num(a[id]??"");if(v===null){no(id,"Type a number.");continue}const r=checkMid(p,v,s);r.ok?fb(id,true,"<b>Right.</b>"):no(id,math(r.msg))}
+   else{const v=num(a.pr??"");if(v===null)no("pr","Type a probability.");else{const r=checkProb(p,v);r.ok?fb("pr",true,`<b>Right.</b> About ${fmt(p.q.ans,2)}.`):no("pr",math(r.msg))}}}
+  else["pr","lo","hi"].forEach(clear)}
+ st.score.c++;if(ok)st.score.r++;scoreLine();save()}
+
+const svg=$("pic");let lastW=0;
+function showSteps(on){st.shown=on;$("steps").hidden=!on;$("show").setAttribute("aria-expanded",on);$("show").textContent=on?"Hide the worked solution":"Show the worked solution";
+ if(on){$("slist").innerHTML=steps(st.prob).map(x=>`<li>${x}</li>`).join("");draw()}}
+function draw(){
+ const p=st.prob,q=p.q,use=st.shown&&q&&p.valid&&st.mode==="full";svg.style.display=use?"":"none";if(!use)return;
+ const W=Math.max(320,Math.round(svg.clientWidth||600));lastW=W;
+ let H=222;const L=26,R=W-26,y=170,X=z=>L+(z+3.6)*(R-L)/7.2,Y=z=>y-120*Math.exp(-z*z/2),za=(q.a-p.c)/p.sd,zb=q.b!=null?(q.b-p.c)/p.sd:null;
+ const reg=(a,b,f)=>{let d=`M${X(a)} ${y}`;for(let i=0;i<=60;i++){const z=a+(b-a)*i/60;d+=`L${X(z).toFixed(1)} ${Y(z).toFixed(1)}`}return`<path d="${d}L${X(b)} ${y}Z" fill="${f}"/>`};
+ const two=zb!=null,mid="var(--mid)",tail="var(--tail)",x=v=>p.kind==="prop"?fmt(v,q.type==="middle"?3:2):big(v,q.type==="middle"?Math.max(1,p.dp):p.dp);
+ let h="";
+ if(two){const same=za*zb>0;h+=reg(-3.6,za,same&&za>0?mid:tail)+reg(za,zb,same?tail:mid)+reg(zb,3.6,same&&zb<0?mid:tail)}
+ else h+=reg(-3.6,za,za<0?tail:mid)+reg(za,3.6,za<0?mid:tail);
+ const ask=two?[za,zb]:q.type==="less"?[-3.6,za]:[za,3.6],ax=(X(ask[0])+X(ask[1]))/2,lab=q.type==="middle"?`middle ${q.P}%`:fmt(q.ans,2);
+ h+=`<line x1="${X(ask[0])}" x2="${X(ask[1])}" y1="34" y2="34" stroke="var(--ink)" stroke-width="2"/>${ask.map(z=>`<line x1="${X(z)}" x2="${X(z)}" y1="28" y2="40" stroke="var(--ink)" stroke-width="2"/>`).join("")}<text class="w" x="${Math.min(W-70,Math.max(70,ax))}" y="21" text-anchor="middle" font-size="15" font-weight="700" fill="var(--ink)">asked about: ${lab}</text>`;
+ (two?[za,zb]:[za]).forEach(z=>h+=`<line x1="${X(z)}" x2="${X(z)}" y1="40" y2="${y}" stroke="var(--ink)" stroke-dasharray="4 4"/>`);
+ h+=`<line x1="${L-16}" x2="${R+16}" y1="${y}" y2="${y}" stroke="var(--ink)" stroke-width="2"/>`;
+ const tick=(z,t,t2,i)=>`<line x1="${X(z)}" x2="${X(z)}" y1="${y}" y2="${y+7}" stroke="var(--ink)" stroke-width="2"/><text x="${X(z)}" y="${y+25+(i||0)*40}" text-anchor="middle" font-size="16" fill="var(--ink)">${t}</text><text x="${X(z)}" y="${y+43+(i||0)*40}" text-anchor="middle" font-size="14" fill="var(--mute)"><tspan font-style="italic">z</tspan> = ${t2}</text>`;
+ const pts=[[0,p.kind==="prop"?fmt(p.c,2):big(p.c,p.dp),"0"],[za,x(q.a),fmt(za,2)]];if(two)pts.push([zb,x(q.b),fmt(zb,2)]);
+ pts.sort((a,b)=>a[0]-b[0]);let prev=-1e9,row=0;pts.forEach(t=>{row=X(t[0])-prev<88&&!row?1:0;if(row)H=262;prev=X(t[0]);h+=tick(...t,row)});
+ svg.setAttribute("viewBox",`0 0 ${W} ${H}`);svg.innerHTML=`<desc id="picDesc">Normal curve centered at ${x(p.c)}. The part asked about, ${lab}, is bracketed above the curve. The part around the mean is plum and the part away from it is green.</desc>`+h}
+new ResizeObserver(()=>{if(st.shown&&Math.abs((svg.clientWidth||0)-lastW)>4&&svg.clientWidth)draw()}).observe(svg);
+
+const save=()=>{try{window.claude?.hot?.snapshot(()=>JSON.parse(JSON.stringify(st)))}catch(e){}};
+$("mode").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.v===st.mode)return;st.mode=b.dataset.v;st.type="mix";fresh();save()});
+$("type").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st.type=b.dataset.v;fresh();save()});
+$("new").addEventListener("click",()=>{fresh();save()});
+$("like").addEventListener("click",()=>{example();renderEx();$("ex").scrollIntoView({block:"nearest"});save()});
+$("exHide").addEventListener("click",()=>{st.ex=null;renderEx();save()});
+$("show").addEventListener("click",()=>{showSteps(!st.shown);save()});
+$("ans").addEventListener("submit",check);
+$("ans").addEventListener("input",e=>{st.ans[e.target.id]=e.target.value;clear(e.target.id);save()});
+$("ans").addEventListener("click",e=>{const b=e.target.closest("[data-g] button");if(!b)return;const g=b.parentNode.dataset.g;st.ans[g]=b.dataset.v;b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));clear(g);if(g==="ok"&&$("calc"))$("calc").hidden=b.dataset.v==="no";save()});
+function start(d){if(d&&d.prob&&d.mode)st=d;st.prob?render():fresh()}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+}
+</script>
+</body>
+</html>
