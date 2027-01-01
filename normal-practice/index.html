@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Normal distribution: practice</title>
+<meta name="claude:search" content="Unlimited practice with the normal distribution for a statistics class: z-scores in both directions, areas above, between and outside values, and inverse problems (top, bottom or middle percent). Every problem has fresh numbers, feedback on common slips, a worked example to look at first, and a worked solution with a shaded bell curve. Mixed practice asks students to decide between the direct and the inverse distribution before they calculate.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* Same look as the Lecture 7 practice applet; curve colors as in the normal applet:
+   plum = the part around the mean, green = the unusual side; the stronger shade is what is asked about. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#faf6f7,#1d1418);--panel:light-dark(#ffffff,#2a1d23);--ink:light-dark(#2b1720,#f5eaee);
+ --mute:light-dark(#6e5562,#c3aab6);--line:light-dark(#e4d6dc,#4a3540);
+ --ok:light-dark(#3f7f7a,#86c7bf);--okbg:light-dark(#e1f0ee,#1f3b39);
+ --no:light-dark(#9b3b57,#f0a3b8);--nobg:light-dark(#f8e6ec,#3a1f29);
+ --plum:light-dark(#5C374C,#d8b6c7);--plumbg:light-dark(#f3ecf0,#33242c);--rose:#CE6A85;--band:light-dark(#f3e1e8,#3d2a33);
+ --bar:light-dark(#b98fa3,#8a6076);--tail:light-dark(#a3cbc4,#3f6f69)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+main{padding:clamp(20px,3.5vw,48px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:600 clamp(30px,4.4vw,46px)/1.05 Fraunces,Georgia,serif;margin:0 0 8px;text-wrap:balance}
+h2{font:600 22px/1.2 Fraunces,Georgia,serif;margin:0 0 6px}
+p{margin:0 0 10px;max-width:72ch}.mute{color:var(--mute);font-size:14px}a{color:var(--ok)}
+.m{font-family:"STIX Two Text",Georgia,serif;font-size:1.08em;white-space:nowrap}.wrap{white-space:normal}
+button,select,input{font:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+button{padding:8px 14px;cursor:pointer}
+:is(button,select,input,a,h2):focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.lab{font-weight:700;font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.go{background:var(--plum);color:var(--bg);border-color:var(--plum);font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.top{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:14px 0 18px}
+.score{margin:0 0 0 auto;align-self:center;font-size:15px;color:var(--mute)}.score b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.score{margin-left:0}}
+.ctx{font-size:18px}.ask{font-size:18px;font-weight:700;margin:12px 0 0}
+#soft{margin-top:14px;padding:10px 14px;border-radius:10px;background:var(--plumbg)}#soft p{margin:0 0 4px}
+#soft table{border-collapse:collapse;margin-top:4px}#soft th,#soft td{text-align:left;padding:3px 26px 3px 0;font-variant-numeric:tabular-nums}
+#soft td{font-family:"STIX Two Text",Georgia,serif;font-size:18px}#soft th{font-size:14px}
+#fields{display:grid;gap:14px}#fields label{display:block;font-weight:700;margin-bottom:4px}
+.hint{font-weight:400;font-size:14px;color:var(--mute)}
+#fields input{width:min(100%,220px);padding:6px 10px}#fields select{width:min(100%,340px);padding:6px 10px}
+.pair{display:flex;flex-wrap:wrap;gap:10px 18px}.pair>div{flex:1 1 180px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.fb{margin:6px 0 0;padding:6px 10px;border-radius:8px;font-size:15px;max-width:60ch}.fb:empty{display:none}
+.fb.ok{background:var(--okbg);border-left:4px solid var(--ok)}.fb.no{background:var(--nobg);border-left:4px solid var(--no)}
+#opts{display:grid;gap:8px;margin-top:8px}#opts button{text-align:left;line-height:1.35}
+.steps{margin-top:18px}.steps ol{margin:12px 0 0;padding-left:1.3em}.steps li{margin:0 0 12px;max-width:80ch}
+svg{display:block;width:100%;height:auto;margin:6px 0 4px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Normal distribution practice</h1>
+<p>Practice as many as you like. Every problem has fresh numbers. If you'd rather see one worked out first, ask for an example, then come back and try yours.</p>
+
+<div class="top">
+ <div><span class="lab" id="tLab">Problem type</span><span class="seg" id="type" role="group" aria-labelledby="tLab">
+  <button data-v="mix" aria-pressed="true">Mixed</button><button data-v="z" aria-pressed="false">z-scores</button>
+  <button data-v="area" aria-pressed="false">Direct (find a probability)</button><button data-v="inv" aria-pressed="false">Inverse (find a value)</button></span></div>
+ <div id="techW"><span class="lab" id="hLab">Software output</span><span class="seg" id="tech" role="group" aria-labelledby="hLab">
+  <button data-v="given" aria-pressed="true">Give it to me</button><button data-v="find" aria-pressed="false">I'll use my calculator</button></span></div>
+ <button class="go" id="new">New problem</button>
+ <p class="score" id="score" aria-live="polite"></p>
+</div>
+
+<div class="grid">
+<section class="card" aria-labelledby="pTitle">
+ <h2 id="pTitle" tabindex="-1">The problem</h2>
+ <div class="ctx" id="ctx"></div>
+ <p class="ask" id="ask"></p>
+ <div id="soft"></div>
+</section>
+<section class="card" aria-labelledby="aTitle">
+ <h2 id="aTitle">Your answers</h2>
+ <div id="decide">
+  <p id="dq"><b>Before you calculate:</b> what kind of problem is this?</p>
+  <div id="opts" role="group" aria-labelledby="dq">
+   <button type="button" data-g="area"><b>Direct distribution</b><br>I have a value. I want a probability</button>
+   <button type="button" data-g="inv"><b>Inverse distribution</b><br>I have a probability. I want a value</button>
+   <button type="button" data-g="z"><b>Just z-scores</b><br>There's no probability here</button>
+  </div>
+ </div>
+ <p class="fb" id="fb_dec" aria-live="polite" style="margin-bottom:12px"></p>
+ <form id="ans" autocomplete="off">
+  <div id="fields"></div>
+  <p class="fb" id="done" aria-live="polite" style="margin-top:14px"></p>
+  <div class="row2"><button class="go" type="submit">Check my answers</button><button class="go" type="button" id="next" hidden>Next problem</button>
+  <button type="button" id="exb">Show me one like this first</button><button type="button" id="show" aria-expanded="false" aria-controls="steps">Show the worked solution</button></div>
+ </form>
+ <div id="exw" hidden><p>This is a worked example with different numbers. Read through the steps below, then try yours. Your problem is saved.</p><button class="go" type="button" id="back">Back to my problem</button></div>
+</section>
+</div>
+
+<section class="card steps" id="steps" hidden aria-labelledby="sTitle">
+ <h2 id="sTitle">Worked solution</h2>
+ <svg id="pic" role="img" aria-labelledby="picT"></svg><p class="mute" id="picT"></p>
+ <ol id="slist"></ol>
+ <button class="go" type="button" id="back2" hidden>Back to my problem</button>
+</section>
+
+<p class="mute" style="margin-top:18px">The numbers are made up at random for practice. Round z-scores, values and probabilities to two decimal places. See OpenStax <i>Introductory Statistics 2e</i>, <a href="https://openstax.org/books/introductory-statistics-2e/pages/6-1-the-standard-normal-distribution">section 6.1</a> for z-scores and <a href="https://openstax.org/books/introductory-statistics-2e/pages/6-2-using-the-normal-distribution">section 6.2</a> for probabilities and percentiles.</p>
+</main>
+
+<script>
+{
+/*DATA: made-up contexts where a normal model is believable. m and s are ranges for the mean and standard deviation.*/
+const CTX=[
+ {pl:"the heights of adult women",sg:"the height of an adult woman",one:"one adult woman's height",who:"an adult woman",v:"is",post:" tall",item:"an adult woman who is",tag:"woman",unit:"inches",m:[63.5,65.5],s:[2.5,3.1],dp:1},
+ {pl:"the heights of adult men",sg:"the height of an adult man",one:"one adult man's height",who:"an adult man",v:"is",post:" tall",item:"an adult man who is",tag:"man",unit:"inches",m:[68.5,70.5],s:[2.6,3.2],dp:1},
+ {pl:"the weights of full-term newborns",sg:"the weight of a full-term newborn",one:"one newborn's weight",who:"a full-term newborn",v:"weighs",post:"",item:"a newborn who weighs",tag:"newborn",unit:"grams",m:[3400,3550],s:[430,480],dp:0,step:10},
+ {pl:"the weights of apples from one orchard",sg:"the weight of an apple from one orchard",one:"one apple's weight",who:"an apple from this orchard",v:"weighs",post:"",item:"an apple that weighs",tag:"apple",unit:"grams",m:[165,195],s:[13,20],dp:0},
+ {pl:"the serving temperatures of coffee at one café",sg:"the serving temperature of a coffee at one café",one:"one coffee's temperature",who:"a coffee from this café",v:"is served at",post:"",item:"a coffee served at",tag:"coffee",unit:"°F",m:[155,165],s:[4,7],dp:1},
+ {pl:"the battery lives of one kind of phone",sg:"the battery life of one kind of phone",one:"one phone's battery life",who:"one of these phones",v:"runs for",post:" on a full charge",item:"a phone that runs for",tag:"phone",unit:"hours",m:[11,15],s:[1.1,1.9],dp:1},
+ {pl:"the scores on an aptitude test",sg:"the score on an aptitude test",one:"one person's score",who:"a person who takes this test",v:"scores",post:"",item:"a test taker who scores",tag:"test taker",unit:"points",m:[480,520],s:[80,110],dp:0,step:10},
+ {pl:"the weights of boxes of cereal",sg:"the weight of a box of cereal",one:"one cereal box's weight",who:"one of these cereal boxes",v:"weighs",post:"",item:"a cereal box that weighs",tag:"cereal box",unit:"grams",m:[498,506],s:[4,7],dp:1},
+ {pl:"the travel times of one bus route",sg:"the travel time of a trip on one bus route",one:"one bus trip's time",who:"a trip on this route",v:"takes",post:"",item:"a bus trip that takes",tag:"bus trip",unit:"minutes",m:[24,32],s:[2.4,3.8],dp:1}
+];
+const APPLET="https://mxfrankiestats.github.io/demos/normal-applet/";
+/*ENDDATA*/
+
+/* ---- the math: area to the left of z, and its inverse (same code as the normal applet) ---- */
+function cdf(z){const a=Math.abs(z);let c;
+ if(a>37)c=0;else{const e=Math.exp(-a*a/2);
+  if(a<7.07106781186547){
+   let b=3.52624965998911e-2*a+.700383064443688;b=b*a+6.37396220353165;b=b*a+33.912866078383;b=b*a+112.079291497871;b=b*a+221.213596169931;b=b*a+220.206867912376;c=e*b;
+   b=8.83883476483184e-2*a+1.75566716318264;b=b*a+16.064177579207;b=b*a+86.7807322029461;b=b*a+296.564248779674;b=b*a+637.333633378831;b=b*a+793.826512519948;b=b*a+440.413735824752;c/=b}
+  else{let b=a+.65;b=a+4/b;b=a+3/b;b=a+2/b;b=a+1/b;c=e/b/2.506628274631}}
+ return z>0?1-c:c}
+const pdf=z=>Math.exp(-z*z/2)/Math.sqrt(2*Math.PI);
+function inv(p){if(p>.5)return -inv(1-p);let z;
+ if(p<.02425){const q=Math.sqrt(-2*Math.log(p));z=(((((-7.784894002430293e-3*q-.3223964580411365)*q-2.400758277161838)*q-2.549732539343734)*q+4.374664141464968)*q+2.938163982698783)/((((7.784695709041462e-3*q+.3224671290700398)*q+2.445134137142996)*q+3.754408661907416)*q+1)}
+ else{const q=p-.5,r=q*q;z=(((((-39.69683028665376*r+220.9460984245205)*r-275.9285104469687)*r+138.357751867269)*r-30.66479806614716)*r+2.506628277459239)*q/(((((-54.47609879822406*r+161.5858368580409)*r-155.6989798598866)*r+66.80131188771972)*r-13.28068155288572)*r+1)}
+ for(let i=0;i<3;i++)z-=(cdf(z)-p)/pdf(z);return z}
+
+const pick=a=>a[Math.floor(Math.random()*a.length)],uni=(a,b)=>a+Math.random()*(b-a),r=(x,d)=>+(Math.round(+(x+"e"+d))+"e-"+d)||0;
+const rnd=(x,d)=>{const t=+x.toFixed(10);return /e/.test(String(t))?+t.toFixed(d):r(t,d)};
+const neg=s=>String(s).replace("-","−"),T=v=>neg(+v.toFixed(6)),f2=v=>neg(rnd(v,2).toFixed(2)),par=s=>/^−/.test(s)?`(${s})`:s;
+const near=(a,b,t)=>Math.abs(a-b)<=t+1e-9;
+const P=s=>rnd(s,4); // areas are printed to four places, like software output
+const I=s=>`<i>${s}</i>`,X=I("X"),x_=I("x"),z_=I("z"),MU=I("μ"),SD=I("σ"),M=s=>`<span class="m">${s}</span>`;
+const U=(p,v)=>{const c=p.c;return c.unit==="°F"?`${M(T(v))}°F`:`${M(T(v))} ${c.unit}`};
+
+/* ---- making problems. group: z, area or inv; kind: the exact question ---- */
+const KINDS={z:["toz","toz","fromz","fromz","cmp"],area:["gt","bt","out"],inv:["top","top","mid","mid","bot","pctl"]};
+const GROUP={toz:"z",fromz:"z",cmp:"z",lt:"area",gt:"area",bt:"area",out:"area",top:"inv",mid:"inv",bot:"inv",pctl:"inv"};
+function model(c){const st=c.step||10**-c.dp,g=([a,b])=>rnd(st*Math.round(uni(a,b)/st),c.dp);return{c,mu:g(c.m),sd:g(c.s),words:Math.random()<.5}}
+const at=(m,z)=>rnd(m.mu+z*m.sd,m.c.dp),Z=(m,x)=>(x-m.mu)/m.sd;
+function make(kind,avoid){
+ for(;;){
+  const c=pick(CTX);if(avoid===c.tag)continue;
+  const p={kind,group:GROUP[kind],...model(c)},sg=pick([-1,1]);
+  if(kind==="toz"){p.x=at(p,sg*uni(.4,2.9));p.z=Z(p,p.x);const a=Math.abs(p.z);if(a<.3||a>1.88&&a<2.12)continue}
+  else if(kind==="fromz"){p.z=rnd(sg*uni(.4,2.8),2);p.x=p.mu+p.z*p.sd}
+  else if(kind==="cmp"){
+   const q=model(pick(CTX));if(q.c.tag===c.tag)continue;
+   // the one farther from its mean in standard deviations sits below its mean most of the time
+   const big=uni(1.5,2.9),small=big-uni(.35,1),s1=Math.random()<.65?-1:1,s2=Math.random()<.65?-s1:s1,first=Math.random()<.5;
+   p.x=at(p,first?s1*big:s2*small);q.x=at(q,first?s2*small:s1*big);p.z=Z(p,p.x);q.z=Z(q,q.x);p.q=q;
+   if(Math.abs(Math.abs(p.z)-Math.abs(q.z))<.25)continue;p.more=Math.abs(p.z)>Math.abs(q.z)?0:1}
+  else if(kind==="gt"||kind==="lt"){p.x=at(p,sg*uni(.25,1.8));p.A=P(cdf(Z(p,p.x)));p.ans=kind==="gt"?P(1-p.A):p.A;if(near(p.A,.5,.05))continue}
+  else if(kind==="bt"||kind==="out"){
+   const a=uni(-1.9,1),b=a+uni(.6,2.6);if(b>1.9)continue;p.x=at(p,a);p.x2=at(p,b);p.A=P(cdf(Z(p,p.x)));p.B=P(cdf(Z(p,p.x2)));
+   p.ans=kind==="bt"?P(p.B-p.A):P(p.A+1-p.B);if(near(p.ans,.5,.04)||p.ans<.05)continue}
+  else{
+   if(kind==="mid"){p.pc=pick([50,60,70,80,90,95,98,99]);const t=rnd((1-p.pc/100)/2,4);p.L=[t,rnd(1-t,4)]}
+   else if(kind==="pctl"){p.pc=pick([20,30,40,60,70,80,90,95]);p.L=[rnd(p.pc/100,4)]}
+   else{p.pc=pick([1,2,3,4,5,6,8,10,12,15,20,25]);p.L=[rnd(kind==="top"?1-p.pc/100:p.pc/100,4)]}
+   p.zs=p.L.map(l=>rnd(inv(l),2));p.v=p.zs.map(z=>p.mu+z*p.sd)}
+  return p;
+ }
+}
+// the z table printed with an inverse problem: the right rows, plus the rows a student would reach for by mistake
+function table(p){const q=p.pc/100,t=p.kind==="mid"?[...p.L,q,1-q]:[q,1-q,q/2,1-q/2];return[...new Set(t.map(v=>rnd(v,4)))].sort((a,b)=>a-b).map(l=>[l,rnd(inv(l),2)])}
+
+/* ---- answer boxes: the right answer, how close counts, and what each slip looks like ---- */
+function zSlip(m,v){const d=m.x-m.mu,z=m.z;
+ if(near(v,-z,.011))return z<0?`Check the sign. ${T(m.x)} is below the mean, so its z-score is negative.`:`Check the sign. ${T(m.x)} is above the mean, so its z-score is positive. Subtract the mean from the value: ${M(x_+" − "+MU)}.`;
+ if(near(v,d,.011)||near(v,-d,.011))return`That's how far the value is from the mean. Now divide by the standard deviation, ${T(m.sd)}.`;
+ if(near(v,m.x-m.mu/m.sd,.02))return`Subtract first, then divide. On a calculator, put parentheses around ${M(T(m.x)+" − "+T(m.mu))}.`;
+ if(near(v,(m.x-m.sd)/m.mu,.011))return`Those two are switched. In ${M("<i>N</i>("+MU+", "+SD+")")} the mean comes first: ${M(MU+" = "+T(m.mu))} and ${M(SD+" = "+T(m.sd))}.`;
+ if(near(v,z,.06))return"Very close. Check your rounding, and keep two decimal places.";
+ return`Not quite. Find how far the value is from the mean, then divide by the standard deviation: ${M(z_+" = ("+x_+" − "+MU+")/"+SD)}.`}
+const aSlip=(p,v)=>{
+ const S=(t,m)=>near(v,t,.0101)&&!near(t,p.ans,.02)?m:"",A=p.A,B=p.B;let s="";
+ if(v>1&&near(v/100,p.ans,.0101))return"Right idea! Write it as a decimal, not a percent.";
+ if(v<0||v>1)return"A probability is always between 0 and 1.";
+ if(p.kind==="gt")s=S(A,`That's the area to the <b>left</b> of ${T(p.x)}. “More than” is the area to the right.`);
+ if(p.kind==="lt")s=S(1-A,`That's the area to the <b>right</b> of ${T(p.x)}. “Less than” is the area to the left.`);
+ if(p.kind==="bt")s=S(1-p.ans,"That's everything <b>outside</b> the two values. You want the part between them.")||S(B,`That's all the area to the left of ${T(p.x2)}. Take away the part that's to the left of ${T(p.x)}.`)||S(A,`That's only the area to the left of ${T(p.x)}.`)||S(A+B,"Subtract the two areas instead of adding them. The smaller one is already part of the bigger one.")||S(1-A,`That's all the area to the right of ${T(p.x)}. It goes past ${T(p.x2)}.`)||S(1-B,`That's the area to the right of ${T(p.x2)}.`);
+ if(p.kind==="out")s=S(1-p.ans,"That's the part <b>between</b> the two values. You want the two tails.")||S(A,`That's only the left tail. Add the right tail, the area above ${T(p.x2)}.`)||S(1-B,`That's only the right tail. Add the left tail, the area below ${T(p.x)}.`)||S(A+B,`You added two left areas. The right tail is 1 minus the area to the left of ${T(p.x2)}.`);
+ return s||{gt:"Not quite. The whole area is 1, so the area to the right is 1 minus the area to the left.",lt:"Not quite. You want the area to the left of the value.",bt:"Not quite. Start with the area to the left of the bigger value, then subtract the area to the left of the smaller one.",out:"Not quite. Find each tail, then add them."}[p.kind]};
+function lSlip(p,v,i){
+ const q=p.pc/100,ans=p.L[i];
+ if(v>1&&near(v/100,ans,.0005))return"Right idea! Write it as a decimal, not a percent.";
+ if(v<0||v>1)return"An area is always between 0 and 1.";
+ if(p.kind==="top")return near(v,q,1e-4)?`That's the area to the <b>right</b>: the top ${p.pc}% is above the value. How much is below it?`:`Not quite. The top ${p.pc}% is above the value, and the whole area is 1.`;
+ if(p.kind!=="mid")return near(v,1-q,1e-4)?"That's the area to the <b>right</b> of the value.":p.kind==="bot"?`Not quite. The bottom ${p.pc}% is the part to the left.`:`Not quite. The ${p.pc}th percentile has ${p.pc}% of the values below it.`;
+ if(near(v,1-q,1e-4)&&!near(1-q,ans,1e-4))return i?`That's both tails together. The upper value has the middle ${p.pc}% <b>and</b> the lower tail to its left.`:`That's both tails together. Each tail gets half of ${T(1-q)}.`;
+ if(near(v,q,1e-4))return i?`That's only the middle ${p.pc}%. The lower tail is also to the left of this value.`:"That's the middle part. To the left of the lower value is just one tail.";
+ if(near(v,p.L[1-i],1e-4))return i?"That's the area to the <b>right</b> of the upper value.":"That's the area to the left of the <b>upper</b> value.";
+ return`Not quite. What's left over is 1 − ${T(q)} = ${T(1-q)}, and it's split evenly between the two tails.`}
+function vSlip(p,v,i){
+ const z=p.zs?p.zs[i]:p.z,ans=p.mu+z*p.sd,tol=.006*p.sd+.011,S=(t,m)=>near(v,t,tol)&&!near(t,ans,2*tol)?m:"",q=p.pc/100;let s="";
+ const two=`<br>${M(x_+" = "+MU+" + "+z_+SD)}`;
+ if(p.zs){const g=(l)=>p.mu+inv(l)*p.sd;
+  if(near(v,z,.011))return`That's the z-score. Now turn it into a value: ${M(x_+" = "+MU+" + "+z_+SD)}.`;
+  if(p.kind==="top")s=S(g(q),`That marks the <b>bottom</b> ${p.pc}%. For the top ${p.pc}%, use the z-score with ${T(p.L[0])} to its left.`)||S(g(1-q/2),`You only need one tail here, so don't split the ${p.pc}%.`);
+  else if(p.kind==="mid")s=S(p.v[1-i],i?"That's the lower value. The two are in the wrong boxes.":"That's the upper value. The two are in the wrong boxes.")||S(g(i?q:1-q),`That uses an area of ${T(i?q:1-q)} to the left. Split what's outside the middle ${p.pc}% between the two tails first.`);
+  else s=S(g(1-q),p.kind==="bot"?`That marks the <b>top</b> ${p.pc}%.`:`That has ${p.pc}% <b>above</b> it. The ${p.pc}th percentile has ${p.pc}% below it.`);}
+ else if(near(v,p.mu-z*p.sd,.06))s=z<0?"Check the sign. A negative z-score means the value is <b>below</b> the mean.":"Check the sign. A positive z-score means the value is <b>above</b> the mean.";
+ if(s)return s;
+ if(near(v,z*p.sd,.06+(p.zs?tol:0))||near(v,Math.abs(z*p.sd),.06+(p.zs?tol:0)))return`That's only the distance from the mean. Now start at ${T(p.mu)} and go that far.`;
+ if(near(v,p.mu+z,.011))return`Multiply first: ${M(par(f2(z))+" × "+T(p.sd)+" = "+T(rnd(z*p.sd,4)))}. Then add that to the mean.`;
+ if(near(v,(p.mu+z)*p.sd,.06))return"Multiply the z-score by the standard deviation first, then add the mean.";
+ if(near(v,p.sd+z*p.mu,.06))return`Those two are switched. The mean is ${T(p.mu)} and the standard deviation is ${T(p.sd)}.`;
+ if(near(v,ans,Math.max(.6*10**-p.c.dp,2*tol)))return"Very close. Check your rounding, and keep two decimal places.";
+ return"Not quite. Start at the mean and go z standard deviations: "+two.slice(4)+"."}
+function fieldsOf(p){
+ const H="(two decimal places)";
+ const zf=(id,m,l)=>({id,label:l,hint:H,ok:v=>near(v,m.z,.011),yes:`${M(z_+" = "+f2(m.z))}.`,slip:v=>zSlip(m,v)});
+ const un=`Unusual means more than 2 standard deviations from the mean: a z-score below −2 or above 2.`;
+ switch(p.kind){
+  case"toz":return[zf("z1",p,"z-score"),{id:"un",label:`Is ${T(p.x)} unusual?`,opts:[["y","Yes, it's unusual"],["n","No, it's in the usual range"]],ok:v=>(v==="y")===(Math.abs(p.z)>2),yes:`It's ${f2(Math.abs(p.z))} standard deviations ${p.z<0?"below":"above"} the mean.`,slip:()=>un}];
+  case"fromz":return[{id:"v0",label:"Value",hint:`in ${p.c.unit}, two decimal places`,ok:v=>near(v,p.x,.011),yes:`${M(x_+" = "+f2(p.x))}.`,slip:v=>vSlip(p,v,0)}];
+  case"cmp":{const two=[p,p.q];return[...two.map((m,i)=>({...zf("z"+(i+1),m,`z-score for the ${m.c.tag}`),pair:1})),{id:"who",label:"Which is more unusual for its group?",opts:two.map((m,i)=>[String(i),`The ${m.c.tag}`]),ok:v=>+v===p.more,yes:"Its z-score is farther from 0.",
+   slip:()=>{const a=two[p.more],b=two[1-p.more];return a.z<b.z&&a.z<0?`Compare how far each z-score is from 0. The sign only tells you which side of the mean it's on.`:`Look for the z-score that's farther from 0. Different units can't be compared directly, but z-scores can.`}}]}
+  case"lt":case"gt":case"bt":case"out":return[{id:"pr",label:"Probability",hint:"(a decimal, two places)",prob:1,ok:v=>near(v,p.ans,.0101),yes:`${M(p.ans.toFixed(4))}, which rounds to ${M(f2(p.ans))}.`,slip:v=>aSlip(p,v)}];
+  default:{const mid=p.kind==="mid",w=["lower","upper"],L=p.L.map((l,i)=>({id:"l"+i,pair:mid,prob:1,label:mid?`Area to the left of the ${w[i]} value`:"Area to the left of the value",hint:"(a decimal)",ok:v=>near(v,l,1e-4),yes:`${M(T(l))} is to its left.`,slip:v=>lSlip(p,v,i)}));
+   return[...L,...p.v.map((t,i)=>({id:"v"+i,pair:mid,label:mid?(i?"Upper value":"Lower value"):"Value",hint:`in ${p.c.unit}, two decimal places`,ok:v=>near(v,t,.006*p.sd+.011),yes:`${M(x_+" ≈ "+f2(t))}.`,slip:v=>vSlip(p,v,i)}))]}
+ }
+}
+function num(s){let t=String(s).trim().replace(/[−–]/g,"-").replace(/[,\s]/g,"");const pc=/%$/.test(t);t=t.replace(/%$/,"");return/^[-+]?(\d+\.?\d*|\.\d+)$/.test(t)?(pc?+t/100:+t):null}
+
+/* ---- words ---- */
+const Cap=s=>s[0].toUpperCase()+s.slice(1);
+const say=(m,X=I("X"))=>m.words?`Suppose ${m.c.pl} follow a normal distribution with mean ${M(MU+" = "+T(m.mu))} and standard deviation ${M(SD+" = "+T(m.sd))}${m.c.unit==="°F"?" (in °F)":" "+m.c.unit}.`:`Suppose ${M(X)} is ${m.c.sg}${m.c.unit==="points"?"":`, in ${m.c.unit}`}, and ${M(X+" ~ <i>N</i>("+T(m.mu)+", "+T(m.sd)+")")}.`;
+function words(p){
+ const c=p.c,pr=t=>`What is the probability that ${c.who} ${c.v} ${t}${c.post}?`;
+ if(p.kind==="cmp")return[`<p>${say(p)}</p><p>${say(p.q,p.words?undefined:I("Y"))}</p>`,`Which is more unusual for its group: ${c.item} ${U(p,p.x)}${c.post}, or ${p.q.c.item} ${U(p.q,p.q.x)}${p.q.c.post}?`];
+ const q={toz:()=>`What is the z-score for ${U(p,p.x)}? Is that value unusual?`,fromz:()=>`${Cap(c.one)} has a z-score of ${M(f2(p.z))}. What is it, in ${c.unit}?`,
+  lt:()=>pr(`less than ${U(p,p.x)}`),gt:()=>pr(`more than ${U(p,p.x)}`),bt:()=>pr(`between ${M(T(p.x))} and ${U(p,p.x2)}`),out:()=>pr(`less than ${U(p,p.x)} or more than ${U(p,p.x2)}`),
+  top:()=>`The top ${p.pc}% are above what value?`,bot:()=>`The bottom ${p.pc}% are below what value?`,pctl:()=>`What is the ${p.pc}th percentile?`,mid:()=>`The middle ${p.pc}% are between which two values?`}[p.kind]();
+ return[`<p>${say(p)}</p>`,q]}
+function soft(p,tech){
+ if(p.group==="z")return"";
+ if(tech==="find")return`<p>Use your calculator or the <a href="${APPLET}" target="_blank" rel="noopener">normal applet</a>, which also shows you which calculator keys to press.</p>`;
+ if(p.group==="area"){const l=(x,a)=>`<p>${M(I("P")+"("+X+" &lt; "+T(x)+") = "+a.toFixed(4))}</p>`;return`<p><b>Software reports:</b></p>${l(p.x,p.A)}${p.x2!=null?l(p.x2,p.B):""}`}
+ return`<p><b>Software reports these z-scores.</b> You won't need all of them.</p><table><thead><tr><th>Area to the left</th><th>z-score</th></tr></thead><tbody>${table(p).map(([l,z])=>`<tr><td>${T(l)}</td><td>${f2(z)}</td></tr>`).join("")}</tbody></table>`}
+function why(p){return p.group==="area"?`You have ${p.x2!=null?"two values":"a value"}, and you want a <b>probability</b>.`:p.group==="inv"?`${p.kind==="pctl"?`A percentile is a probability (${p.pc}% are below it)`:`${Cap(p.kind==="top"?"the top":p.kind==="bot"?"the bottom":"the middle")} ${p.pc}% is a probability`}, and you want ${p.kind==="mid"?"the <b>values</b> that mark":"the <b>value</b> that marks"} it.`:p.kind==="fromz"?"You have a z-score and want a value. Nothing here asks for a probability or gives you one.":"You have values and can turn them into z-scores. Nothing here asks for a probability or gives you one."}
+function stepsOf(p,tech){
+ const zl=(m)=>`${z_} = (${x_} − ${MU})/${SD} = (${T(m.x)} − ${T(m.mu)})/${T(m.sd)} = ${T(rnd(m.x-m.mu,4)).replace("-","−")}/${T(m.sd)} ${near(rnd(m.z,2),m.z,1e-9)?"=":"≈"} ${f2(m.z)}`;
+ const back=(z,i)=>{const t=p.mu+z*p.sd;return`${x_} = ${MU} + ${z_}${SD} = ${T(p.mu)} + ${par(f2(z))}(${T(p.sd)}) ${near(rnd(t,2),t,1e-9)?"=":"≈"} ${f2(t)}`},L=(b,t)=>`<li><b>${b}</b> ${t}</li>`,W=s=>`<span class="m wrap">${s}</span>`;
+ const dir=m=>`${f2(Math.abs(m.z))} standard deviations ${m.z<0?"below":"above"} the mean`,got=tech==="find"?"Your calculator gives":"Software gives",a4=v=>v.toFixed(4),Pl=x=>`${I("P")}(${X} &lt; ${T(x)})`;
+ const end=`so the probability is about <b>${f2(p.ans||0)}</b>.`;
+ switch(p.kind){
+  case"toz":return L("How far from the mean?",`${W(T(p.x)+" − "+T(p.mu)+" = "+T(rnd(p.x-p.mu,4)))}. ${p.z<0?"It's negative because the value is below the mean.":"It's positive because the value is above the mean."}`)+L("How many standard deviations is that?",`${W(zl(p))}. The value is ${dir(p)}.`)+L("Unusual?",Math.abs(p.z)>2?`Yes. ${M(f2(p.z))} is ${p.z<0?"below −2":"above 2"}, so the value is outside the usual range.`:`No. ${M(f2(p.z))} is between −2 and 2, so the value is in the usual range.`);
+  case"fromz":return L("Read the z-score.",`${M(f2(p.z))} means the value is ${dir(p)}.`)+L("Start at the mean and go that far.",`${W(back(p.z))}.`)+L("Check that it makes sense.",`The z-score is ${p.z<0?"negative":"positive"}, and ${M(f2(p.x))} is ${p.z<0?"below":"above"} the mean.`);
+  case"cmp":{const a=p.more?p.q:p,b=p.more?p:p.q;return[p,p.q].map(m=>L(`The ${m.c.tag}.`,`${W(zl(m))}. That's ${dir(m)}.`)).join("")+L("Compare how far each one is from 0.",`${M(f2(Math.abs(a.z)))} standard deviations is farther than ${M(f2(Math.abs(b.z)))}, so the <b>${a.c.tag}</b> is more unusual for its group.${a.z<0?" The negative sign only says that it's below the mean.":""}`)}
+  case"lt":return L("Say what you want.",`“Less than” is the area to the <b>left</b> of ${T(p.x)}.`)+L("Find it.",`${got} ${W(Pl(p.x)+" = "+a4(p.A))}, ${end}`);
+  case"gt":return L("Say what you want.",`“More than” is the area to the <b>right</b> of ${T(p.x)}.`)+L("Find the area to the left.",`${got} ${W(Pl(p.x)+" = "+a4(p.A))}.`)+L("Take it away from 1.",`The whole area is 1, and ${W("1 − "+a4(p.A)+" = "+a4(p.ans))}, ${end}`);
+  case"bt":return L("Find the area to the left of each value.",`${got} ${W(Pl(p.x2)+" = "+a4(p.B))} and ${W(Pl(p.x)+" = "+a4(p.A))}.`)+L("Subtract.",`The bigger area includes the smaller one, so take it away: ${W(a4(p.B)+" − "+a4(p.A)+" = "+a4(p.ans))}, ${end}`);
+  case"out":return L("Left tail.",`The area below ${T(p.x)} is ${M(a4(p.A))}.`)+L("Right tail.",`The area to the left of ${T(p.x2)} is ${M(a4(p.B))}, so the area above it is ${W("1 − "+a4(p.B)+" = "+a4(P(1-p.B)))}.`)+L("Add the two tails.",`${W(a4(p.A)+" + "+a4(P(1-p.B))+" = "+a4(p.ans))}, ${end}`);
+  case"mid":{const q=p.pc/100;return L("What's left over?",`The middle ${p.pc}% leaves ${W("1 − "+T(q)+" = "+T(1-q))} for the two tails.`)+L("Split it between the tails.",`Each tail gets ${W(T(1-q)+"/2 = "+T(p.L[0]))}. The lower value has ${M(T(p.L[0]))} to its left. The upper value has ${W("1 − "+T(p.L[0])+" = "+T(p.L[1]))} to its left.`)+L("Find the z-scores.",`They are ${M(f2(p.zs[0]))} and ${M(f2(p.zs[1]))}. They match except for the sign, because the curve is symmetric.`)+L("Turn them into values.",`${W(back(p.zs[0]))}<br>${W(back(p.zs[1]))}`)+(tech==="find"?L("Or go straight there.","Your calculator's inverse normal can take the mean and standard deviation too. It may differ a little, because here the z-scores are rounded."):"")}
+  default:{const q=p.pc/100;return L("Find the area to the left.",p.kind==="top"?`The top ${p.pc}% is to the right, so ${W("1 − "+T(q)+" = "+T(p.L[0]))} is to the left.`:p.kind==="bot"?`The bottom ${p.pc}% is already the area to the left: ${M(T(q))}.`:`The ${p.pc}th percentile has ${p.pc}% of the values below it, so the area to the left is ${M(T(q))}.`)+L("Find the z-score.",`The z-score with ${M(T(p.L[0]))} to its left is ${M(f2(p.zs[0]))}.`)+L("Turn it into a value.",`${W(back(p.zs[0]))}`)+(tech==="find"?L("Or go straight there.","Your calculator's inverse normal can take the mean and standard deviation too. It may differ a little, because here the z-score is rounded."):"")}
+ }
+}
+/*ENDCORE*/
+if(typeof document==="undefined"){globalThis.NP={make,fieldsOf,stepsOf,words,soft,table,why,cdf,inv,num,GROUP,KINDS,rnd}}
+else{
+const $=i=>document.getElementById(i);
+let S={type:"mix",tech:"given",p:null,decided:false,tried:false,solved:false,seen:false,n:0,k:0},ex=null,shown=false;
+const fb=(id,ok,h)=>{const e=$(id);e.className="fb "+(ok?"ok":"no");e.innerHTML=h};
+const press=(id,v)=>[...$(id).children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+const scoreLine=()=>{$("score").innerHTML=S.n?`Solved on your own: <b>${S.k}</b> of <b>${S.n}</b>`:""};
+const count=()=>{if(!S.tried){S.tried=true;S.n++}};
+const smooth=()=>matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth";
+
+function face(p,hide){const [a,b]=words(p);$("ctx").innerHTML=a;$("ask").innerHTML=b;const s=hide?"":soft(p,S.tech);$("soft").innerHTML=s;$("soft").hidden=!s}
+function buildFields(){
+ const box=f=>`<div><label for="${f.id}">${f.label}${f.hint?` <span class="hint">${f.hint.startsWith("(")?f.hint:"("+f.hint+")"}</span>`:""}</label>${f.opts?`<select id="${f.id}" aria-describedby="fb_${f.id}"><option value="">Choose</option>${f.opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join("")}</select>`:`<input id="${f.id}" type="text" aria-describedby="fb_${f.id}">`}<p class="fb" id="fb_${f.id}" aria-live="polite"></p></div>`;
+ let h="",run=[];const fs=fieldsOf(S.p),flush=()=>{if(run.length)h+=`<div class="pair">${run.join("")}</div>`;run=[]};
+ fs.forEach(f=>{if(f.pair){run.push(box(f));if(run.length===2)flush()}else{flush();h+=box(f)}});flush();$("fields").innerHTML=h}
+function view(){ // show either the student's problem or a worked example
+ const e=!!ex,open=S.decided;
+ $("pTitle").textContent=e?"Worked example":"The problem";$("aTitle").textContent=e?"Look at this one first":"Your answers";
+ face(e?ex:S.p,!e&&!open);
+ $("exw").hidden=!e;$("back2").hidden=!e;$("ans").hidden=e||!open;$("decide").hidden=e||open;$("fb_dec").hidden=e;
+ $("next").hidden=!S.solved;
+ const on=e||shown;$("steps").hidden=!on;$("show").setAttribute("aria-expanded",shown);$("show").textContent=shown?"Hide the worked solution":"Show the worked solution";
+ $("sTitle").textContent=e?"How it's done":"Worked solution";
+ if(on){$("slist").innerHTML=stepsOf(e?ex:S.p,S.tech);draw()}
+ $("techW").hidden=S.type==="z"}
+function fresh(){
+ const g=S.type==="mix"?pick(["z","area","inv"]):S.type;let ks=KINDS[g];if(g==="area"&&S.tech==="find")ks=["lt",...ks];
+ S.p=make(pick(ks),S.p&&S.p.c.tag);S.decided=S.type!=="mix";S.tried=S.solved=S.seen=false;ex=null;shown=false;
+ $("fb_dec").innerHTML="";$("done").innerHTML="";buildFields();view();save()}
+function check(e){
+ e.preventDefault();let all=true,any=false;
+ for(const f of fieldsOf(S.p)){const raw=$(f.id).value,v=f.opts?raw||null:num(raw);
+  if(v===null){all=false;fb("fb_"+f.id,false,f.opts?"Choose one.":raw.trim()?"Type just a number, like 1.25.":"Type a number.");continue}
+  any=true;if(f.ok(v))fb("fb_"+f.id,true,"<b>Right.</b> "+f.yes);else{all=false;fb("fb_"+f.id,false,f.slip(v))}}
+ if(any)count();
+ if(all&&!S.solved){S.solved=true;if(!S.seen)S.k++}
+ if(all)fb("done",true,"<b>That's all of it!</b>");else $("done").innerHTML="";
+ $("next").hidden=!S.solved;scoreLine();save()}
+
+/* ---- the picture: drawn on the z scale, with x labels on the same ticks ---- */
+let lastW=0;
+function draw(){
+ const p=ex||S.p,s=$("pic");if($("steps").hidden)return;const w=Math.max(300,Math.round(s.clientWidth||600)),cmp=p.kind==="cmp",H=cmp?262:300,l=26,rr=26,top=54,base=H-(cmp?46:86);lastW=w;
+ s.setAttribute("viewBox",`0 0 ${w} ${H}`);
+ const R=3.6,Xc=z=>l+(z+R)/(2*R)*(w-l-rr),Y=z=>base-(base-top)*Math.exp(-z*z/2),cl=z=>Math.max(-R,Math.min(R,z));
+ const area=(f,t,c)=>{f=cl(f);t=cl(t);if(t<=f)return"";let d=`M${Xc(f)} ${base}`;for(let i=0;i<=120;i++){const z=f+(t-f)*i/120;d+=`L${Xc(z).toFixed(1)} ${Y(z).toFixed(1)}`}return`<path d="${d}L${Xc(t)} ${base}Z" fill="var(${c})"/>`};
+ let h="",cap="",B=[],pills=[];
+ if(p.group==="z"){
+  h+=area(-R,R,"--bar")+area(-R,-2,"--tail")+area(2,R,"--tail");
+  B=(cmp?[p,p.q]:[p]).map(m=>({z:m.z,t:cmp?`${m.c.tag}, z = ${f2(m.z)}`:f2(m.x).replace(/\.?0+$/,""),c:Math.abs(m.z)>2?"--ok":"--plum"}));
+  cap=`Plum is the usual range, within 2 standard deviations of the mean. Green is unusual. ${cmp?"Both values are on the same z-score number line.":`The dashed line is at ${f2(p.x).replace(/\.?0+$/,"")}, where z = ${f2(p.z)}.`}`;
+ }else{
+  const inv_=p.group==="inv",two=p.kind==="bt"||p.kind==="out"||p.kind==="mid";
+  const a=inv_?p.zs[0]:Z(p,p.x),b=two?(inv_?p.zs[1]:Z(p,p.x2)):null,sh=p.kind==="mid"||p.kind==="bt"?"bt":p.kind==="out"?"out":p.kind==="gt"||p.kind==="top"?"gt":"lt";
+  const A=inv_?p.pc/100:p.ans,green=sh==="out"?a<=0&&b>=0:sh==="bt"?a>0||b<0:A<.5,ask=green?"--ok":"--plum",rest=green?"--bar":"--tail";
+  h+=area(-R,R,rest)+(sh==="lt"?area(-R,a,ask):sh==="gt"?area(a,R,ask):sh==="bt"?area(a,b,ask):area(-R,a,ask)+area(b,R,ask));
+  B=(two?[a,b]:[a]).map((z,i)=>({z,t:inv_?f2(p.v[i]):T(i?p.x2:p.x),c:inv_?ask:"--ink"}));
+  const Ls=inv_?T:v=>v.toFixed(4);
+  if(sh==="bt"){pills.push([(a+b)/2,Ls(A),ask]);if(p.kind==="mid"){pills.push([a-.75,T(p.L[0]),"--ink"],[b+.75,T(p.L[0]),"--ink"])}}
+  else if(sh==="out"){pills.push([Math.min(a-.5,-1.2),Ls(p.A),ask],[Math.max(b+.5,1.2),Ls(P(1-p.B)),ask])}
+  else{const L=sh==="lt",tail=L?a:-a,big=tail>.3,c=big?0:L?a-.55:a+.55,c2=big?(L?a+.55:a-.55):0;pills.push([c,Ls(A),ask],[c2,Ls(rnd(1-A,4)),"--ink"])}
+  cap=`The ${green?"green":"plum"} part is ${inv_?`the ${p.pc}% in the question`:"the probability you want"}. The two number lines mark the same places: x in ${p.c.unit}, z in standard deviations from the mean.`;
+ }
+ let d="";for(let i=0;i<=240;i++){const z=-R+2*R*i/240;d+=`${i?"L":"M"}${Xc(z).toFixed(1)} ${Y(z).toFixed(1)}`}
+ h+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+ const axis=(y,c,name,lab)=>{h+=`<line x1="${l}" x2="${w-rr}" y1="${y}" y2="${y}" stroke="var(${c})"/>`;const wide=Math.max(...[-3,0,3].map(k=>lab(k).length))*7.6+8>Xc(1)-Xc(0);
+  for(let k=-3;k<=3;k++){h+=`<line x1="${Xc(k)}" x2="${Xc(k)}" y1="${y}" y2="${y+6}" stroke="var(${c})"/>`;if(!wide||k%2===0)h+=`<text x="${Xc(k)}" y="${y+22}" text-anchor="middle" font-size="14" fill="var(${c})">${lab(k)}</text>`}
+  h+=`<text x="4" y="${y+22}" font-size="17" font-style="italic" font-family="STIX Two Text,Georgia,serif" fill="var(${c})">${name}</text>`};
+ if(cmp)axis(base,"--plum","z",k=>neg(k));else{axis(base,"--ink","x",k=>T(rnd(p.mu+k*p.sd,p.c.dp)));axis(base+40,"--plum","z",k=>neg(k))}
+ B.forEach((q,i)=>{const x0=Xc(cl(q.z)),len=q.t.length*8.4,one=B.length===1,y=cmp?18+i*18:18;let px,an;
+  if(one||cmp){an="middle";px=Math.max(len/2+2,Math.min(w-len/2-2,x0))}else if(i){an="start";px=Math.min(x0-6,w-len-2)}else{an="end";px=Math.max(x0+6,len+2)}
+  h+=`<line x1="${x0}" x2="${x0}" y1="${y+7}" y2="${base}" stroke="var(${q.c})" stroke-width="2" stroke-dasharray="5 4"/><text x="${px}" y="${y}" text-anchor="${an}" font-size="16" font-weight="700" fill="var(${q.c})" stroke="var(--panel)" stroke-width="4" paint-order="stroke">${q.t}</text>`});
+ // area labels, placed in order and kept from overlapping
+ const used=[];for(const [z,t,c] of pills){const pw=t.length*8.8+14,cx=Math.max(pw/2+2,Math.min(w-pw/2-2,Xc(cl(z))));let cy=Math.abs(z)>1.1?Y(z)-24:base-44;
+  for(let g=0;g<6&&used.some(u=>Math.abs(u[0]-cx)<(u[2]+pw)/2+4&&Math.abs(u[1]-cy)<30);g++)cy-=31;used.push([cx,cy,pw]);
+  h+=`<rect x="${cx-pw/2}" y="${cy-14}" width="${pw}" height="26" rx="8" fill="var(--panel)" stroke="var(${c})" stroke-width="1.5"/><text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="16" font-weight="700" fill="var(${c})">${t}</text>`}
+ s.innerHTML=h;$("picT").textContent=cap}
+new ResizeObserver(()=>{if(!$("steps").hidden&&Math.abs(($("pic").clientWidth||0)-lastW)>4)draw()}).observe($("pic"));
+
+$("type").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.type=b.dataset.v;press("type",S.type);fresh()}});
+$("tech").addEventListener("click",e=>{const b=e.target.closest("button");if(b){S.tech=b.dataset.v;press("tech",S.tech);fresh()}});
+$("new").addEventListener("click",fresh);
+$("next").addEventListener("click",()=>{fresh();$("pTitle").focus({preventScroll:true});$("pTitle").scrollIntoView({behavior:smooth(),block:"center"})});
+$("opts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ const nm={area:"Direct distribution.",inv:"Inverse distribution.",z:"Just z-scores."};
+ if(b.dataset.g===S.p.group){S.decided=true;fb("fb_dec",true,`<b>${nm[S.p.group]}</b> ${why(S.p)}`);view();const f=$("fields").querySelector("input");if(f)f.focus({preventScroll:true})}
+ else fb("fb_dec",false,"Not this one. "+(b.dataset.g==="z"?"There is a probability in this problem. Is it what you have, or what you want?":S.p.group==="z"?"Look for a probability or a percent in the problem. Is there one?":"Look at the question again. What do you already have: a value, or a probability?"));save()});
+$("ans").addEventListener("submit",check);
+$("show").addEventListener("click",()=>{shown=!shown;if(shown&&!S.solved){S.seen=true;count();scoreLine()}view();save();if(shown)$("steps").scrollIntoView({behavior:smooth(),block:"start"})});
+$("exb").addEventListener("click",()=>{ex=make(S.p.kind,S.p.c.tag);view();$("pTitle").focus({preventScroll:true});$("pTitle").scrollIntoView({behavior:smooth(),block:"center"})});
+const back=()=>{ex=null;view();$("pTitle").focus({preventScroll:true});$("pTitle").scrollIntoView({behavior:smooth(),block:"center"})};
+$("back").addEventListener("click",back);$("back2").addEventListener("click",back);
+/* keep the problem and typed answers if the page reloads itself */
+const hot=window.claude?.hot;function save(){}
+hot?.snapshot?.(()=>({S,shown,vals:[...document.querySelectorAll("#fields input,#fields select")].map(e=>[e.id,e.value])}));
+function boot(d){if(d&&d.S&&d.S.p){S=d.S;shown=!!d.shown;press("type",S.type);press("tech",S.tech);buildFields();(d.vals||[]).forEach(([i,v])=>{if($(i))$(i).value=v});view();scoreLine()}else fresh()}
+hot?.ready?hot.ready(boot):boot(hot?.data);
+self.NP={get S(){return S},get ex(){return ex},set(p){S.p=p;S.decided=true;S.solved=S.seen=S.tried=false;shown=false;ex=null;buildFields();view()},make,fieldsOf,draw};
+}
+}
+</script>
+</body>
+</html>
